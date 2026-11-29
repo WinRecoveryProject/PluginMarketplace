@@ -44,6 +44,15 @@ test('symlink/junction targets cannot be traversed and HTML output is escaped',a
   assert.ok(html.includes('role="region" tabindex="0" aria-labelledby="findings-caption"'));
   assert.ok(!html.includes('<img')&&!html.includes('<script>'));
 });
+test('markdown output encodes hostile headings and finding text',async()=>{
+  const root=await fixture();const r=await analyze(root);
+  const hostile='# forged\n<img src="https://example.invalid/track"> ![track](https://example.invalid/pixel) | next';
+  const markdown=render({...r,target:{...r.target,name:hostile},findings:[{id:'F1',severity:'error',code:'hostile',message:hostile,file:hostile,line:1,evidence:hostile}]},'markdown');
+  assert.ok(!markdown.includes('<img')&&!markdown.includes('![track]'));
+  assert.match(markdown,/&#35; forged/);
+  assert.match(markdown,/https&#58;\/\/example&#46;invalid/);
+  assert.match(markdown,/- \[error\] hostile:/);
+});
 test('report comparisons require same scoring version and budget estimates are explicit',async()=>{
   const root=await fixture(); const a=await analyze(root); const b=structuredClone(a); b.score=40;
   assert.equal(compareReports(a,b).scoreDelta,40-a.score);

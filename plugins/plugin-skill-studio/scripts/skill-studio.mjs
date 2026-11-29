@@ -142,6 +142,142 @@ function sha256(file) {
   return crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
 }
 
+function manifestBelow(root) {
+  return filesBelow(root).map((file) => {
+    const stat = fs.statSync(file);
+    return { path: toPosix(path.relative(root, file)), bytes: stat.size, sha256: sha256(file) };
+  });
+}
+
+function digestManifest(files) {
+  const digest = crypto.createHash("sha256");
+  for (const file of files) digest.update(file.path).update("\0").update(String(file.bytes)).update("\0").update(file.sha256).update("\0");
+  return digest.digest("hex");
+}
+
+function copyRegularFileNoFollow(sourceFile, targetFile) {
+  let source;
+  try {
+    source = fs.openSync(sourceFile, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW ?? 0));
+  } catch (error) {
+    if (error.code === "ELOOP") throw new Error(`Symbolic links are not accepted in skill sources: ${sourceFile}`);
+    throw error;
+  }
+  try {
+    const before = fs.fstatSync(source, { bigint: true });
+    if (!before.isFile()) throw new Error(`Only regular files are accepted in skill sources: ${sourceFile}`);
+    const expectedBytes = Number(before.size);
+    if (!Number.isSafeInteger(expectedBytes)) throw new Error(`Skill source file is too large to snapshot safely: ${sourceFile}`);
+    const target = fs.openSync(targetFile, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL, 0o600);
+    const digest = crypto.createHash("sha256");
+    const buffer = Buffer.allocUnsafe(64 * 1024);
+    let copiedBytes = 0;
+    try {
+      while (copiedBytes < expectedBytes) {
+        const bytesRead = fs.readSync(source, buffer, 0, Math.min(buffer.length, expectedBytes - copiedBytes), copiedBytes);
+        if (bytesRead === 0) throw new Error(`Skill source changed while being snapshotted: ${sourceFile}`);
+        let written = 0;
+        while (written < bytesRead) {
+          const bytesWritten = fs.writeSync(target, buffer, written, bytesRead - written);
+          if (bytesWritten === 0) throw new Error(`Could not complete private skill snapshot: ${sourceFile}`);
+          written += bytesWritten;
+        }
+        digest.update(buffer.subarray(0, bytesRead));
+        copiedBytes += bytesRead;
+      }
+    } finally {
+      fs.closeSync(target);
+    }
+    const after = fs.fstatSync(source, { bigint: true });
+    const current = fs.lstatSync(sourceFile, { bigint: true });
+    if (before.size !== after.size || before.mtimeNs !== after.mtimeNs || before.ctimeNs !== after.ctimeNs ||
+        current.isSymbolicLink() || current.dev !== after.dev || current.ino !== after.ino) {
+      throw new Error(`Skill source changed while being snapshotted: ${sourceFile}`);
+    }
+    return { bytes: copiedBytes, sha256: digest.digest("hex"), mode: Number(before.mode & 0o777n) };
+  } finally {
+    fs.closeSync(source);
+  }
+}
+
+function snapshotDirectory(sourceRoot, targetRoot, records, relativeRoot = "") {
+  const before = fs.lstatSync(sourceRoot, { bigint: true });
+  if (before.isSymbolicLink() || !before.isDirectory()) throw new Error(`Skill source is not a regular directory: ${sourceRoot}`);
+  const entries = fs.readdirSync(sourceRoot, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
+  for (const entry of entries) {
+    if (entry.isDirectory() && ignoredDirectories.has(entry.name)) continue;
+    const source = path.join(sourceRoot, entry.name);
+    const relative = relativeRoot ? `${relativeRoot}/${entry.name}` : entry.name;
+    const target = path.join(targetRoot, entry.name);
+    const stat = fs.lstatSync(source, { bigint: true });
+    if (stat.isSymbolicLink()) throw new Error(`Symbolic links are not accepted in skill sources: ${source}`);
+    if (stat.isDirectory()) {
+      fs.mkdirSync(target, { mode: 0o700 });
+      snapshotDirectory(source, target, records, relative);
+    } else if (stat.isFile()) {
+      records.push({ path: toPosix(relative), ...copyRegularFileNoFollow(source, target) });
+    } else {
+      throw new Error(`Special files are not accepted in skill sources: ${source}`);
+    }
+  }
+  const after = fs.lstatSync(sourceRoot, { bigint: true });
+  if (after.isSymbolicLink() || after.dev !== before.dev || after.ino !== before.ino ||
+      after.mtimeNs !== before.mtimeNs || after.ctimeNs !== before.ctimeNs) {
+    throw new Error(`Skill source directory changed while being snapshotted: ${sourceRoot}`);
+  }
+}
+
+function makeTreeReadOnly(root) {
+  for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
+    const file = path.join(root, entry.name);
+    if (entry.isDirectory()) makeTreeReadOnly(file);
+    else fs.chmodSync(file, 0o400);
+  }
+  fs.chmodSync(root, 0o500);
+}
+
+function removePrivateTree(root) {
+  if (!fs.existsSync(root)) return;
+  function makeWritable(file) {
+    const stat = fs.lstatSync(file);
+    if (!stat.isDirectory()) {
+      if (stat.isFile()) fs.chmodSync(file, 0o600);
+      return;
+    }
+    fs.chmodSync(file, 0o700);
+    for (const entry of fs.readdirSync(file)) makeWritable(path.join(file, entry));
+  }
+  try { makeWritable(root); }
+  finally { fs.rmSync(root, { recursive: true, force: true }); }
+}
+
+function snapshotSource(sourceRoot) {
+  const supplied = path.resolve(sourceRoot);
+  const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), "zilvereyes-skill-stage-"));
+  fs.chmodSync(temporaryRoot, 0o700);
+  try {
+    const snapshotRoot = path.join(temporaryRoot, path.basename(supplied));
+    fs.mkdirSync(snapshotRoot, { mode: 0o700 });
+    const records = [];
+    snapshotDirectory(supplied, snapshotRoot, records);
+    records.sort((a, b) => a.path === b.path ? 0 : a.path < b.path ? -1 : 1);
+    const files = records.map(({ mode, ...file }) => file);
+    const reviewedTreeSha256 = digestManifest(files);
+    makeTreeReadOnly(snapshotRoot);
+    if (digestManifest(manifestBelow(snapshotRoot)) !== reviewedTreeSha256) throw new Error("Private skill snapshot changed before risk review; installation is blocked.");
+    return {
+      sourceRoot: snapshotRoot,
+      files,
+      modes: new Map(records.map((file) => [file.path, file.mode])),
+      reviewedTreeSha256,
+      cleanup: () => removePrivateTree(temporaryRoot)
+    };
+  } catch (error) {
+    removePrivateTree(temporaryRoot);
+    throw error;
+  }
+}
+
 function parseGitHubUrl(value) {
   const url = new URL(value);
   if (url.hostname.toLowerCase() !== "github.com") throw new Error("Only github.com URLs are supported for remote skill sources.");
@@ -182,25 +318,29 @@ function materializeSource(sourceInput) {
 
 export function installSkill(sourceInput, options = {}) {
   const materialized = materializeSource(sourceInput);
+  let snapshot;
   try {
     if (!fs.existsSync(materialized.sourceRoot)) throw new Error(`Skill source does not exist: ${materialized.sourceRoot}`);
-    const validation = validateSkill(materialized.sourceRoot);
-    if (!validation.valid) throw new Error(`Skill source failed validation: ${JSON.stringify(validation.findings)}`);
-    const scanArgs = [fileURLToPath(new URL("./studio.mjs", import.meta.url)), "risk-scan", materialized.sourceRoot];
+    snapshot = snapshotSource(materialized.sourceRoot);
+    const stagedValidation = validateSkill(snapshot.sourceRoot);
+    if (!stagedValidation.valid) throw new Error(`Skill source failed validation: ${JSON.stringify(stagedValidation.findings)}`);
+    const validation = { ...stagedValidation, skillRoot: path.resolve(materialized.sourceRoot) };
+    const scanArgs = [fileURLToPath(new URL("./studio.mjs", import.meta.url)), "risk-scan", snapshot.sourceRoot];
     if (options.suppressions) scanArgs.push("--suppressions", path.resolve(options.suppressions));
     const scan = spawnSync(process.execPath, scanArgs, { encoding: "utf8", windowsHide: true, timeout: 30000, maxBuffer: 8 * 1024 * 1024 });
-    let riskReview;
-    try { riskReview = JSON.parse(scan.stdout); }
+    let scannedRiskReview;
+    try { scannedRiskReview = JSON.parse(scan.stdout); }
     catch { throw new Error("Pre-install risk scan could not complete reliably: " + (scan.error?.message || scan.stderr || "invalid scanner response")); }
-    if (scan.error || ![0, 1].includes(scan.status) || riskReview.complete === false) throw new Error("Pre-install risk scan is incomplete; installation is blocked.");
+    if (scan.error || ![0, 1].includes(scan.status) || scannedRiskReview.complete === false) throw new Error("Pre-install risk scan is incomplete; installation is blocked.");
+    if (digestManifest(manifestBelow(snapshot.sourceRoot)) !== snapshot.reviewedTreeSha256) throw new Error("Private skill snapshot changed after risk review; installation is blocked.");
+    const riskReview = { ...scannedRiskReview, target: path.resolve(materialized.sourceRoot), reviewedTreeSha256: snapshot.reviewedTreeSha256 };
     const skillName = options.name ?? validation.identity.name;
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(skillName ?? "")) throw new Error("Installed skill name must be lowercase kebab-case.");
     const defaultHome = process.env.CODEX_HOME || path.join(process.env.USERPROFILE || os.homedir(), ".codex");
     const destinationRoot = path.resolve(options.dest ?? path.join(defaultHome, "skills"));
     const target = path.join(destinationRoot, skillName);
-    const sourceFiles = filesBelow(materialized.sourceRoot);
-    const files = sourceFiles.map((file) => ({ path: toPosix(path.relative(materialized.sourceRoot, file)), bytes: fs.statSync(file).size, sha256: sha256(file) }));
-    const plan = { source: materialized.provenance, target, skillName, fileCount: files.length, totalBytes: files.reduce((sum, file) => sum + file.bytes, 0), files };
+    const files = snapshot.files;
+    const plan = { source: materialized.provenance, target, skillName, reviewedTreeSha256: snapshot.reviewedTreeSha256, fileCount: files.length, totalBytes: files.reduce((sum, file) => sum + file.bytes, 0), files };
     if (options["dry-run"] === "true") return { mode: "dry-run", written: false, plan, validation, riskReview };
     if (scan.status !== 0) throw new Error("Installation blocked by active risk findings; review exact evidence and supply only justified fingerprint/rule-version suppressions.");
     if (fs.existsSync(target)) throw new Error(`Refusing to overwrite existing skill: ${target}`);
@@ -215,18 +355,21 @@ export function installSkill(sourceInput, options = {}) {
       installerVersion,
       source: materialized.provenance,
       target,
+      reviewedTreeSha256: snapshot.reviewedTreeSha256,
       files,
-      riskReview: { complete: true, exitCode: 0, safetyCertification: false }
+      riskReview: { complete: true, exitCode: 0, reviewedTreeSha256: snapshot.reviewedTreeSha256, safetyCertification: false }
     };
     try {
       fs.mkdirSync(staging, { recursive: false });
       for (const item of files) {
-        const sourceFile = path.join(materialized.sourceRoot, item.path.split("/").join(path.sep));
+        const sourceFile = path.join(snapshot.sourceRoot, item.path.split("/").join(path.sep));
         const targetFile = path.join(staging, item.path.split("/").join(path.sep));
         fs.mkdirSync(path.dirname(targetFile), { recursive: true });
-        fs.copyFileSync(sourceFile, targetFile, fs.constants.COPYFILE_EXCL);
-        if (sha256(targetFile) !== item.sha256) throw new Error(`Post-copy hash mismatch: ${targetFile}`);
+        const copied = copyRegularFileNoFollow(sourceFile, targetFile);
+        if (copied.bytes !== item.bytes || copied.sha256 !== item.sha256) throw new Error(`Post-copy hash mismatch: ${targetFile}`);
       }
+      if (digestManifest(manifestBelow(staging)) !== snapshot.reviewedTreeSha256) throw new Error("Installed staging tree does not match the reviewed skill snapshot.");
+      for (const item of files) fs.chmodSync(path.join(staging, item.path.split("/").join(path.sep)), snapshot.modes.get(item.path));
       fs.writeFileSync(path.join(staging, ".zilvereyes-install-receipt.json"), `${JSON.stringify(receipt, null, 2)}\n`, { flag: "wx" });
       fs.renameSync(staging, target);
     } catch (error) {
@@ -235,6 +378,7 @@ export function installSkill(sourceInput, options = {}) {
     }
     return { mode: "install", written: true, plan, receipt, validation: validateSkill(target) };
   } finally {
+    if (snapshot) snapshot.cleanup();
     if (materialized.cleanup) materialized.cleanup();
   }
 }

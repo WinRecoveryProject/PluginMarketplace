@@ -1,21 +1,18 @@
-# Skill: handoff
+# Handoff mode
 
-- Plugin: `plugin-skill-studio` (0.9.0)
-- Source: `plugins/plugin-skill-studio/skills/handoff/SKILL.md`
+Follow the package policy linked from this skill's router before acting.
 
-> Compact current conversation context, decisions, evidence, and next actions into a portable markdown handoff for a fresh agent session. Use when ending a session, transferring work to another agent, switching workspaces, or preparing a resume point — even if the user just says "save progress". Do NOT use for committing code to git or creating branch PRs.
+<a id="src-handoff-intro"></a>
 
-## Instructions
-
-Read [Studio policy](_plugin-references.md#file-referencesstudio-policymd) before this adapted workflow. User and host instructions override inherited defaults. All workflow dependencies must resolve locally using [the registry](_plugin-references.md#file-referencesintegration-registryjson); never load companion plugins.
-
-### Handoff
+<a id="src-handoff-handoff"></a>
+## Handoff
 
 Compact complex conversational history, locked architectural decisions, unblocked next actions, and verification evidence into a self-contained markdown handoff document for a fresh agent session.
 
 ---
 
-#### Core Invariants
+<a id="src-handoff-core-invariants"></a>
+### Core Invariants
 
 1. **External Temp Storage**: Save handoff documents to the OS temporary directory (`/tmp/handoff-<timestamp>.md`) or designated scratch folder—never pollute the project root repository files.
 2. **Context Pointer Economy**: Point directly to repository artifacts, issue URLs, commit SHAs, and test suites rather than duplicating walls of text.
@@ -25,7 +22,8 @@ Compact complex conversational history, locked architectural decisions, unblocke
 
 ---
 
-#### Architecture & Map of Content (MOC)
+<a id="src-handoff-architecture--map-of-content-moc"></a>
+### Architecture & Map of Content (MOC)
 
 ```
 [ Active Multi-Turn Session ] ──► [ Extract Invariants, Decisions & Blockers ] ──► [ Write `/tmp/handoff-*.md` ] ──► [ Output Resume Command ]
@@ -36,19 +34,22 @@ Compact complex conversational history, locked architectural decisions, unblocke
 | **Goal & Scope** | What this initiative accomplishes | Spec boundary, user requirements |
 | **Decisions & Invariants** | Hard architectural contracts settled | Domain model choices, ADR pointers |
 | **Current State & Diff** | Exact working tree status | Git status, modified files, passing tests |
-| **Suggested Skills** | Local workflows needed for continuation | `skills/studio-execute/modes/spec-run.md` |
+| **Suggested Skills** | Local workflows needed for continuation | The package's execution skill, spec-run mode |
 | **Exact Next Action** | Atomic next step | Command or task frontier claim |
 
 ---
 
-#### Step-by-Step Procedure (TWI)
+<a id="src-handoff-step-by-step-procedure-twi"></a>
+### Step-by-Step Procedure (TWI)
 
-##### Step 1: Synthesize Session Delta & Decisions
+<a id="src-handoff-step-1-synthesize-session-delta--decisions"></a>
+#### Step 1: Synthesize Session Delta & Decisions
 - **Action**: Extract the critical path decisions settled, active files modified, and outstanding questions.
 - **Key Point**: Check that all decisions link to their primary ADRs or specs.
 - **Why**: Resuming agents need the "why" behind choices without re-litigating settled discussions.
 
-##### Step 2: Format Handoff Document & Redact Secrets
+<a id="src-handoff-step-2-format-handoff-document--redact-secrets"></a>
+#### Step 2: Format Handoff Document & Redact Secrets
 - **Action**: Structure the markdown document with Goal, Completed Work, Active Blockers, Suggested Skills, and Next Actions.
 - **Key Point**: Scan the text to ensure no private tokens or environment secrets are included.
 - **Inline Checklist**:
@@ -56,36 +57,18 @@ Compact complex conversational history, locked architectural decisions, unblocke
   - [ ] Suggested skills explicitly listed
   - [ ] Zero secrets present
 
-##### Step 3: Emit Resume Instructions
+<a id="src-handoff-step-3-emit-resume-instructions"></a>
+#### Step 3: Emit Resume Instructions
 - **Action**: Output a clean completion summary to the user with the exact path to the handoff file and how the next agent can ingest it.
 - **Why**: Allows instant session resumption without context loss.
 
 ---
 
-#### Anti-Rationalization Guardrails
+<a id="src-handoff-anti-rationalization-guardrails"></a>
+### Anti-Rationalization Guardrails
 
 | Tempting Rationalization | Binding Rule | Engineering Rationale |
 |---|---|---|
 | *"Write the handoff directly into the project repository root."* | **Save handoffs to `/tmp/` or temporary OS directory.** | Ephemeral session dumps pollute git history and clutter repo source trees. |
 | *"Paste full file contents into the handoff document."* | **Use concise context pointers and file paths.** | Pasting entire files consumes context budget on the resuming agent session. |
 | *"Omit suggested skills and let the next agent guess."* | **Mandatory 'Suggested Skills' section.** | Direct skill guidance prevents the resuming agent from drifting into generic workflows. |
-
-## Bundled files
-
-### File: `agents/openai.yaml`
-
-```yaml
-interface:
-  icon_small: "./assets/wrp-icon-128.png"
-  icon_large: "./assets/wrp-icon-256.png"
-  display_name: "Handoff"
-  short_description: "Compact a conversation into a handoff"
-```
-
-### File: `assets/wrp-icon-128.png`
-
-_Binary asset, not embedded._
-
-### File: `assets/wrp-icon-256.png`
-
-_Binary asset, not embedded._

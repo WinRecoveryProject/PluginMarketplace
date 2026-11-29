@@ -1,6 +1,6 @@
 # Skill: studio-debug
 
-- Plugin: `plugin-skill-studio` (0.9.0)
+- Plugin: `plugin-skill-studio` (0.10.0)
 - Source: `plugins/plugin-skill-studio/skills/studio-debug/SKILL.md`
 
 > Use when a failure, flaky behavior, performance regression or runtime exception lacks a demonstrated root cause and needs reproduction and falsifiable experiments; when the user reports broken behavior, failing tests or flaky CI, or says "debug this" / "diagnose this", even without an error message, so a tight automated feedback loop must reproduce it first; or when incoming issues, external bug reports, feature requests or contributor pull requests need classification, reproduction, out-of-scope rejection or an agent-ready brief ("triage these issues"). Do NOT use for routine test-driven feature development, or for internal tickets already produced by the planning tickets workflow.

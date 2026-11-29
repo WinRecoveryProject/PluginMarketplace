@@ -229,8 +229,8 @@ This keeps the default local-first while giving teams a way to calibrate the est
 The next layer is a guided benchmark harness designed to be approachable for first-time skill authors:
 
 - `plugin-eval init-benchmark <path>` writes a starter benchmark config with editable plain-language scenarios
-- `plugin-eval benchmark <path> --dry-run` previews the exact Requests API payload shape before any network call
-- `plugin-eval benchmark <path>` runs the scenarios, captures `usage`, and writes a local JSONL usage log
+- `plugin-eval benchmark <path> --config <file> --config-sha256 <digest>` runs only a reviewed, hash-bound policy
+- benchmark verifiers use command/argument arrays without a shell and write a local JSONL usage log
 - the resulting usage log can be fed directly back into `plugin-eval analyze --observed-usage ...`
 
 The benchmark harness is intentionally not framed as a full scientific eval system. It is the paved road for collecting:

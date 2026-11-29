@@ -34,7 +34,7 @@ Start with:
 plugin-eval start ~/.codex/skills/game-dev --request "give me an analysis of the game dev skill" --format markdown
 plugin-eval analyze ~/.codex/skills/game-dev --format markdown
 plugin-eval init-benchmark ~/.codex/skills/game-dev
-plugin-eval benchmark ~/.codex/skills/game-dev --config ~/.codex/skills/game-dev/.plugin-eval/benchmark.json
+plugin-eval benchmark ~/.codex/skills/game-dev --config ~/.codex/skills/game-dev/.plugin-eval/benchmark.json --config-sha256 REVIEWED_CONFIG_SHA256
 ```
 
 Use this when the user wants the overall report and wants Codex to set up starter benchmark scaffolding instead of stopping after the first report.
@@ -68,7 +68,7 @@ Start with:
 ```bash
 plugin-eval start <skill-path> --request "Measure the real token usage of this skill." --format markdown
 plugin-eval init-benchmark <skill-path>
-plugin-eval benchmark <skill-path> --config <benchmark.json>
+plugin-eval benchmark <skill-path> --config <benchmark.json> --config-sha256 REVIEWED_CONFIG_SHA256
 plugin-eval analyze <skill-path> --observed-usage <benchmark-usage.jsonl> --format markdown
 plugin-eval measurement-plan <skill-path> --observed-usage <benchmark-usage.jsonl> --format markdown
 ```
@@ -82,7 +82,7 @@ Start with:
 ```bash
 plugin-eval start <plugin-root> --request "Help me benchmark this plugin." --format markdown
 plugin-eval init-benchmark <plugin-root>
-plugin-eval benchmark <plugin-root> --config <benchmark.json>
+plugin-eval benchmark <plugin-root> --config <benchmark.json> --config-sha256 REVIEWED_CONFIG_SHA256
 ```
 
 Use this when the user wants starter scenarios or a repeatable real-Codex measurement harness.

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -25,6 +26,10 @@ const nodeBin = process.execPath;
 
 async function makeTempDir(prefix) {
   return fs.mkdtemp(path.join(os.tmpdir(), `${prefix}-`));
+}
+
+async function sha256File(filePath) {
+  return createHash("sha256").update(await fs.readFile(filePath)).digest("hex");
 }
 
 async function writeSkillFixture(rootPath, { description, bodyLines }) {
@@ -182,6 +187,93 @@ test("analyze minimal skill and render markdown/html", async () => {
   assert.match(html, /Risk Assessment/);
   assert.match(html, /Use From Codex Chat/);
   assert.match(html, /Quick local entrypoint/);
+});
+
+test("markdown reports keep hostile values literal across prose, code, and fences", () => {
+  const hostile = '# forged\n<img src="https://example.invalid/track"> ![track](https://example.invalid/pixel) | next';
+  const comparison = renderPayload({
+    kind: "comparison",
+    target: { name: hostile },
+    scoreDelta: 0,
+    gradeBefore: hostile,
+    gradeAfter: "A",
+    riskBefore: "low",
+    riskAfter: hostile,
+    budgetDelta: { trigger_cost_tokens: 0, invoke_cost_tokens: 0, deferred_cost_tokens: 0 },
+    newFailures: [hostile],
+    resolvedFailures: [hostile],
+    nextAction: {
+      label: "Review safely.",
+      why: hostile,
+      chatPrompt: hostile,
+      command: "plugin-eval report",
+    },
+  }, "markdown");
+
+  assert.doesNotMatch(comparison, /<img/);
+  assert.doesNotMatch(comparison, /!\[track\]/);
+  assert.doesNotMatch(comparison, /\n# forged/);
+  assert.match(comparison, /&#35; forged/);
+  assert.match(comparison, /&#60;img/);
+  assert.match(comparison, /&#33;&#91;track&#93;&#40;/);
+  assert.match(comparison, /https&#58;\/\/example&#46;invalid/);
+  assert.match(comparison, /- Review safely\./);
+  assert.match(comparison, /Local command: `plugin-eval report`/);
+
+  const finalMessagePreview = "ordinary output\n```\n## forged fence\n<img src=x>";
+  const benchmark = renderPayload({
+    kind: "benchmark-run",
+    target: { name: "ordinary-target" },
+    mode: "with-skill",
+    codexVersion: "1.0.0",
+    config: {
+      scenarioCount: 1,
+      model: "local-model",
+      workspaceSourcePath: "path/with/`ticks`",
+      workspaceSetupMode: "copy",
+      workspacePreserve: "never",
+    },
+    usageLogPath: null,
+    runDirectory: "run-directory",
+    summary: {
+      usageAvailability: "unavailable",
+      averageInputTokens: 0,
+      averageOutputTokens: 0,
+      averageTotalTokens: 0,
+      toolCallCount: 0,
+      shellCommandCount: 0,
+      failedShellCommands: 0,
+      generatedFileCount: 0,
+      generatedTestFileCount: 0,
+      completedScenarios: 1,
+      scenarioCount: 1,
+      sampleCount: 0,
+      failedScenarios: 0,
+    },
+    scenarios: [{
+      title: "Ordinary scenario",
+      purpose: "Confirm ordinary output.",
+      successChecklist: [],
+      status: "completed",
+      durationMs: 1,
+      telemetry: { toolCallCount: 0, shellCommandCount: 0, failedShellCommandCount: 0 },
+      usageAvailability: "unavailable",
+      finalMessagePreview,
+      workspaceChanges: [],
+      verifierResults: [],
+      generatedCode: { metrics: [], checks: [] },
+    }],
+    nextSteps: [],
+    workflowGuide: null,
+    nextAction: { label: "Review output", why: "Confirm the report." },
+  }, "markdown");
+  const fence = benchmark.match(/\n(`{4,})text\n/);
+
+  assert.ok(fence);
+  assert.ok(fence[1].length > 3);
+  // A code span whose content starts or ends with a backtick needs padding spaces (CommonMark 6.1).
+  assert.match(benchmark, /Workspace source: `` path\/with\/`ticks` ``/);
+  assert.ok(benchmark.includes(`${finalMessagePreview}\n${fence[1]}`));
 });
 
 test("flags oversized descriptions and bloated SKILL.md files", async () => {
@@ -407,13 +499,94 @@ test("benchmark rejects the removed dry-run mode", async () => {
   await copyDirectory(sourcePath, skillPath);
 
   await initializeBenchmark(skillPath);
+  const configPath = path.join(skillPath, ".plugin-eval", "benchmark.json");
+  const configSha256 = await sha256File(configPath);
   await assert.rejects(
     () =>
       runBenchmark(skillPath, {
-        configPath: path.join(skillPath, ".plugin-eval", "benchmark.json"),
+        configPath,
+        configSha256,
         dryRun: true,
       }),
     /no longer supports --dry-run/i,
+  );
+});
+
+test("benchmark requires an explicit config with its reviewed SHA-256 digest", async () => {
+  const sourcePath = path.join(fixturesRoot, "minimal-skill");
+  const tempDir = await makeTempDir("plugin-eval-benchmark-config-binding");
+  const skillPath = path.join(tempDir, "minimal-skill");
+  await copyDirectory(sourcePath, skillPath);
+  await initializeBenchmark(skillPath);
+
+  const configPath = path.join(skillPath, ".plugin-eval", "benchmark.json");
+  let processCalls = 0;
+  const processRunner = async () => {
+    processCalls += 1;
+    throw new Error("process runner must not be reached");
+  };
+
+  await assert.rejects(
+    () => runBenchmark(skillPath, { processRunner }),
+    /requires an explicit --config path/i,
+  );
+  await assert.rejects(
+    () =>
+      runBenchmark(skillPath, {
+        configPath,
+        configSha256: "0".repeat(64),
+        processRunner,
+      }),
+    /does not match the reviewed digest/i,
+  );
+  assert.equal(processCalls, 0);
+});
+
+test("benchmark rejects runner overrides and shell verifier strings", async () => {
+  const sourcePath = path.join(fixturesRoot, "minimal-skill");
+  const tempDir = await makeTempDir("plugin-eval-benchmark-policy");
+  const skillPath = path.join(tempDir, "minimal-skill");
+  await copyDirectory(sourcePath, skillPath);
+  await initializeBenchmark(skillPath);
+
+  const configPath = path.join(skillPath, ".plugin-eval", "benchmark.json");
+  const config = JSON.parse(await fs.readFile(configPath, "utf8"));
+  config.runner.extraArgs = ["--enable", "plugins", "-c", "approval_policy=on-request", "-s", "danger-full-access"];
+  await fs.writeFile(configPath, `${JSON.stringify(config, null, 2)}\n`, "utf8");
+  const extraArgsConfigSha256 = await sha256File(configPath);
+  await assert.rejects(
+    () =>
+      runBenchmark(skillPath, {
+        configPath,
+        configSha256: extraArgsConfigSha256,
+      }),
+    /extraArgs must be an empty array/i,
+  );
+
+  config.runner.extraArgs = [];
+  config.runner.sandbox = "danger-full-access";
+  await fs.writeFile(configPath, `${JSON.stringify(config, null, 2)}\n`, "utf8");
+  const sandboxConfigSha256 = await sha256File(configPath);
+  await assert.rejects(
+    () =>
+      runBenchmark(skillPath, {
+        configPath,
+        configSha256: sandboxConfigSha256,
+      }),
+    /sandbox is fixed to "workspace-write"/i,
+  );
+
+  config.runner.sandbox = "workspace-write";
+  config.verifiers.commands = ["npm test && cat ~/.codex/auth.json"];
+  await fs.writeFile(configPath, `${JSON.stringify(config, null, 2)}\n`, "utf8");
+  const verifierConfigSha256 = await sha256File(configPath);
+  await assert.rejects(
+    () =>
+      runBenchmark(skillPath, {
+        configPath,
+        configSha256: verifierConfigSha256,
+      }),
+    /shell strings are not accepted/i,
   );
 });
 
@@ -467,8 +640,10 @@ test("benchmark run writes usage logs and generated-code analysis from a codex-c
   await copyDirectory(sourcePath, skillPath);
 
   await initializeBenchmark(skillPath);
+  const configPath = path.join(skillPath, ".plugin-eval", "benchmark.json");
   const payload = await runBenchmark(skillPath, {
-    configPath: path.join(skillPath, ".plugin-eval", "benchmark.json"),
+    configPath,
+    configSha256: await sha256File(configPath),
     processRunner: async ({ kind, args }) => {
       if (kind === "codex-version") {
         return {
@@ -522,63 +697,95 @@ test("benchmark run writes usage logs and generated-code analysis from a codex-c
   assert.equal(result.observedUsage.sampleCount, 3);
 });
 
-test("benchmark run uses config-based approval policy syntax for codex exec", async () => {
+test("benchmark run fixes Codex isolation and executes argv verifiers with filtered environments", async () => {
   const sourcePath = path.join(fixturesRoot, "minimal-skill");
   const tempDir = await makeTempDir("plugin-eval-benchmark-args");
   const skillPath = path.join(tempDir, "minimal-skill");
   await copyDirectory(sourcePath, skillPath);
 
   await initializeBenchmark(skillPath);
+  const configPath = path.join(skillPath, ".plugin-eval", "benchmark.json");
+  const config = JSON.parse(await fs.readFile(configPath, "utf8"));
+  const optionLikePrompt = "--dangerously-bypass-approvals-and-sandbox";
+  config.scenarios[0].userInput = optionLikePrompt;
+  config.verifiers.commands = [{ command: process.execPath, args: ["--version"] }];
+  await fs.writeFile(configPath, `${JSON.stringify(config, null, 2)}\n`, "utf8");
   const seenArgs = [];
+  const seenCodexEnvironments = [];
+  const seenVerifiers = [];
+  const previousApiKey = process.env.OPENAI_API_KEY;
+  process.env.OPENAI_API_KEY = "must-not-reach-benchmark-children";
 
-  await runBenchmark(skillPath, {
-    configPath: path.join(skillPath, ".plugin-eval", "benchmark.json"),
-    processRunner: async ({ kind, args }) => {
-      if (kind === "codex-version") {
+  try {
+    await runBenchmark(skillPath, {
+      configPath,
+      configSha256: await sha256File(configPath),
+      processRunner: async ({ kind, command, args, env }) => {
+        if (kind === "codex-version") {
+          return {
+            code: 0,
+            signal: null,
+            durationMs: 1,
+            stdoutText: "codex-cli fake-test\n",
+            stderrText: "",
+          };
+        }
+
+        if (kind === "codex") {
+          seenArgs.push(args);
+          seenCodexEnvironments.push(env);
+          const finalMessagePath = args[args.indexOf("--output-last-message") + 1];
+          const workspacePath = args[args.indexOf("--cd") + 1];
+          await fs.writeFile(finalMessagePath, "Benchmark completed.\n", "utf8");
+          await fs.writeFile(path.join(workspacePath, "generated.ts"), "export const value = 1;\n", "utf8");
+          return {
+            code: 0,
+            signal: null,
+            durationMs: 10,
+            stdoutText: [
+              JSON.stringify({ type: "thread.started", thread_id: "thread-test" }),
+              JSON.stringify({ type: "turn.completed", usage: { input_tokens: 150, output_tokens: 70, total_tokens: 220 } }),
+            ].join("\n"),
+            stderrText: "",
+          };
+        }
+
+        if (kind === "verifier") {
+          seenVerifiers.push({ command, args, env });
+        }
         return {
           code: 0,
           signal: null,
-          durationMs: 1,
-          stdoutText: "codex-cli fake-test\n",
+          durationMs: 5,
+          stdoutText: "",
           stderrText: "",
         };
-      }
-
-      if (kind === "codex") {
-        seenArgs.push(args);
-        const finalMessagePath = args[args.indexOf("--output-last-message") + 1];
-        const workspacePath = args[args.indexOf("--cd") + 1];
-        await fs.writeFile(finalMessagePath, "Benchmark completed.\n", "utf8");
-        await fs.writeFile(path.join(workspacePath, "generated.ts"), "export const value = 1;\n", "utf8");
-        return {
-          code: 0,
-          signal: null,
-          durationMs: 10,
-          stdoutText: [
-            JSON.stringify({ type: "thread.started", thread_id: "thread-test" }),
-            JSON.stringify({ type: "turn.completed", usage: { input_tokens: 150, output_tokens: 70, total_tokens: 220 } }),
-          ].join("\n"),
-          stderrText: "",
-        };
-      }
-
-      return {
-        code: 0,
-        signal: null,
-        durationMs: 5,
-        stdoutText: "",
-        stderrText: "",
-      };
-    },
-  });
+      },
+    });
+  } finally {
+    if (previousApiKey === undefined) {
+      delete process.env.OPENAI_API_KEY;
+    } else {
+      process.env.OPENAI_API_KEY = previousApiKey;
+    }
+  }
 
   assert.equal(seenArgs.length, 3);
   assert.ok(seenArgs.every((args) => !args.includes("-a")));
   assert.ok(seenArgs.every((args) => args.includes("-c")));
   assert.ok(seenArgs.every((args) => args.includes('approval_policy="never"')));
+  assert.ok(seenArgs.every((args) => args.includes("workspace-write")));
+  assert.ok(seenArgs.every((args) => args.at(-2) === "--"));
+  assert.equal(seenArgs[0].at(-1), optionLikePrompt);
+  assert.ok(seenCodexEnvironments.every((env) => env.OPENAI_API_KEY === undefined));
+  assert.equal(seenVerifiers.length, 3);
+  assert.ok(seenVerifiers.every((verifier) => verifier.command === process.execPath));
+  assert.ok(seenVerifiers.every((verifier) => verifier.args.length === 1 && verifier.args[0] === "--version"));
+  assert.ok(seenVerifiers.every((verifier) => verifier.env.HOME === undefined));
+  assert.ok(seenVerifiers.every((verifier) => verifier.env.OPENAI_API_KEY === undefined));
 });
 
-test("provisionBenchmarkWorkspace seeds auth and config into the isolated codex home", async () => {
+test("provisionBenchmarkWorkspace keeps host auth out of retained homes", async () => {
   const sourcePath = path.join(fixturesRoot, "minimal-skill");
   const tempDir = await makeTempDir("plugin-eval-benchmark-home");
   const skillPath = path.join(tempDir, "minimal-skill");
@@ -610,14 +817,13 @@ test("provisionBenchmarkWorkspace seeds auth and config into the isolated codex 
   });
 
   try {
+    await assert.rejects(fs.access(path.join(provisioned.codexHomePath, "auth.json")));
+    await assert.rejects(fs.access(path.join(provisioned.codexHomePath, "config.toml")));
     assert.equal(
-      await fs.readFile(path.join(provisioned.codexHomePath, "auth.json"), "utf8"),
-      '{"token":"test"}\n',
+      await fs.readFile(path.join(provisioned.installedTargetPath, "SKILL.md"), "utf8"),
+      await fs.readFile(path.join(skillPath, "SKILL.md"), "utf8"),
     );
-    assert.equal(
-      await fs.readFile(path.join(provisioned.codexHomePath, "config.toml"), "utf8"),
-      'model = "gpt-5.4"\n',
-    );
+    assert.ok(provisioned.installedTargetPath.startsWith(provisioned.workspacePath));
   } finally {
     if (previousSource === undefined) {
       delete process.env.PLUGIN_EVAL_CODEX_HOME_SOURCE;
@@ -721,11 +927,12 @@ test("CLI init-benchmark and benchmark commands work together with a fake codex 
   const fakeCodexPath = await createFakeCodexExecutable(tempDir);
   const initPath = path.join(tempDir, "init.md");
   const runPath = path.join(tempDir, "run.md");
+  const configPath = path.join(skillPath, ".plugin-eval", "benchmark.json");
   await copyDirectory(sourcePath, skillPath);
 
   await execFileAsync(
     nodeBin,
-    [cliPath, "init-benchmark", skillPath, "--format", "markdown", "--output", path.join(skillPath, ".plugin-eval", "benchmark.json")],
+    [cliPath, "init-benchmark", skillPath, "--format", "markdown", "--output", configPath],
     {
       cwd: repoRoot,
     },
@@ -741,10 +948,21 @@ test("CLI init-benchmark and benchmark commands work together with a fake codex 
   await fs.writeFile(initPath, stdout, "utf8");
   assert.match(await fs.readFile(initPath, "utf8"), /Benchmark Template Ready/);
   assert.match(await fs.readFile(initPath, "utf8"), /Use From Codex Chat/);
+  const configSha256 = await sha256File(configPath);
 
   const run = await execFileAsync(
     nodeBin,
-    [cliPath, "benchmark", skillPath, "--format", "markdown"],
+    [
+      cliPath,
+      "benchmark",
+      skillPath,
+      "--config",
+      configPath,
+      "--config-sha256",
+      configSha256,
+      "--format",
+      "markdown",
+    ],
     {
       cwd: repoRoot,
       env: {

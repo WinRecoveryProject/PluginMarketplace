@@ -1060,18 +1060,22 @@ export async function inspectClaude(manifest, { files, directories, readText, is
 ## File: `src/eval/index.mjs`
 
 ```javascript
+import {escapeMarkdownHeading,escapeMarkdownText} from '../markdown.mjs';
+
 export {analyze,frontmatter,scoringVersion} from './static.mjs';
 export {createBenchmarkConfig,runBenchmark} from './benchmark.mjs';
 
 function escape(value){return String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');}
 export function render(report,format='json'){
  if(format==='json')return JSON.stringify(report,null,2)+'\n';
- const lines=[`# ${report.target?.name??'Skill Eval'}`,``, `Readiness: ${report.readiness??report.status??'UNKNOWN'}`,`Static score: ${report.score??'UNKNOWN'}`,``,report.scoreMeaning??'Practical results describe only observed runs.',``, '## Fix first',...((report.findings??[]).filter(f=>f.severity==='error').map(f=>`- ${f.code} — ${f.message} (${f.file}:${f.line})`)),``, '## Findings',...(report.findings??[]).map(f=>`- [${f.severity}] ${f.code}: ${f.message} (${f.file}:${f.line})`),``, '## Budget',`Estimated tokens: ${report.budget?.estimatedTokens??'UNKNOWN'}; method: ${report.budget?.method??'UNKNOWN'}.`,`Observed usage: ${report.observedUsage?.status??'UNKNOWN'}.`,`Behavior: ${report.behavior?.status??report.status??'UNKNOWN'}.`];
+ const safe=format==='markdown'?escapeMarkdownText:String;
+ const safeHeading=format==='markdown'?escapeMarkdownHeading:String;
+ const lines=[`# ${safeHeading(report.target?.name??'Skill Eval')}`,``, `Readiness: ${safe(report.readiness??report.status??'UNKNOWN')}`,`Static score: ${safe(report.score??'UNKNOWN')}`,``,safe(report.scoreMeaning??'Practical results describe only observed runs.'),``, '## Fix first',...((report.findings??[]).filter(f=>f.severity==='error').map(f=>`- ${safe(f.code)} — ${safe(f.message)} (${safe(f.file)}:${safe(f.line)})`)),``, '## Findings',...(report.findings??[]).map(f=>`- [${safe(f.severity)}] ${safe(f.code)}: ${safe(f.message)} (${safe(f.file)}:${safe(f.line)})`),``, '## Budget',`Estimated tokens: ${safe(report.budget?.estimatedTokens??'UNKNOWN')}; method: ${safe(report.budget?.method??'UNKNOWN')}.`,`Observed usage: ${safe(report.observedUsage?.status??'UNKNOWN')}.`,`Behavior: ${safe(report.behavior?.status??report.status??'UNKNOWN')}.`];
  if(report.claude){
    const {skills,commands,agents,hookEvents,mcpServers,mcpBundles,unverified}=report.claude.components;
    lines.push('', '## Claude package', '',
-     `Static discovery found ${skills.length} skills, ${commands.length} commands, ${agents.length} agents, ${hookEvents.length} hook events, ${mcpServers.length} MCP servers and ${mcpBundles.length} MCP bundle references.`,
-     unverified.length?`Unverified components include ${unverified.join(', ')}.`:'Host activation requires a separate Claude test.');
+     `Static discovery found ${safe(skills.length)} skills, ${safe(commands.length)} commands, ${safe(agents.length)} agents, ${safe(hookEvents.length)} hook events, ${safe(mcpServers.length)} MCP servers and ${safe(mcpBundles.length)} MCP bundle references.`,
+     unverified.length?`Unverified components include ${safe(unverified.join(', '))}.`:'Host activation requires a separate Claude test.');
  }
  const md=lines.join('\n')+'\n';if(format==='markdown')return md;
  if(format==='html'){
@@ -1113,7 +1117,7 @@ Core workflows:
   plugin-eval explain-budget <path> [--format json|markdown] [--output <file>]
   plugin-eval measurement-plan <path> [--format json|markdown] [--observed-usage <file>] [--output <file>]
   plugin-eval init-benchmark <path> [--output <benchmark.json>] [--model <model>] [--format json|markdown]
-  plugin-eval benchmark <path> [--config <benchmark.json>] [--usage-out <usage.jsonl>] [--result-out <result.json>] [--model <model>] [--format json|markdown|html] [--output <file>]
+  plugin-eval benchmark <path> --config <benchmark.json> --config-sha256 <reviewed-digest> [--usage-out <usage.jsonl>] [--result-out <result.json>] [--model <model>] [--format json|markdown|html] [--output <file>]
 
 Reports:
   plugin-eval report <result.json> [--format json|markdown|html] [--output <file>]
@@ -1139,6 +1143,7 @@ function parseOptions(argv) {
     metricPackManifests: [],
     observedUsagePaths: [],
     configPath: null,
+    configSha256: null,
     usageOutPath: null,
     resultOutPath: null,
     model: null,
@@ -1164,6 +1169,9 @@ function parseOptions(argv) {
       index += 1;
     } else if (arg === "--config") {
       options.configPath = argv[index + 1];
+      index += 1;
+    } else if (arg === "--config-sha256") {
+      options.configSha256 = argv[index + 1];
       index += 1;
     } else if (arg === "--usage-out") {
       options.usageOutPath = argv[index + 1];
@@ -1301,6 +1309,7 @@ export async function runCli(argv) {
     }
     const payload = await runBenchmark(positional[0], {
       configPath: options.configPath,
+      configSha256: options.configSha256,
       usageOutPath: options.usageOutPath,
       resultOutPath: options.resultOutPath,
       model: options.model,
@@ -1905,18 +1914,6 @@ async function copyDirectory(sourcePath, destinationPath) {
   await fs.cp(sourcePath, destinationPath, { recursive: true });
 }
 
-async function copyIfExists(sourcePath, destinationPath) {
-  try {
-    await fs.access(sourcePath);
-  } catch {
-    return false;
-  }
-
-  await fs.mkdir(path.dirname(destinationPath), { recursive: true });
-  await fs.copyFile(sourcePath, destinationPath);
-  return true;
-}
-
 async function resolveGitRoot(sourcePath) {
   const { stdout } = await execFileAsync("git", ["-C", sourcePath, "rev-parse", "--show-toplevel"]);
   return stdout.trim();
@@ -1943,8 +1940,8 @@ async function createWorkspaceFromGitWorktree(sourcePath, workspacePath) {
   };
 }
 
-async function provisionSkillInstall(target, codexHomePath) {
-  const skillPath = path.join(codexHomePath, "skills", target.name);
+async function provisionSkillInstall(target, workspacePath) {
+  const skillPath = path.join(workspacePath, ".agents", "skills", target.name);
   await copyDirectory(target.path, skillPath);
   return skillPath;
 }
@@ -1981,16 +1978,8 @@ async function provisionPluginInstall(target, workspacePath) {
   return installPath;
 }
 
-async function seedCodexHome(codexHomePath) {
-  const sourceCodexHome = process.env.PLUGIN_EVAL_CODEX_HOME_SOURCE
-    ? path.resolve(process.env.PLUGIN_EVAL_CODEX_HOME_SOURCE)
-    : path.join(os.homedir(), ".codex");
-
+async function createEmptyCodexHome(codexHomePath) {
   await fs.mkdir(codexHomePath, { recursive: true });
-  await Promise.all([
-    copyIfExists(path.join(sourceCodexHome, "auth.json"), path.join(codexHomePath, "auth.json")),
-    copyIfExists(path.join(sourceCodexHome, "config.toml"), path.join(codexHomePath, "config.toml")),
-  ]);
 }
 
 export function defaultTargetProvisioningMode(target) {
@@ -2015,7 +2004,7 @@ export async function provisionBenchmarkWorkspace({ target, config, scenarioId }
   const codexHomePath = path.join(homePath, ".codex");
   const setupMode = config.workspace.setupMode || "copy";
 
-  await seedCodexHome(codexHomePath);
+  await createEmptyCodexHome(codexHomePath);
 
   const workspace =
     setupMode === "git-worktree"
@@ -2024,7 +2013,7 @@ export async function provisionBenchmarkWorkspace({ target, config, scenarioId }
 
   let installedTargetPath = null;
   if (config.targetProvisioning.mode === "isolated-skill-home") {
-    installedTargetPath = await provisionSkillInstall(target, codexHomePath);
+    installedTargetPath = await provisionSkillInstall(target, workspacePath);
   } else if (config.targetProvisioning.mode === "workspace-plugin-marketplace") {
     installedTargetPath = await provisionPluginInstall(target, workspacePath);
   } else {
@@ -2166,13 +2155,14 @@ export function summarizeWorkspaceDiff(diff) {
 
 ```javascript
 import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 
 import { analyzeCoverageArtifacts } from "../evaluators/coverage.js";
 import { analyzePythonFiles } from "../evaluators/python.js";
 import { analyzeTypeScriptFiles } from "../evaluators/typescript.js";
-import { formatCommandPath, pathExists, readJson, readText, relativePath, writeJson, writeText } from "../lib/files.js";
+import { formatCommandPath, pathExists, readText, relativePath, writeJson, writeText } from "../lib/files.js";
 import { createBenchmarkRunNextAction, createBenchmarkTemplateNextAction } from "./presentation.js";
 import { createArtifact } from "./schema.js";
 import { summarizeCodexEvents, parseCodexJsonStream } from "./benchmark-events.js";
@@ -2187,6 +2177,30 @@ import { resolveTarget } from "./target.js";
 import { buildWorkflowGuide } from "./workflow-guide.js";
 
 const BENCHMARK_SCHEMA_VERSION = 2;
+const BENCHMARK_SANDBOX = "workspace-write";
+const BENCHMARK_APPROVAL_POLICY = "never";
+const REVIEWED_CONFIG_SHA_PLACEHOLDER = "REVIEWED_CONFIG_SHA256";
+const COMMON_CHILD_ENV_KEYS = [
+  "PATH",
+  "Path",
+  "PATHEXT",
+  "SystemRoot",
+  "WINDIR",
+  "TMPDIR",
+  "TMP",
+  "TEMP",
+  "LANG",
+  "LC_ALL",
+  "LC_CTYPE",
+  "TERM",
+  "NO_COLOR",
+];
+const CODEX_CHILD_ENV_KEYS = [
+  ...COMMON_CHILD_ENV_KEYS,
+  "HOME",
+  "USERPROFILE",
+  "CODEX_HOME",
+];
 
 function sanitizeId(value) {
   return String(value || "scenario")
@@ -2250,6 +2264,30 @@ function normalizeConfig(config, target) {
     throw new Error("Benchmark runner.type must be \"codex-cli\".");
   }
 
+  const supportedRunnerFields = new Set(["type", "model", "sandbox", "approvalPolicy", "extraArgs"]);
+  const unsupportedRunnerField = Object.keys(config.runner).find((field) => !supportedRunnerFields.has(field));
+  if (unsupportedRunnerField) {
+    throw new Error(`Unsupported benchmark runner field: ${unsupportedRunnerField}.`);
+  }
+
+  if (config.runner.sandbox !== undefined && config.runner.sandbox !== BENCHMARK_SANDBOX) {
+    throw new Error(`Benchmark runner.sandbox is fixed to \"${BENCHMARK_SANDBOX}\".`);
+  }
+
+  if (
+    config.runner.approvalPolicy !== undefined &&
+    config.runner.approvalPolicy !== BENCHMARK_APPROVAL_POLICY
+  ) {
+    throw new Error(`Benchmark runner.approvalPolicy is fixed to \"${BENCHMARK_APPROVAL_POLICY}\".`);
+  }
+
+  if (
+    config.runner.extraArgs !== undefined &&
+    (!Array.isArray(config.runner.extraArgs) || config.runner.extraArgs.length > 0)
+  ) {
+    throw new Error("Benchmark runner.extraArgs must be an empty array; runner isolation cannot be overridden.");
+  }
+
   if (!config.workspace?.sourcePath) {
     throw new Error("Benchmark config must set workspace.sourcePath.");
   }
@@ -2258,7 +2296,63 @@ function normalizeConfig(config, target) {
     throw new Error("Benchmark config must set targetProvisioning.mode.");
   }
 
+  if (
+    config.verifiers !== undefined &&
+    (!config.verifiers || typeof config.verifiers !== "object" || Array.isArray(config.verifiers))
+  ) {
+    throw new Error("Benchmark verifiers must be an object containing command/argument entries.");
+  }
+
+  if (config.verifiers) {
+    const unsupportedVerifiersField = Object.keys(config.verifiers).find((field) => field !== "commands");
+    if (unsupportedVerifiersField) {
+      throw new Error(`Unsupported benchmark verifiers field: ${unsupportedVerifiersField}.`);
+    }
+  }
+
+  if (config.verifiers?.commands !== undefined) {
+    if (!Array.isArray(config.verifiers.commands)) {
+      throw new Error("Benchmark verifiers.commands must be an array of command/argument objects.");
+    }
+
+    for (const verifier of config.verifiers.commands) {
+      if (!verifier || typeof verifier !== "object" || Array.isArray(verifier)) {
+        throw new Error("Benchmark verifiers require command/argument objects; shell strings are not accepted.");
+      }
+      const unsupportedVerifierField = Object.keys(verifier).find((field) => !["command", "args"].includes(field));
+      if (unsupportedVerifierField) {
+        throw new Error(`Unsupported benchmark verifier field: ${unsupportedVerifierField}.`);
+      }
+      if (
+        typeof verifier.command !== "string" ||
+        !verifier.command.trim() ||
+        !Array.isArray(verifier.args) ||
+        !verifier.args.every((argument) => typeof argument === "string")
+      ) {
+        throw new Error("Benchmark verifiers require a non-empty command and an array of string args.");
+      }
+    }
+  }
+
   return config;
+}
+
+function selectProcessEnvironment(keys) {
+  const environment = {};
+  for (const key of keys) {
+    if (process.env[key] !== undefined) {
+      environment[key] = process.env[key];
+    }
+  }
+  return environment;
+}
+
+function codexProcessEnvironment() {
+  return selectProcessEnvironment(CODEX_CHILD_ENV_KEYS);
+}
+
+function verifierProcessEnvironment() {
+  return selectProcessEnvironment(COMMON_CHILD_ENV_KEYS);
 }
 
 function buildSetupQuestions(target) {
@@ -2357,8 +2451,8 @@ async function createStarterBenchmarkConfig(target, options = {}) {
     runner: {
       type: "codex-cli",
       model: options.model || defaultModelForTarget(target),
-      sandbox: "workspace-write",
-      approvalPolicy: "never",
+      sandbox: BENCHMARK_SANDBOX,
+      approvalPolicy: BENCHMARK_APPROVAL_POLICY,
       extraArgs: [],
     },
     workspace: {
@@ -2374,7 +2468,8 @@ async function createStarterBenchmarkConfig(target, options = {}) {
     },
     notes: [
       "Edit workspace.sourcePath so it points at the repo or template you want Codex to work inside.",
-      "Edit the scenarios so they match real tasks instead of generic starter prompts.",
+      "Edit the scenarios and command/argument verifiers so they match real tasks instead of generic starter prompts.",
+      "Review the finished config, compute its SHA-256 digest, and pass that digest with --config-sha256.",
       "Benchmark means real codex exec runs now. There is no simulated dry-run mode.",
     ],
     setupQuestions: buildSetupQuestions(target),
@@ -2383,30 +2478,29 @@ async function createStarterBenchmarkConfig(target, options = {}) {
 }
 
 async function loadBenchmarkConfig(target, options = {}) {
-  if (options.configPath) {
-    const config = readJson(path.resolve(options.configPath));
-    return {
-      config: normalizeConfig(await config, target),
-      configPath: path.resolve(options.configPath),
-      source: "file",
-    };
+  if (!options.configPath) {
+    throw new Error(
+      "Benchmark execution requires an explicit --config path; target-local benchmark configs are never loaded automatically.",
+    );
   }
 
-  const defaultConfigPath = defaultBenchmarkConfigPath(target);
-  if (await pathExists(defaultConfigPath)) {
-    const config = await readJson(defaultConfigPath);
-    return {
-      config: normalizeConfig(config, target),
-      configPath: defaultConfigPath,
-      source: "file",
-    };
+  if (typeof options.configSha256 !== "string" || !/^[a-f0-9]{64}$/i.test(options.configSha256)) {
+    throw new Error("Benchmark execution requires --config-sha256 with the reviewed config's SHA-256 digest.");
   }
 
-  const generated = await createStarterBenchmarkConfig(target, options);
+  const configPath = path.resolve(options.configPath);
+  const configBytes = await fs.readFile(configPath);
+  const configSha256 = createHash("sha256").update(configBytes).digest("hex");
+  if (configSha256 !== options.configSha256.toLowerCase()) {
+    throw new Error("Benchmark config SHA-256 does not match the reviewed digest.");
+  }
+
+  const config = JSON.parse(configBytes.toString("utf8"));
   return {
-    config: generated,
-    configPath: null,
-    source: "generated",
+    config: normalizeConfig(config, target),
+    configPath,
+    configSha256,
+    source: "reviewed-file",
   };
 }
 
@@ -2422,6 +2516,7 @@ async function runProcessCapture({
   const child = spawn(command, args, {
     cwd,
     env,
+    shell: false,
     stdio: ["ignore", "pipe", "pipe"],
   });
 
@@ -2483,7 +2578,6 @@ function tomlString(value) {
 }
 
 function buildCodexExecArgs({
-  config,
   model,
   workspacePath,
   finalMessagePath,
@@ -2499,12 +2593,12 @@ function buildCodexExecArgs({
     "--output-last-message",
     finalMessagePath,
     "-s",
-    config.runner.sandbox || "workspace-write",
+    BENCHMARK_SANDBOX,
     "-c",
-    `approval_policy=${tomlString(config.runner.approvalPolicy || "never")}`,
+    `approval_policy=${tomlString(BENCHMARK_APPROVAL_POLICY)}`,
     "-m",
     model,
-    ...(Array.isArray(config.runner.extraArgs) ? config.runner.extraArgs : []),
+    "--",
     prompt,
   ];
 }
@@ -2545,21 +2639,22 @@ async function runVerifierCommands({ commands, cwd, processRunner, basePath }) {
   const results = [];
 
   for (let index = 0; index < commands.length; index += 1) {
-    const command = commands[index];
+    const verifier = commands[index];
     const stdoutPath = path.join(basePath, `verifier-${index + 1}.stdout.log`);
     const stderrPath = path.join(basePath, `verifier-${index + 1}.stderr.log`);
     const outcome = await processRunner({
       kind: "verifier",
-      command: "/bin/zsh",
-      args: ["-lc", command],
+      command: verifier.command,
+      args: verifier.args,
       cwd,
-      env: process.env,
+      env: verifierProcessEnvironment(),
       stdoutPath,
       stderrPath,
     });
 
     results.push({
-      command,
+      command: verifier.command,
+      args: verifier.args,
       status: outcome.code === 0 ? "passed" : "failed",
       exitCode: outcome.code,
       signal: outcome.signal || null,
@@ -2636,7 +2731,7 @@ export async function initializeBenchmark(targetPath, options = {}) {
     setupQuestions: config.setupQuestions || [],
     nextSteps: [
       `Edit ${formatCommandPath(outputPath)} so workspace.sourcePath, scenarios, and verifiers match your real workflow.`,
-      `Run the benchmark with: plugin-eval benchmark ${formatCommandPath(target.path)} --config ${formatCommandPath(outputPath)}`,
+      `Review the config, compute its SHA-256 digest, then run: plugin-eval benchmark ${formatCommandPath(target.path)} --config ${formatCommandPath(outputPath)} --config-sha256 ${REVIEWED_CONFIG_SHA_PLACEHOLDER}`,
       "The benchmark result will be written under .plugin-eval/runs/<timestamp>/benchmark-run.json.",
     ],
     workflowGuide: await buildWorkflowGuide(target.path, {
@@ -2656,7 +2751,7 @@ export async function initializeBenchmark(targetPath, options = {}) {
 
 export async function runBenchmark(targetPath, options = {}) {
   const target = await resolveTarget(targetPath);
-  const { config, configPath, source } = await loadBenchmarkConfig(target, options);
+  const { config, configPath, configSha256, source } = await loadBenchmarkConfig(target, options);
   const scenarios = (config.scenarios || []).map(normalizeScenario).filter((scenario) => scenario.userInput);
   if (scenarios.length === 0) {
     throw new Error("Benchmark config does not contain any runnable scenarios.");
@@ -2678,7 +2773,7 @@ export async function runBenchmark(targetPath, options = {}) {
       command: codexExecutable,
       args: ["--version"],
       cwd: process.cwd(),
-      env: process.env,
+      env: codexProcessEnvironment(),
       stdoutPath: path.join(runDirectory, "codex-version.stdout.log"),
       stderrPath: path.join(runDirectory, "codex-version.stderr.log"),
     });
@@ -2706,7 +2801,6 @@ export async function runBenchmark(targetPath, options = {}) {
     const finalMessagePath = path.join(scenarioDirectory, "final-message.txt");
 
     const args = buildCodexExecArgs({
-      config,
       model: options.model || config.runner.model || defaultModelForTarget(target),
       workspacePath: provisioned.workspacePath,
       finalMessagePath,
@@ -2718,11 +2812,7 @@ export async function runBenchmark(targetPath, options = {}) {
       command: codexExecutable,
       args,
       cwd: provisioned.workspacePath,
-      env: {
-        ...process.env,
-        HOME: provisioned.homePath,
-        CODEX_HOME: provisioned.codexHomePath,
-      },
+      env: codexProcessEnvironment(),
       stdoutPath,
       stderrPath,
     });
@@ -2812,10 +2902,11 @@ export async function runBenchmark(targetPath, options = {}) {
     config: {
       source,
       path: configPath,
+      sha256: configSha256,
       runnerType: config.runner.type,
       model: options.model || config.runner.model || defaultModelForTarget(target),
-      sandbox: config.runner.sandbox || "workspace-write",
-      approvalPolicy: config.runner.approvalPolicy || "never",
+      sandbox: BENCHMARK_SANDBOX,
+      approvalPolicy: BENCHMARK_APPROVAL_POLICY,
       scenarioCount: scenarios.length,
       workspaceSourcePath: path.resolve(config.workspace.sourcePath),
       workspaceSetupMode: config.workspace.setupMode || "copy",
@@ -4107,7 +4198,7 @@ export function createBenchmarkTemplateNextAction(payload) {
   return {
     label: "Run the Codex benchmark",
     why: "Benchmarking now means a real codex exec run, so the next step is to execute the edited scenarios in an isolated workspace.",
-    command: `plugin-eval benchmark ${commandTargetPath} --config ${commandConfigPath} --format markdown`,
+    command: `plugin-eval benchmark ${commandTargetPath} --config ${commandConfigPath} --config-sha256 REVIEWED_CONFIG_SHA256 --format markdown`,
     chatPrompt: `Help me benchmark this ${targetLabel(payload.target)}.`,
   };
 }
@@ -4902,14 +4993,14 @@ function commandsForGoal(goal, target, status) {
       return [
         `plugin-eval analyze ${commandTargetPath} --format markdown`,
         `plugin-eval init-benchmark ${commandTargetPath}`,
-        `plugin-eval benchmark ${commandTargetPath} --config ${commandConfigPath}`,
+        `plugin-eval benchmark ${commandTargetPath} --config ${commandConfigPath} --config-sha256 REVIEWED_CONFIG_SHA256`,
       ];
     }
 
     if (!status.hasUsageLog) {
       return [
         `plugin-eval analyze ${commandTargetPath} --format markdown`,
-        `plugin-eval benchmark ${commandTargetPath} --config ${commandConfigPath}`,
+        `plugin-eval benchmark ${commandTargetPath} --config ${commandConfigPath} --config-sha256 REVIEWED_CONFIG_SHA256`,
       ];
     }
 
@@ -4931,14 +5022,14 @@ function commandsForGoal(goal, target, status) {
     if (!status.hasBenchmarkConfig) {
       return [
         `plugin-eval init-benchmark ${commandTargetPath}`,
-        `plugin-eval benchmark ${commandTargetPath} --config ${commandConfigPath}`,
+        `plugin-eval benchmark ${commandTargetPath} --config ${commandConfigPath} --config-sha256 REVIEWED_CONFIG_SHA256`,
         `plugin-eval analyze ${commandTargetPath} --observed-usage ${commandUsagePath} --format markdown`,
       ];
     }
 
     if (!status.hasUsageLog) {
       return [
-        `plugin-eval benchmark ${commandTargetPath} --config ${commandConfigPath}`,
+        `plugin-eval benchmark ${commandTargetPath} --config ${commandConfigPath} --config-sha256 REVIEWED_CONFIG_SHA256`,
         `plugin-eval analyze ${commandTargetPath} --observed-usage ${commandUsagePath} --format markdown`,
       ];
     }
@@ -4957,7 +5048,7 @@ function commandsForGoal(goal, target, status) {
     }
 
     return [
-      `plugin-eval benchmark ${commandTargetPath} --config ${commandConfigPath}`,
+      `plugin-eval benchmark ${commandTargetPath} --config ${commandConfigPath} --config-sha256 REVIEWED_CONFIG_SHA256`,
     ];
   }
 
@@ -4970,7 +5061,7 @@ function commandsForGoal(goal, target, status) {
 
   if (status.hasBenchmarkConfig) {
     return [
-      `plugin-eval benchmark ${commandTargetPath} --config ${commandConfigPath}`,
+      `plugin-eval benchmark ${commandTargetPath} --config ${commandConfigPath} --config-sha256 REVIEWED_CONFIG_SHA256`,
     ];
   }
 
@@ -6654,286 +6745,5 @@ export async function listImmediateDirectories(rootPath) {
     .filter((entry) => entry.isDirectory())
     .map((entry) => path.join(rootPath, entry.name))
     .sort();
-}
-```
-
-## File: `src/eval/plugin-eval/lib/frontmatter.js`
-
-```javascript
-function countIndent(line) {
-  return line.length - line.trimStart().length;
-}
-
-function parseScalar(rawValue) {
-  const value = rawValue.trim();
-  if (!value) {
-    return "";
-  }
-  if (
-    (value.startsWith("\"") && value.endsWith("\"")) ||
-    (value.startsWith("'") && value.endsWith("'"))
-  ) {
-    return value.slice(1, -1);
-  }
-  if (value === "true") {
-    return true;
-  }
-  if (value === "false") {
-    return false;
-  }
-  if (value === "null") {
-    return null;
-  }
-  if (/^-?\d+(\.\d+)?$/.test(value)) {
-    return Number(value);
-  }
-  if (value.startsWith("[") && value.endsWith("]")) {
-    return value
-      .slice(1, -1)
-      .split(",")
-      .map((item) => item.trim())
-      .filter(Boolean)
-      .map(parseScalar);
-  }
-  return value;
-}
-
-function nextMeaningfulIndex(lines, startIndex) {
-  for (let index = startIndex; index < lines.length; index += 1) {
-    const trimmed = lines[index].trim();
-    if (!trimmed || trimmed.startsWith("#")) {
-      continue;
-    }
-    return index;
-  }
-  return -1;
-}
-
-function parseBlockScalarHeader(rawValue) {
-  const value = rawValue.trim();
-  if (!value) {
-    return null;
-  }
-  if (!value.startsWith(">") && !value.startsWith("|")) {
-    return null;
-  }
-  return {
-    style: value[0],
-  };
-}
-
-function foldBlockScalarLines(lines) {
-  let result = "";
-  for (let index = 0; index < lines.length; index += 1) {
-    const current = lines[index];
-    const next = lines[index + 1];
-
-    result += current;
-    if (next === undefined) {
-      continue;
-    }
-    if (current === "" || next === "") {
-      result += "\n";
-    } else {
-      result += " ";
-    }
-  }
-  return result;
-}
-
-function parseBlockScalar(lines, startIndex, parentIndent, style) {
-  const blockLines = [];
-  let index = startIndex;
-
-  while (index < lines.length) {
-    const line = lines[index];
-    const trimmed = line.trim();
-    const currentIndent = countIndent(line);
-
-    if (trimmed && currentIndent <= parentIndent) {
-      break;
-    }
-
-    blockLines.push(line);
-    index += 1;
-  }
-
-  const contentIndent = blockLines.reduce((minimumIndent, line) => {
-    const trimmed = line.trim();
-    if (!trimmed) {
-      return minimumIndent;
-    }
-    const currentIndent = countIndent(line);
-    if (currentIndent <= parentIndent) {
-      return minimumIndent;
-    }
-    return minimumIndent === null ? currentIndent : Math.min(minimumIndent, currentIndent);
-  }, null);
-
-  const normalizedLines = blockLines.map((line) => {
-    if (!line.trim()) {
-      return "";
-    }
-    if (contentIndent === null) {
-      return line.trim();
-    }
-    return line.slice(contentIndent);
-  });
-
-  return {
-    value: style === "|" ? normalizedLines.join("\n") : foldBlockScalarLines(normalizedLines),
-    nextIndex: index,
-  };
-}
-
-function parseBlock(lines, startIndex, indent) {
-  const firstIndex = nextMeaningfulIndex(lines, startIndex);
-  if (firstIndex === -1) {
-    return { value: {}, nextIndex: lines.length };
-  }
-
-  const firstLine = lines[firstIndex];
-  const isArray = firstLine.trim().startsWith("- ");
-  const container = isArray ? [] : {};
-  let index = firstIndex;
-
-  while (index < lines.length) {
-    const line = lines[index];
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith("#")) {
-      index += 1;
-      continue;
-    }
-
-    const currentIndent = countIndent(line);
-    if (currentIndent < indent) {
-      break;
-    }
-    if (currentIndent > indent) {
-      throw new Error(`Unexpected indentation at line ${index + 1}`);
-    }
-
-    if (isArray) {
-      if (!trimmed.startsWith("- ")) {
-        break;
-      }
-      const payload = trimmed.slice(2).trim();
-      index += 1;
-      if (!payload) {
-        const nested = parseBlock(lines, index, indent + 2);
-        container.push(nested.value);
-        index = nested.nextIndex;
-      } else {
-        container.push(parseScalar(payload));
-      }
-      continue;
-    }
-
-    const match = /^([A-Za-z0-9_-]+):(.*)$/.exec(trimmed);
-    if (!match) {
-      throw new Error(`Invalid key/value pair at line ${index + 1}`);
-    }
-
-    const [, key, remainder] = match;
-    if (remainder.trim()) {
-      const blockScalar = parseBlockScalarHeader(remainder);
-      if (blockScalar) {
-        const parsed = parseBlockScalar(lines, index + 1, indent, blockScalar.style);
-        container[key] = parsed.value;
-        index = parsed.nextIndex;
-        continue;
-      }
-
-      container[key] = parseScalar(remainder.trim());
-      index += 1;
-      continue;
-    }
-
-    const nestedIndex = nextMeaningfulIndex(lines, index + 1);
-    if (nestedIndex === -1 || countIndent(lines[nestedIndex]) <= indent) {
-      container[key] = "";
-      index += 1;
-      continue;
-    }
-
-    const nested = parseBlock(lines, index + 1, indent + 2);
-    container[key] = nested.value;
-    index = nested.nextIndex;
-  }
-
-  return { value: container, nextIndex: index };
-}
-
-export function parseYamlDocument(yamlText) {
-  const normalized = yamlText.replace(/\r\n/g, "\n");
-  return parseBlock(normalized.split("\n"), 0, 0).value;
-}
-
-export function extractFrontmatter(markdown) {
-  const normalized = markdown.replace(/\r\n/g, "\n");
-  const lines = normalized.split("\n");
-  if (lines[0] !== "---") {
-    return {
-      frontmatterText: "",
-      body: normalized,
-      errors: ["No YAML frontmatter found."],
-    };
-  }
-
-  const closingIndex = lines.indexOf("---", 1);
-  if (closingIndex === -1) {
-    return {
-      frontmatterText: "",
-      body: normalized,
-      errors: ["Frontmatter opening delimiter is missing a closing delimiter."],
-    };
-  }
-
-  return {
-    frontmatterText: lines.slice(1, closingIndex).join("\n"),
-    body: lines.slice(closingIndex + 1).join("\n"),
-    errors: [],
-  };
-}
-
-export function parseFrontmatter(markdown) {
-  const extracted = extractFrontmatter(markdown);
-  if (extracted.errors.length > 0) {
-    return {
-      data: null,
-      body: extracted.body,
-      errors: extracted.errors,
-    };
-  }
-
-  try {
-    const parsed = parseYamlDocument(extracted.frontmatterText);
-    return {
-      data: parsed,
-      body: extracted.body,
-      errors: [],
-    };
-  } catch (error) {
-    return {
-      data: null,
-      body: extracted.body,
-      errors: [error instanceof Error ? error.message : String(error)],
-    };
-  }
-}
-```
-
-## File: `src/eval/plugin-eval/lib/tokens.js`
-
-```javascript
-export function estimateTokenCount(text) {
-  if (!text) {
-    return 0;
-  }
-  return Math.ceil(text.length / 4);
-}
-
-export function sumTokenCounts(items) {
-  return items.reduce((total, item) => total + item.tokens, 0);
 }
 ```

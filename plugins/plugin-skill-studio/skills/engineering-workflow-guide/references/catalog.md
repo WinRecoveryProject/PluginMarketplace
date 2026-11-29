@@ -54,7 +54,7 @@ Use one primary skill by default. Add another only for a distinct phase.
 
 ## Continuity and communication
 
-- `handoff`: Use when the current work, decisions, evidence, blockers, and next actions need to be compacted into a durable handoff for another agent or a later session.
+- `studio-handoff` (handoff mode): Use when the current work, decisions, evidence, blockers, and next actions need to be compacted into a durable handoff for another agent or a later session.
 - `retro`: Use when conducting a retrospective on a coding session to identify actionable improvements to the agent environment, navigation pointers, automated checks, coding standards, tool economy, or AGENTS.md instructions.
 - `wait-what`: Use when the previous explanation or proposal did not land and should be re-pitched from a different angle, with assumptions reset and the confusing part made explicit.
 - `teach`: Use when the user wants to learn a technical concept or skill from the current workspace through an adaptive explanation, examples, checks for understanding, and durable learning records.

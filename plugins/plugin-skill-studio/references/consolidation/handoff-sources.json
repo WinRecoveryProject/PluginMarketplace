@@ -1,0 +1,10 @@
+[
+  {
+    "id": "studio.handoff",
+    "snapshot": "references/consolidation/snapshots/sources/studio.handoff.json"
+  },
+  {
+    "id": "devsuite.devsuite-handoff",
+    "snapshot": "references/consolidation/snapshots/sources/devsuite.devsuite-handoff.json"
+  }
+]

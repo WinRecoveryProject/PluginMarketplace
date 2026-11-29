@@ -56,7 +56,31 @@ test('outside junctions into the distributable package cannot receive private ca
 test('UNC and Windows device paths are refused before filesystem access',()=>{
  for(const value of ['\\\\server\\share\\image.png','//server/share/scope.json','\\\\?\\C:\\image.png','\\\\.\\pipe\\desktop'])assert.throws(()=>assertLocalDesktopPath(value),/local drive/);
 });
+test('capture worker protects directories and files with current-user ACLs',async()=>{
+ const worker=await fs.readFile(fileURLToPath(new URL('../scripts/windows-desktop.ps1',import.meta.url)),'utf8');
+ assert.match(worker,/SetAccessRuleProtection\(\$true,\$false\)/);
+ assert.match(worker,/\$allowed=@\(\$user\.Value,'S-1-5-18'\)/);
+ assert.match(worker,/GetOwner\(\[Security\.Principal\.SecurityIdentifier\]\)/);
+ assert.match(worker,/IdentityReference\.Value -notin \$allowed/);
+ assert.match(worker,/CreateDirectory\(\$directory,\(New-PrivateAcl \$true\)\)/);
+ assert.match(worker,/New-Object IO\.FileStream -ArgumentList[^\n]+\(New-PrivateAcl \$false\)/);
+ assert.match(worker,/function Save-NewJson[\s\S]+?Open-PrivateNewFile \$file/);
+ const capture=worker.slice(worker.indexOf("    'capture' {"),worker.indexOf("    {$_ -in @('click','scroll')}"));
+ assert.ok(capture.includes('Initialize-PrivateCaptureDirectory'));
+ assert.ok(capture.indexOf('Initialize-PrivateCaptureDirectory')<capture.indexOf('Open-PrivateNewFile $image'));
+ assert.match(worker,/if\(-not \[IO\.Directory\]::Exists\(\$directory\)\)/);
+});
 test('report-file failures cannot occur after a live desktop action',async()=>{
  for(const command of ['desktop-click','desktop-scroll','desktop-activate'])
   await assert.rejects(main([command,'nonexistent-scope.json','--execute','--out','existing-output.json']),/do not accept --out/);
+});
+test('button and wheel actions stay bound to the authorized UI Automation window',async()=>{
+ const worker=await fs.readFile(fileURLToPath(new URL('../scripts/windows-desktop.ps1',import.meta.url)),'utf8');
+ assert.doesNotMatch(worker,/mouse_event|SetCursorPos|GetPhysicalCursorPos/);
+ assert.match(worker,/AutomationElement\]::FromPoint/);
+ assert.match(worker,/Automation\]::Compare\(\$element,\$root\)/);
+ assert.match(worker,/InvokePattern\]::Pattern/);
+ assert.match(worker,/ScrollPattern\]::Pattern/);
+ const binding=worker.indexOf('$path=@(Get-UiaPath $element $root)');
+ for(const dispatch of ['$pattern.Invoke()','$pattern.Scroll('])assert.ok(worker.indexOf(dispatch)>binding);
 });

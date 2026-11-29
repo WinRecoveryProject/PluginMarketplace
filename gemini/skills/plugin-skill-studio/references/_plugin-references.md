@@ -1131,6 +1131,401 @@ _92 KB, too large to embed. Read it in the repository._
 ]
 ```
 
+## File: `references/consolidation/handoff-matrix.json`
+
+````json
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "studio.handoff",
+      "snapshot": "references/consolidation/snapshots/sources/studio.handoff.json"
+    },
+    {
+      "id": "devsuite.devsuite-handoff",
+      "snapshot": "references/consolidation/snapshots/sources/devsuite.devsuite-handoff.json"
+    }
+  ],
+  "entries": [
+    {
+      "id": "studio.handoff.handoff.trigger.1",
+      "source": "studio.handoff/SKILL.md:3",
+      "kind": "trigger",
+      "text": "Compact current conversation context, decisions, evidence, and next actions into a portable markdown handoff for a fresh agent session.",
+      "target": "skills/studio-handoff/SKILL.md#mode-handoff",
+      "status": "covered"
+    },
+    {
+      "id": "studio.handoff.handoff.trigger.2",
+      "source": "studio.handoff/SKILL.md:3",
+      "kind": "trigger",
+      "text": "Use when ending a session, transferring work to another agent, switching workspaces, or preparing a resume point — even if the user just says \"save progress\".",
+      "target": "skills/studio-handoff/SKILL.md#mode-handoff",
+      "status": "covered"
+    },
+    {
+      "id": "studio.handoff.handoff.trigger.3",
+      "source": "studio.handoff/SKILL.md:3",
+      "kind": "trigger",
+      "text": "Do NOT use for committing code to git or creating branch PRs.",
+      "target": "skills/studio-handoff/SKILL.md#mode-handoff",
+      "status": "covered"
+    },
+    {
+      "id": "studio.handoff.handoff.L6",
+      "source": "studio.handoff/SKILL.md:6",
+      "kind": "instruction",
+      "text": "Read [Studio policy](../../references/studio-policy.md) before this adapted workflow. User and host instructions override inherited defaults. All workflow dependencies must resolve locally using [the registry](../../references/integration-registry.json); never load companion plugins.",
+      "target": "skills/studio-handoff/SKILL.md#policy",
+      "status": "covered"
+    },
+    {
+      "id": "studio.handoff.handoff.L11",
+      "source": "studio.handoff/SKILL.md:11",
+      "kind": "instruction",
+      "text": "Compact complex conversational history, locked architectural decisions, unblocked next actions, and verification evidence into a self-contained markdown handoff document for a fresh agent session.",
+      "target": "skills/studio-handoff/modes/handoff.md#src-handoff-handoff",
+      "status": "covered"
+    },
+    {
+      "id": "studio.handoff.handoff.L17",
+      "source": "studio.handoff/SKILL.md:17",
+      "kind": "instruction",
+      "text": "1. **External Temp Storage**: Save handoff documents to the OS temporary directory (`/tmp/handoff-<timestamp>.md`) or designated scratch folder—never pollute the project root repository files.",
+      "target": "skills/studio-handoff/modes/handoff.md#src-handoff-core-invariants",
+      "status": "covered"
+    },
+    {
+      "id": "studio.handoff.handoff.L18",
+      "source": "studio.handoff/SKILL.md:18",
+      "kind": "instruction",
+      "text": "2. **Context Pointer Economy**: Point directly to repository artifacts, issue URLs, commit SHAs, and test suites rather than duplicating walls of text.",
+      "target": "skills/studio-handoff/modes/handoff.md#src-handoff-core-invariants",
+      "status": "covered"
+    },
+    {
+      "id": "studio.handoff.handoff.L19",
+      "source": "studio.handoff/SKILL.md:19",
+      "kind": "instruction",
+      "text": "3. **Suggested Skills Routing**: Explicitly declare the `## Suggested Skills` block indicating which specialized skills the resuming agent should invoke first.",
+      "target": "skills/studio-handoff/modes/handoff.md#src-handoff-core-invariants",
+      "status": "covered"
+    },
+    {
+      "id": "studio.handoff.handoff.L20",
+      "source": "studio.handoff/SKILL.md:20",
+      "kind": "instruction",
+      "text": "4. **Strict Secret Redaction**: Ensure zero credentials, tokens, API keys, or private auth headers are leaked into the handoff file.",
+      "target": "skills/studio-handoff/modes/handoff.md#src-handoff-core-invariants",
+      "status": "covered"
+    },
+    {
+      "id": "studio.handoff.handoff.L21",
+      "source": "studio.handoff/SKILL.md:21",
+      "kind": "instruction",
+      "text": "5. **Exact Next Command**: Provide the exact command line or next prompt required to continue execution without ambiguity.",
+      "target": "skills/studio-handoff/modes/handoff.md#src-handoff-core-invariants",
+      "status": "covered"
+    },
+    {
+      "id": "studio.handoff.handoff.L27",
+      "source": "studio.handoff/SKILL.md:27",
+      "kind": "instruction",
+      "text": "```\n[ Active Multi-Turn Session ] ──► [ Extract Invariants, Decisions & Blockers ] ──► [ Write `/tmp/handoff-*.md` ] ──► [ Output Resume Command ]\n```",
+      "target": "skills/studio-handoff/modes/handoff.md#src-handoff-architecture--map-of-content-moc",
+      "status": "covered"
+    },
+    {
+      "id": "studio.handoff.handoff.L31",
+      "source": "studio.handoff/SKILL.md:31",
+      "kind": "instruction",
+      "text": "| Section | Purpose | Example Content |",
+      "target": "skills/studio-handoff/modes/handoff.md#src-handoff-architecture--map-of-content-moc",
+      "status": "covered"
+    },
+    {
+      "id": "studio.handoff.handoff.L33",
+      "source": "studio.handoff/SKILL.md:33",
+      "kind": "instruction",
+      "text": "| **Goal & Scope** | What this initiative accomplishes | Spec boundary, user requirements |",
+      "target": "skills/studio-handoff/modes/handoff.md#src-handoff-architecture--map-of-content-moc",
+      "status": "covered"
+    },
+    {
+      "id": "studio.handoff.handoff.L34",
+      "source": "studio.handoff/SKILL.md:34",
+      "kind": "instruction",
+      "text": "| **Decisions & Invariants** | Hard architectural contracts settled | Domain model choices, ADR pointers |",
+      "target": "skills/studio-handoff/modes/handoff.md#src-handoff-architecture--map-of-content-moc",
+      "status": "covered"
+    },
+    {
+      "id": "studio.handoff.handoff.L35",
+      "source": "studio.handoff/SKILL.md:35",
+      "kind": "instruction",
+      "text": "| **Current State & Diff** | Exact working tree status | Git status, modified files, passing tests |",
+      "target": "skills/studio-handoff/modes/handoff.md#src-handoff-architecture--map-of-content-moc",
+      "status": "covered"
+    },
+    {
+      "id": "studio.handoff.handoff.L36",
+      "source": "studio.handoff/SKILL.md:36",
+      "kind": "instruction",
+      "text": "| **Suggested Skills** | Local workflows needed for continuation | `skills/studio-execute/modes/spec-run.md` |",
+      "target": "skills/studio-handoff/modes/handoff.md#src-handoff-architecture--map-of-content-moc",
+      "status": "covered"
+    },
+    {
+      "id": "studio.handoff.handoff.L37",
+      "source": "studio.handoff/SKILL.md:37",
+      "kind": "instruction",
+      "text": "| **Exact Next Action** | Atomic next step | Command or task frontier claim |",
+      "target": "skills/studio-handoff/modes/handoff.md#src-handoff-architecture--map-of-content-moc",
+      "status": "covered"
+    },
+    {
+      "id": "studio.handoff.handoff.L44",
+      "source": "studio.handoff/SKILL.md:44",
+      "kind": "instruction",
+      "text": "- **Action**: Extract the critical path decisions settled, active files modified, and outstanding questions.",
+      "target": "skills/studio-handoff/modes/handoff.md#src-handoff-step-1-synthesize-session-delta--decisions",
+      "status": "covered"
+    },
+    {
+      "id": "studio.handoff.handoff.L45",
+      "source": "studio.handoff/SKILL.md:45",
+      "kind": "instruction",
+      "text": "- **Key Point**: Check that all decisions link to their primary ADRs or specs.",
+      "target": "skills/studio-handoff/modes/handoff.md#src-handoff-step-1-synthesize-session-delta--decisions",
+      "status": "covered"
+    },
+    {
+      "id": "studio.handoff.handoff.L46",
+      "source": "studio.handoff/SKILL.md:46",
+      "kind": "instruction",
+      "text": "- **Why**: Resuming agents need the \"why\" behind choices without re-litigating settled discussions.",
+      "target": "skills/studio-handoff/modes/handoff.md#src-handoff-step-1-synthesize-session-delta--decisions",
+      "status": "covered"
+    },
+    {
+      "id": "studio.handoff.handoff.L49",
+      "source": "studio.handoff/SKILL.md:49",
+      "kind": "instruction",
+      "text": "- **Action**: Structure the markdown document with Goal, Completed Work, Active Blockers, Suggested Skills, and Next Actions.",
+      "target": "skills/studio-handoff/modes/handoff.md#src-handoff-step-2-format-handoff-document--redact-secrets",
+      "status": "covered"
+    },
+    {
+      "id": "studio.handoff.handoff.L50",
+      "source": "studio.handoff/SKILL.md:50",
+      "kind": "instruction",
+      "text": "- **Key Point**: Scan the text to ensure no private tokens or environment secrets are included.",
+      "target": "skills/studio-handoff/modes/handoff.md#src-handoff-step-2-format-handoff-document--redact-secrets",
+      "status": "covered"
+    },
+    {
+      "id": "studio.handoff.handoff.L51",
+      "source": "studio.handoff/SKILL.md:51",
+      "kind": "instruction",
+      "text": "- **Inline Checklist**:",
+      "target": "skills/studio-handoff/modes/handoff.md#src-handoff-step-2-format-handoff-document--redact-secrets",
+      "status": "covered"
+    },
+    {
+      "id": "studio.handoff.handoff.L52",
+      "source": "studio.handoff/SKILL.md:52",
+      "kind": "instruction",
+      "text": "- [ ] Saved in `/tmp/` (e.g. `/tmp/handoff-2026-08-30.md`)",
+      "target": "skills/studio-handoff/modes/handoff.md#src-handoff-step-2-format-handoff-document--redact-secrets",
+      "status": "covered"
+    },
+    {
+      "id": "studio.handoff.handoff.L53",
+      "source": "studio.handoff/SKILL.md:53",
+      "kind": "instruction",
+      "text": "- [ ] Suggested skills explicitly listed",
+      "target": "skills/studio-handoff/modes/handoff.md#src-handoff-step-2-format-handoff-document--redact-secrets",
+      "status": "covered"
+    },
+    {
+      "id": "studio.handoff.handoff.L54",
+      "source": "studio.handoff/SKILL.md:54",
+      "kind": "instruction",
+      "text": "- [ ] Zero secrets present",
+      "target": "skills/studio-handoff/modes/handoff.md#src-handoff-step-2-format-handoff-document--redact-secrets",
+      "status": "covered"
+    },
+    {
+      "id": "studio.handoff.handoff.L57",
+      "source": "studio.handoff/SKILL.md:57",
+      "kind": "instruction",
+      "text": "- **Action**: Output a clean completion summary to the user with the exact path to the handoff file and how the next agent can ingest it.",
+      "target": "skills/studio-handoff/modes/handoff.md#src-handoff-step-3-emit-resume-instructions",
+      "status": "covered"
+    },
+    {
+      "id": "studio.handoff.handoff.L58",
+      "source": "studio.handoff/SKILL.md:58",
+      "kind": "instruction",
+      "text": "- **Why**: Allows instant session resumption without context loss.",
+      "target": "skills/studio-handoff/modes/handoff.md#src-handoff-step-3-emit-resume-instructions",
+      "status": "covered"
+    },
+    {
+      "id": "studio.handoff.handoff.L64",
+      "source": "studio.handoff/SKILL.md:64",
+      "kind": "instruction",
+      "text": "| Tempting Rationalization | Binding Rule | Engineering Rationale |",
+      "target": "skills/studio-handoff/modes/handoff.md#src-handoff-anti-rationalization-guardrails",
+      "status": "covered"
+    },
+    {
+      "id": "studio.handoff.handoff.L66",
+      "source": "studio.handoff/SKILL.md:66",
+      "kind": "instruction",
+      "text": "| *\"Write the handoff directly into the project repository root.\"* | **Save handoffs to `/tmp/` or temporary OS directory.** | Ephemeral session dumps pollute git history and clutter repo source trees. |",
+      "target": "skills/studio-handoff/modes/handoff.md#src-handoff-anti-rationalization-guardrails",
+      "status": "covered"
+    },
+    {
+      "id": "studio.handoff.handoff.L67",
+      "source": "studio.handoff/SKILL.md:67",
+      "kind": "instruction",
+      "text": "| *\"Paste full file contents into the handoff document.\"* | **Use concise context pointers and file paths.** | Pasting entire files consumes context budget on the resuming agent session. |",
+      "target": "skills/studio-handoff/modes/handoff.md#src-handoff-anti-rationalization-guardrails",
+      "status": "covered"
+    },
+    {
+      "id": "studio.handoff.handoff.L68",
+      "source": "studio.handoff/SKILL.md:68",
+      "kind": "instruction",
+      "text": "| *\"Omit suggested skills and let the next agent guess.\"* | **Mandatory 'Suggested Skills' section.** | Direct skill guidance prevents the resuming agent from drifting into generic workflows. |",
+      "target": "skills/studio-handoff/modes/handoff.md#src-handoff-anti-rationalization-guardrails",
+      "status": "covered"
+    },
+    {
+      "id": "studio.handoff.handoff.policy.interface",
+      "source": "studio.handoff/agents/openai.yaml",
+      "kind": "policy",
+      "text": "interface",
+      "target": "skills/studio-handoff/agents/openai.yaml",
+      "status": "covered"
+    },
+    {
+      "id": "studio.handoff.file:assets/wrp-icon-128.png",
+      "source": "studio.handoff/assets/wrp-icon-128.png",
+      "kind": "file",
+      "text": "assets/wrp-icon-128.png",
+      "target": "skills/studio-handoff/assets/wrp-icon-128.png",
+      "status": "covered"
+    },
+    {
+      "id": "studio.handoff.file:assets/wrp-icon-256.png",
+      "source": "studio.handoff/assets/wrp-icon-256.png",
+      "kind": "file",
+      "text": "assets/wrp-icon-256.png",
+      "target": "skills/studio-handoff/assets/wrp-icon-256.png",
+      "status": "covered"
+    },
+    {
+      "id": "devsuite.devsuite-handoff.devsuite-handoff.trigger.1",
+      "source": "devsuite.devsuite-handoff/SKILL.md:3",
+      "kind": "trigger",
+      "text": "Use when development was interrupted and must resume, or when the user requests an evidence-based session handoff and precise next step.",
+      "target": "skills/studio-handoff/SKILL.md#mode-resume",
+      "status": "covered"
+    },
+    {
+      "id": "devsuite.devsuite-handoff.devsuite-handoff.L8",
+      "source": "devsuite.devsuite-handoff/SKILL.md:8",
+      "kind": "instruction",
+      "text": "Read [the policy](../../references/policy.md). Recover original goal, accepted decisions and authorized scope from conversation, instructions and authoritative docs. Inspect status/diff, relevant commits, untracked files, incomplete markers, outputs and focused tests. Check previous summaries against evidence. Preserve valid user changes.",
+      "target": "skills/studio-handoff/modes/resume.md#src-devsuite-handoff-resume-or-hand-over-actual-state",
+      "status": "covered"
+    },
+    {
+      "id": "devsuite.devsuite-handoff.devsuite-handoff.L10",
+      "source": "devsuite.devsuite-handoff/SKILL.md:10",
+      "kind": "instruction",
+      "text": "Distinguish completed from unfinished work with the smallest safe verification. If already complete, report evidence without speculative edits. Otherwise continue the smallest coherent milestone. Prefer observed behavior/current evidence over stale notes; clarify only when conflicting intent or data-loss risk changes the next step. Do not reset edits, rewrite history, upgrade dependencies or broadly clean temporary files.",
+      "target": "skills/studio-handoff/modes/resume.md#src-devsuite-handoff-resume-or-hand-over-actual-state",
+      "status": "covered"
+    },
+    {
+      "id": "devsuite.devsuite-handoff.devsuite-handoff.L12",
+      "source": "devsuite.devsuite-handoff/SKILL.md:12",
+      "kind": "instruction",
+      "text": "A handoff contains goal, revision/environment, files/behavior changed, accepted architecture/contracts, commands/outcomes, verified/unverified claims, ordered remaining tasks, blockers/risks and exact next safe action. Link artifacts without credentials/full logs. Keep stable project docs separate from private transcripts. When board coordination is enabled, release own exact completed/stopped claim or explicitly retain bounded unfinished ownership; time or silence never proves another owner stale.",
+      "target": "skills/studio-handoff/modes/resume.md#src-devsuite-handoff-resume-or-hand-over-actual-state",
+      "status": "covered"
+    },
+    {
+      "id": "devsuite.devsuite-handoff.devsuite-handoff.L14",
+      "source": "devsuite.devsuite-handoff/SKILL.md:14",
+      "kind": "instruction",
+      "text": "Report what was resumed/handed off and evidence. A summary alone is not completion. Native chat handoff/create/message actions require user authorization; producing a local handoff never automatically sends it.",
+      "target": "skills/studio-handoff/modes/resume.md#src-devsuite-handoff-resume-or-hand-over-actual-state",
+      "status": "covered"
+    },
+    {
+      "id": "devsuite.devsuite-handoff.devsuite-handoff.L16",
+      "source": "devsuite.devsuite-handoff/SKILL.md:16",
+      "kind": "instruction",
+      "text": "Use the integrated [process jobs](../devsuite-jobs/SKILL.md) for local workload lifecycle and [Codex Tasks](../devsuite-tasks/SKILL.md) for registered remote tasks. Discover actual capabilities and retain existing handles; never restart from a missing receipt alone.",
+      "target": "skills/studio-handoff/SKILL.md#src-devsuite-handoff-jobs",
+      "status": "covered"
+    },
+    {
+      "id": "devsuite.devsuite-handoff.devsuite-handoff.policy.interface",
+      "source": "devsuite.devsuite-handoff/agents/openai.yaml",
+      "kind": "policy",
+      "text": "interface",
+      "target": "skills/studio-handoff/agents/openai.yaml",
+      "status": "covered"
+    },
+    {
+      "id": "devsuite.devsuite-handoff.file:assets/icon.png",
+      "source": "devsuite.devsuite-handoff/assets/icon.png",
+      "kind": "file",
+      "text": "assets/icon.png",
+      "target": "skills/studio-handoff/assets/devsuite-handoff-icon.png",
+      "status": "covered"
+    },
+    {
+      "id": "devsuite.devsuite-handoff.file:assets/wrp-icon-128.png",
+      "source": "devsuite.devsuite-handoff/assets/wrp-icon-128.png",
+      "kind": "file",
+      "text": "assets/wrp-icon-128.png",
+      "target": "skills/studio-handoff/assets/wrp-icon-128.png",
+      "status": "covered"
+    },
+    {
+      "id": "devsuite.devsuite-handoff.file:assets/wrp-icon-256.png",
+      "source": "devsuite.devsuite-handoff/assets/wrp-icon-256.png",
+      "kind": "file",
+      "text": "assets/wrp-icon-256.png",
+      "target": "skills/studio-handoff/assets/wrp-icon-256.png",
+      "status": "covered"
+    }
+  ]
+}
+````
+
+## File: `references/consolidation/handoff-sources.json`
+
+```json
+[
+  {
+    "id": "studio.handoff",
+    "snapshot": "references/consolidation/snapshots/sources/studio.handoff.json"
+  },
+  {
+    "id": "devsuite.devsuite-handoff",
+    "snapshot": "references/consolidation/snapshots/sources/devsuite.devsuite-handoff.json"
+  }
+]
+```
+
 ## File: `references/consolidation/lifecycle-matrix.json`
 
 _279 KB, too large to embed. Read it in the repository._
@@ -1357,15 +1752,16 @@ _110 KB, too large to embed. Read it in the repository._
     "implement.md": "29a609a7a4cf5c989f3bc0948da43761dcd54c5fbcd87ab7fa4834ee89bc3011",
     "parallel.md": "798417395c9da8f8b029073ec99e224ce7698aa650d795561df758ff956b27db",
     "spec-run.md": "30e0a0f90e3d57f95f4ef841109e03cafd0dcd9cb570cb94db145917521ba7a2",
-    "subagent.md": "2f72bae42e12bce7b472f15bfac97e42a0208ca2763609cc4db65cfb38220a03",
+    "subagent.md": "80ead12fc72e5090b3a18bcd838bcca9267d1bbf1ac379b8d294d5b73821cff3",
     "subagent/implementer-prompt.md": "4b43a9e14efe68839e82b0a9e154145c0367b17a47bd43b27e3daad711b520f8",
     "subagent/re-review-prompt.md": "d24124e2579a6493c5546bd754341761f89cc1c3ce8c17ad5de1af2aafcf2678",
     "subagent/references/dispatch-and-model-selection.md": "285403c9c978695c9f63876d85829c258b15618d1fbaf6cf4bcc3a19a2b928d2",
     "subagent/references/review-and-fix-loop.md": "6f8f6c5d0a21fe7e62e912818a1effc04680175826e42f606a289e1e1c5d8daf",
     "subagent/references/workflow-example.md": "598dfce8dc5b130b4634ab85ed9a0fe1630219583e24c1b948444cbb3d022954",
-    "subagent/scripts/review-package": "633d4d11af8570d741c4a9d189905becc9cc0107d9d3020dde028f2eeddabf66",
-    "subagent/scripts/sdd-workspace": "c90d82032fe3e42b679f9fcb9acf1df71a186ad1944642b251daad13216f1920",
-    "subagent/scripts/task-brief": "544146b5850e88a228ff849770f68487cdb5ebc85a410086ad12e709e3701c8b",
+    "subagent/scripts/review-package": "f70d6632b0d66912f4e48aebdf7adb2d31696c5f7fdc73a6bb394a91ed46f178",
+    "subagent/scripts/sdd-artifact": "a34a26afc6ca8e4bd4a109ea9090f07000ad8acbf660083fbec6708bc433de1d",
+    "subagent/scripts/sdd-workspace": "5229341e50e7747860fc556509fa8ec7f856c70f8786601be48e2532e796506c",
+    "subagent/scripts/task-brief": "6513d10302420d7df1f0d52b0c586b438266a6932f432f8f9079924efece6425",
     "subagent/task-reviewer-prompt.md": "f6f6dd5c47dea5c408b0242ed42b2d2b98ede177c58b43b8925af80f6eb1b0e3"
   }
 }
@@ -1380,10 +1776,23 @@ _110 KB, too large to embed. Read it in the repository._
   "files": {
     "conflicts.md": "0567600df6afd070ecfc442acb680f20a4212a9a157288e80e496245aa0a1c40",
     "finish.md": "33bd4f5a835588b73a24846c96f3dd58ec35a034ddf324b1fcd33e289127651d",
-    "safety.md": "c2a96bb373a3a27359b875d9347ce188cd3d3c6597f2aed200fd4755a043b29f",
-    "safety/scripts/block-dangerous-git.sh": "234922b83c0a1737ee7300806c21ac0f389b07aaeb65c2d71ccedafbc5e1ea4b",
-    "safety/scripts/classify_git_command.py": "8cc648fd81b454ab0660866362cf3aba35bbd0b3ecdaef0d2b3da414f06eb367",
-    "worktree.md": "dadef7e1056a988fb771c39df6ca26d6f9ae7a8fd2ed341115fb2321b121dd2e"
+    "safety.md": "b11be019e9f21148294cd35d38b684c8fdc637b9f74e28f89f38f6c628004868",
+    "safety/scripts/block-dangerous-git.sh": "03a2daec4dc781cb87941e13a375aa21be82a0ecab1d63a106f97a4ba32d75b1",
+    "safety/scripts/classify_git_command.py": "a6d571c6fcf06b3605ae9f48d3ad92efeaccf57cd83866a9d58e9641b9d949bb",
+    "worktree.md": "93900fdaf552daa0f5fc4fabe13f03b4242e87a210e9924f500321a93ac405da"
+  }
+}
+```
+
+## File: `references/consolidation/shared-handoff-modes.json`
+
+```json
+{
+  "schemaVersion": 1,
+  "note": "Byte-identical in Plugin-Skill-Studio skills/studio-handoff/modes and DevSuite skills/devsuite-handoff/modes; hashed with LF line endings.",
+  "files": {
+    "handoff.md": "057b1da7fac21fc2ce45ec80b3ef5bb23a85c0ec8d05d5979f7e2c47e81d5302",
+    "resume.md": "e46cc1ba4a971460851073556289581955a734e39cf3ac6613b05da279cc4682"
   }
 }
 ```
@@ -1905,6 +2314,23 @@ Good checks:
 - Fail on the untouched fixture (phase 2 discards tasks whose check already passes).
 - Use tools that exist locally, e.g. `grep`, `node script.js`, or the Lua check (not on PATH; use the full path to the VS Code sumneko extension and grep its output): `"$LLS" --check . --checklevel Warning 2>&1 | grep -q 'no problems found'`.
 
+## File: `references/consolidation/snapshots/sources/devsuite.devsuite-handoff.json`
+
+```json
+{
+  "id": "devsuite.devsuite-handoff",
+  "root": "skills/devsuite-handoff",
+  "commit": "7010460",
+  "files": {
+    "SKILL.md": "87b9069c2a1bbcb918fbf53f302492a692f431055657833ca2c2547931df64de",
+    "agents/openai.yaml": "f1a56f2c7ad4402f7ef963e28458c15c9014297df73c9f60abec83c51ccf8e81",
+    "assets/icon.png": "d77bb05d6c8f8175f7bcb13d9427510a09361562842a7ea2be24ddc239ec19b6",
+    "assets/wrp-icon-128.png": "356804ad001edcbdff2088ab5b4b738c231c57980ff5c1724324711debb73273",
+    "assets/wrp-icon-256.png": "8903406bcf985dcfbf28761bf77a5f6ba38718cb10d4b93d74f577fe4ea05a21"
+  }
+}
+```
+
 ## File: `references/consolidation/snapshots/sources/plugin-eval.json`
 
 ```json
@@ -2273,6 +2699,22 @@ Good checks:
     "agents/openai.yaml": "3285cde927bf0509c45b103ba1125acce5cf0ae44d7c82826f885507e1a07ab0",
     "assets/wrp-icon-128.png": "b1797b29a388cfd7f9d0cea6dd35e16caaff1d5e6bb7855bd51428b7051f5524",
     "assets/wrp-icon-256.png": "33058027bc6a7960ca979384139e8b69d8777ef59097b48316a9e9515c221814"
+  }
+}
+```
+
+## File: `references/consolidation/snapshots/sources/studio.handoff.json`
+
+```json
+{
+  "id": "studio.handoff",
+  "root": "skills/handoff",
+  "commit": "1a72354",
+  "files": {
+    "SKILL.md": "50366ca408717bb4ab4d59916676acad5ff5ce74f0033465810a922cf73fca53",
+    "agents/openai.yaml": "0b5dd219d12ad99684f5b505361df4e3a10cc9c3eb2307c92a0f473b6f4ea144",
+    "assets/wrp-icon-128.png": "356804ad001edcbdff2088ab5b4b738c231c57980ff5c1724324711debb73273",
+    "assets/wrp-icon-256.png": "8903406bcf985dcfbf28761bf77a5f6ba38718cb10d4b93d74f577fe4ea05a21"
   }
 }
 ```
@@ -2969,7 +3411,7 @@ execution, configuration changes or cache restoration. Budget: 0 kr.
 
 ## File: `references/integration-registry.json`
 
-_145 KB, too large to embed. Read it in the repository._
+_146 KB, too large to embed. Read it in the repository._
 
 ## File: `references/inventory-versions.md`
 
@@ -3215,7 +3657,7 @@ plugin-eval analyze <path> --format markdown
 plugin-eval explain-budget <path> --format markdown
 plugin-eval measurement-plan <path> --format markdown
 plugin-eval init-benchmark <path>
-plugin-eval benchmark <path> --format markdown
+plugin-eval benchmark <path> --config <benchmark.json> --config-sha256 REVIEWED_CONFIG_SHA256 --format markdown
 plugin-eval report <result.json> --format markdown
 plugin-eval compare <before.json> <after.json> --format markdown
 ```
@@ -3382,14 +3824,17 @@ The benchmark harness gives `plugin-eval` a beginner-friendly path to measured u
 #### Workflow
 
 1. Run `plugin-eval init-benchmark <path>`.
-2. Edit the generated `benchmark.json` so `workspace.sourcePath`, the scenarios, and any verifier commands match real tasks.
-3. Run the benchmark with `plugin-eval benchmark <path> --config <file>`.
-4. Feed the usage log into `plugin-eval analyze` when usage telemetry is available.
+2. Edit the generated `benchmark.json` so `workspace.sourcePath`, the scenarios, and any `{ "command": "...", "args": ["..."] }` verifiers match real tasks.
+3. Review the finished file and compute its SHA-256 digest.
+4. Run the benchmark with `plugin-eval benchmark <path> --config <file> --config-sha256 <reviewed-digest>`.
+5. Feed the usage log into `plugin-eval analyze` when usage telemetry is available.
 
 #### Design Choices
 
 - The generated benchmark file is meant to be edited by humans.
+- Benchmark execution never auto-loads target-owned configuration; the explicit config must match the reviewed digest.
 - Scenarios use plain-language fields such as `title`, `purpose`, `userInput`, and `successChecklist`.
+- Verifiers use executable and argument arrays without a shell.
 - Benchmarking means real `codex exec` runs, not simulated single-turn Responses API requests.
 - Each benchmark run captures raw Codex logs plus a normalized report under `.plugin-eval/runs/<timestamp>/`.
 - When token usage is emitted by Codex, the benchmark also writes JSONL usage logs in a shape that `--observed-usage` already understands.
@@ -3398,7 +3843,7 @@ The benchmark harness gives `plugin-eval` a beginner-friendly path to measured u
 
 ```bash
 plugin-eval init-benchmark ./skills/my-skill
-plugin-eval benchmark ./skills/my-skill
+plugin-eval benchmark ./skills/my-skill --config ./skills/my-skill/.plugin-eval/benchmark.json --config-sha256 REVIEWED_CONFIG_SHA256
 plugin-eval analyze ./skills/my-skill --observed-usage ./skills/my-skill/.plugin-eval/benchmark-usage.jsonl --format markdown
 ```
 
@@ -3440,7 +3885,7 @@ Start with:
 plugin-eval start ~/.codex/skills/game-dev --request "give me an analysis of the game dev skill" --format markdown
 plugin-eval analyze ~/.codex/skills/game-dev --format markdown
 plugin-eval init-benchmark ~/.codex/skills/game-dev
-plugin-eval benchmark ~/.codex/skills/game-dev --config ~/.codex/skills/game-dev/.plugin-eval/benchmark.json
+plugin-eval benchmark ~/.codex/skills/game-dev --config ~/.codex/skills/game-dev/.plugin-eval/benchmark.json --config-sha256 REVIEWED_CONFIG_SHA256
 ```
 
 Use this when the user wants the overall report and wants Codex to set up starter benchmark scaffolding instead of stopping after the first report.
@@ -3474,7 +3919,7 @@ Start with:
 ```bash
 plugin-eval start <skill-path> --request "Measure the real token usage of this skill." --format markdown
 plugin-eval init-benchmark <skill-path>
-plugin-eval benchmark <skill-path> --config <benchmark.json>
+plugin-eval benchmark <skill-path> --config <benchmark.json> --config-sha256 REVIEWED_CONFIG_SHA256
 plugin-eval analyze <skill-path> --observed-usage <benchmark-usage.jsonl> --format markdown
 plugin-eval measurement-plan <skill-path> --observed-usage <benchmark-usage.jsonl> --format markdown
 ```
@@ -3488,7 +3933,7 @@ Start with:
 ```bash
 plugin-eval start <plugin-root> --request "Help me benchmark this plugin." --format markdown
 plugin-eval init-benchmark <plugin-root>
-plugin-eval benchmark <plugin-root> --config <benchmark.json>
+plugin-eval benchmark <plugin-root> --config <benchmark.json> --config-sha256 REVIEWED_CONFIG_SHA256
 ```
 
 Use this when the user wants starter scenarios or a repeatable real-Codex measurement harness.
@@ -3994,8 +4439,8 @@ This keeps the default local-first while giving teams a way to calibrate the est
 The next layer is a guided benchmark harness designed to be approachable for first-time skill authors:
 
 - `plugin-eval init-benchmark <path>` writes a starter benchmark config with editable plain-language scenarios
-- `plugin-eval benchmark <path> --dry-run` previews the exact Requests API payload shape before any network call
-- `plugin-eval benchmark <path>` runs the scenarios, captures `usage`, and writes a local JSONL usage log
+- `plugin-eval benchmark <path> --config <file> --config-sha256 <digest>` runs only a reviewed, hash-bound policy
+- benchmark verifiers use command/argument arrays without a shell and write a local JSONL usage log
 - the resulting usage log can be fed directly back into `plugin-eval analyze --observed-usage ...`
 
 The benchmark harness is intentionally not framed as a full scientific eval system. It is the paved road for collecting:
@@ -4234,7 +4679,7 @@ No one of those claims authorizes deleting, uninstalling or overwriting another 
 
 ### Local Windows desktop control
 
-Use this bundled backend only for user-requested desktop work. It provides a local GDI screenshot, a UI Automation text inspection, and guarded user32 mouse input when an authorized task needs them. It is an alternative backend inside Studio, not a repair of OpenAI's native Computer Use binary. Never switch to it to defeat a user-input stop, authentication/security boundary or tool refusal. User authorization and host restrictions remain in force.
+Use this bundled backend only for user-requested desktop work. It provides a local GDI screenshot, UI Automation text inspection, and guarded window-bound UI Automation actions when an authorized task needs them. It is an alternative backend inside Studio, not a repair of OpenAI's native Computer Use binary. Never switch to it to defeat a user-input stop, authentication/security boundary or tool refusal. User authorization and host restrictions remain in force.
 
 The host must already have Windows PowerShell 5.1, .NET Framework, an unlocked interactive desktop and permission to view the selected app. No software installation, network API, credential or paid service is required. Browser tasks should use an available authorized browser tool. Do not operate terminals, password managers, authentication prompts, security/privacy settings or other protected surfaces with this backend.
 
@@ -4253,7 +4698,7 @@ node scripts/studio.mjs desktop-capture "$evidence/scope.json" --dir "$evidence/
 
 A scope records a target, not approval. It binds its window handle, process ID, executable path and process start time. It does not grant permission or certify the page's contents. Inspect treats window/page text as untrusted observations. Password-valued elements are excluded from text inspection; screenshots can still contain sensitive information and must remain private.
 
-The capture result supplies `snapshot.imagePath` and `snapshot.receiptPath`. Inspect the returned image with the host's image viewer and stop before choosing an action. Use only coordinates from that observation. The coordinates are relative to the captured target window in physical pixels. Evidence paths must be physical local drive paths outside the plugin. UNC/device paths, network drives and reparse-point ancestors are refused. This intentionally excludes OneDrive aliases and many cloud-provider folders; keep evidence in a physical private Temp directory and do not bundle it.
+The capture result supplies `snapshot.imagePath` and `snapshot.receiptPath`. Inspect the returned image with the host's image viewer and stop before choosing an action. Use only coordinates from that observation. The coordinates are relative to the captured target window in physical pixels. Evidence paths must be physical local drive paths outside the plugin. UNC/device paths, network drives and reparse-point ancestors are refused. A missing capture directory is created with a protected DACL for the current user and LocalSystem; an existing directory is accepted only when it has the same private ownership and access boundary. PNG and receipt files receive protected DACLs independently. This intentionally excludes shared directories, OneDrive aliases and many cloud-provider folders; keep evidence in a physical private Temp directory and do not bundle it.
 
 #### Act and refresh
 
@@ -4266,7 +4711,9 @@ node scripts/studio.mjs desktop-capture "$evidence/scope.json" --dir "$evidence/
 
 Inspect the new image and verify the expected application state. A sent click alone is not a behavioral pass. Capture-click-capture must be verified at the relevant UI seam; use service reads to confirm actual persisted file changes when appropriate.
 
-Before button/wheel input, Studio checks target identity, foreground window, current bounds, snapshot age (maximum 60 seconds), image hash, input since capture, nearby target pixels, cursor position and ownership of the point. Any intervening input or changed target requires a new observation. A new input is never automatically queued or replayed. Pixel sampling is a stale-target guard, not a semantic guarantee that a button is safe; the operator must inspect its current purpose and authorization.
+Before a click or scroll action, Studio checks target identity, foreground window, current bounds, snapshot age (maximum 60 seconds), image hash, input since capture, nearby target pixels and ownership of the point. It then resolves the UI Automation element at that point and requires its ancestry to reach the exact authorized window before invoking a supported action pattern. The worker never dispatches process-global coordinate input. Any intervening input or changed target requires a new observation. A new input is never automatically queued or replayed. Pixel sampling is a stale-target guard, not a semantic guarantee that a button is safe; the operator must inspect its current purpose and authorization.
+
+Clicks support UI Automation invoke, toggle, selection, expand/collapse and legacy default-action patterns. Scrolling requires a vertical UI Automation scroll pattern on the pointed element or one of its ancestors; each partial or complete 120-unit wheel step becomes one bounded small increment or decrement. Unsupported elements fail before any action instead of falling back to global mouse input. These actions do not move the physical pointer.
 
 Additional bounded operations:
 
@@ -4277,7 +4724,7 @@ node scripts/studio.mjs desktop-scroll "$evidence/scope.json" --snapshot <return
 
 Activation only asks Windows to restore/foreground the selected window. If Windows refuses, ask the user to restore it. It does not attach input threads, change permissions, bypass Windows focus restrictions or dismiss authentication prompts. Reobserve after activation. Scroll delta is a nonzero integer limited to +/-720.
 
-Live actions reject `--out`: a report-file write failure must not make an already executed click look like a safely retryable command failure. Capture stdout separately if a private action receipt is needed. Worker errors report button/wheel `inputSent` and any `cursorMoved` state; a host timeout can leave `inputSent:"unknown"`. Never infer no input from a failed process alone. Observe the app before another attempt.
+Live actions reject `--out`: a report-file write failure must not make an already executed click look like a safely retryable command failure. Capture stdout separately if a private action receipt is needed. Worker errors report whether a UI Automation action may have been invoked; `cursorMoved` remains false because click and scroll do not move the pointer. A host timeout can leave `inputSent:"unknown"`. Never infer no action from a failed process alone. Observe the app before another attempt.
 
 #### Verification scope
 

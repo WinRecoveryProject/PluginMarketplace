@@ -159,7 +159,7 @@ export function createBenchmarkTemplateNextAction(payload) {
   return {
     label: "Run the Codex benchmark",
     why: "Benchmarking now means a real codex exec run, so the next step is to execute the edited scenarios in an isolated workspace.",
-    command: `plugin-eval benchmark ${commandTargetPath} --config ${commandConfigPath} --format markdown`,
+    command: `plugin-eval benchmark ${commandTargetPath} --config ${commandConfigPath} --config-sha256 REVIEWED_CONFIG_SHA256 --format markdown`,
     chatPrompt: `Help me benchmark this ${targetLabel(payload.target)}.`,
   };
 }

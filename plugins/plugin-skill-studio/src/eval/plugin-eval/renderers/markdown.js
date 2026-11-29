@@ -9,6 +9,15 @@ import {
   createWorkflowGuideNextAction,
 } from "../core/presentation.js";
 import { enrichSummary } from "../core/scoring.js";
+import {
+  escapeMarkdownHeading,
+  escapeMarkdownHtmlText,
+  escapeMarkdownText,
+  renderMarkdownCodeSpan,
+  renderMarkdownFence,
+} from "../../../markdown.mjs";
+
+const md = escapeMarkdownText;
 
 function detailsBlock(summary, body) {
   const content = Array.isArray(body) ? body.join("\n") : body;
@@ -16,11 +25,11 @@ function detailsBlock(summary, body) {
     return "";
   }
 
-  return [`<details>`, `<summary>${summary}</summary>`, "", content, `</details>`].join("\n");
+  return [`<details>`, `<summary>${escapeMarkdownHtmlText(summary)}</summary>`, "", content, `</details>`].join("\n");
 }
 
 function section(title, lines) {
-  return [`## ${title}`, ...lines].join("\n");
+  return [`## ${escapeMarkdownHeading(title)}`, ...lines].join("\n");
 }
 
 function renderNextAction(nextAction) {
@@ -29,31 +38,31 @@ function renderNextAction(nextAction) {
   }
 
   return [
-    `- ${nextAction.label}`,
-    `- Why: ${nextAction.why}`,
-    ...(nextAction.chatPrompt ? [`- Chat request: "${nextAction.chatPrompt}"`] : []),
-    ...(nextAction.command ? [`- Local command: \`${nextAction.command}\``] : []),
+    `- ${md(nextAction.label)}`,
+    `- Why: ${md(nextAction.why)}`,
+    ...(nextAction.chatPrompt ? [`- Chat request: "${md(nextAction.chatPrompt)}"`] : []),
+    ...(nextAction.command ? [`- Local command: ${renderMarkdownCodeSpan(nextAction.command)}`] : []),
   ];
 }
 
 function renderBudgets(budgets) {
   const lines = [
-    `- trigger_cost_tokens: ${budgets.trigger_cost_tokens.value} (${budgets.trigger_cost_tokens.band})`,
-    `- invoke_cost_tokens: ${budgets.invoke_cost_tokens.value} (${budgets.invoke_cost_tokens.band})`,
-    `- deferred_cost_tokens: ${budgets.deferred_cost_tokens.value} (${budgets.deferred_cost_tokens.band})`,
+    `- trigger_cost_tokens: ${md(budgets.trigger_cost_tokens.value)} (${md(budgets.trigger_cost_tokens.band)})`,
+    `- invoke_cost_tokens: ${md(budgets.invoke_cost_tokens.value)} (${md(budgets.invoke_cost_tokens.band)})`,
+    `- deferred_cost_tokens: ${md(budgets.deferred_cost_tokens.value)} (${md(budgets.deferred_cost_tokens.band)})`,
   ];
 
   if (budgets.explicit_only_invoke_cost_tokens) {
     lines.push(
-      `- explicit_only_invoke_cost_tokens: ${budgets.explicit_only_invoke_cost_tokens.value} (${budgets.explicit_only_invoke_cost_tokens.band}, unscored)`,
+      `- explicit_only_invoke_cost_tokens: ${md(budgets.explicit_only_invoke_cost_tokens.value)} (${md(budgets.explicit_only_invoke_cost_tokens.band)}, unscored)`,
     );
   }
 
-  lines.push(`- total_tokens: ${budgets.total_tokens.value} (${budgets.total_tokens.band})`);
+  lines.push(`- total_tokens: ${md(budgets.total_tokens.value)} (${md(budgets.total_tokens.band)})`);
 
   if (budgets.invocation_policy?.explicit_only_skill_count > 0) {
     lines.push(
-      `- invocation_policy: ${budgets.invocation_policy.implicit_skill_count} implicit skill(s), ${budgets.invocation_policy.explicit_only_skill_count} explicit-only skill(s)`,
+      `- invocation_policy: ${md(budgets.invocation_policy.implicit_skill_count)} implicit skill(s), ${md(budgets.invocation_policy.explicit_only_skill_count)} explicit-only skill(s)`,
     );
   }
 
@@ -67,18 +76,18 @@ function renderObservedUsage(observedUsage) {
 
   const comparison = observedUsage.estimateComparison;
   return [
-    `- samples: ${observedUsage.sampleCount}`,
-    `- observed_input_tokens_avg: ${observedUsage.inputTokens.average}`,
-    `- observed_output_tokens_avg: ${observedUsage.outputTokens.average}`,
-    `- observed_total_tokens_avg: ${observedUsage.totalTokens.average}`,
+    `- samples: ${md(observedUsage.sampleCount)}`,
+    `- observed_input_tokens_avg: ${md(observedUsage.inputTokens.average)}`,
+    `- observed_output_tokens_avg: ${md(observedUsage.outputTokens.average)}`,
+    `- observed_total_tokens_avg: ${md(observedUsage.totalTokens.average)}`,
     ...(observedUsage.cachedTokens.total > 0
-      ? [`- observed_cached_tokens_avg: ${observedUsage.cachedTokens.average}`]
+      ? [`- observed_cached_tokens_avg: ${md(observedUsage.cachedTokens.average)}`]
       : []),
     ...(comparison
       ? [
-          `- estimated_active_tokens: ${comparison.estimatedActiveTokens}`,
-          `- estimate_vs_observed_input_delta: ${comparison.deltaTokens}`,
-          `- estimate_vs_observed_input_ratio: ${comparison.deltaRatio} (${comparison.band})`,
+          `- estimated_active_tokens: ${md(comparison.estimatedActiveTokens)}`,
+          `- estimate_vs_observed_input_delta: ${md(comparison.deltaTokens)}`,
+          `- estimate_vs_observed_input_ratio: ${md(comparison.deltaRatio)} (${md(comparison.band)})`,
         ]
       : []),
   ].join("\n");
@@ -86,16 +95,16 @@ function renderObservedUsage(observedUsage) {
 
 function renderFindingList(findings, emptyLabel) {
   if (!findings || findings.length === 0) {
-    return [`- ${emptyLabel}`];
+    return [`- ${md(emptyLabel)}`];
   }
 
   return findings.map((finding) => {
-    const parts = [`- [${finding.status}/${finding.severity}] ${finding.message}`];
+    const parts = [`- [${md(finding.status)}/${md(finding.severity)}] ${md(finding.message)}`];
     if (finding.why) {
-      parts.push(`Why: ${finding.why}`);
+      parts.push(`Why: ${md(finding.why)}`);
     }
     if (finding.remediation?.length > 0) {
-      parts.push(`Fix: ${finding.remediation.join(" ")}`);
+      parts.push(`Fix: ${md(finding.remediation.join(" "))}`);
     }
     return parts.join(" ");
   });
@@ -108,15 +117,15 @@ function renderChecks(checks) {
 
   return checks
     .map((check) => {
-      const parts = [`- [${check.status.toUpperCase()}] ${check.id}: ${check.message}`];
+      const parts = [`- [${md(check.status.toUpperCase())}] ${md(check.id)}: ${md(check.message)}`];
       if (check.why) {
-        parts.push(`Why: ${check.why}`);
+        parts.push(`Why: ${md(check.why)}`);
       }
       if (check.evidence?.length > 0) {
-        parts.push(`Evidence: ${check.evidence.join(" ")}`);
+        parts.push(`Evidence: ${md(check.evidence.join(" "))}`);
       }
       if (check.remediation?.length > 0) {
-        parts.push(`Remediation: ${check.remediation.join(" ")}`);
+        parts.push(`Remediation: ${md(check.remediation.join(" "))}`);
       }
       return parts.join(" ");
     })
@@ -129,7 +138,7 @@ function renderMetrics(metrics) {
   }
 
   return metrics
-    .map((metric) => `- ${metric.id}: ${metric.value} ${metric.unit} (${metric.band})`)
+    .map((metric) => `- ${md(metric.id)}: ${md(metric.value)} ${md(metric.unit)} (${md(metric.band)})`)
     .join("\n");
 }
 
@@ -141,7 +150,7 @@ function renderDeductions(summary) {
   return summary.deductions
     .map(
       (entry) =>
-        `- -${entry.penalty} points: ${entry.id} [${entry.status}/${entry.severity}] ${entry.message}`,
+        `- -${md(entry.penalty)} points: ${md(entry.id)} [${md(entry.status)}/${md(entry.severity)}] ${md(entry.message)}`,
     )
     .join("\n");
 }
@@ -154,7 +163,7 @@ function renderCategoryDeductions(summary) {
   return summary.categoryDeductions
     .map(
       (entry) =>
-        `- ${entry.category}: -${entry.totalPenalty} points across ${entry.checks} check${entry.checks === 1 ? "" : "s"}`,
+        `- ${md(entry.category)}: -${md(entry.totalPenalty)} points across ${md(entry.checks)} check${entry.checks === 1 ? "" : "s"}`,
     )
     .join("\n");
 }
@@ -166,16 +175,16 @@ function renderWorkflowGuide(guide) {
 
   const startHere = guide.startHere || guide.recommendedWorkflow;
   return [
-    guide.beginnerSummary,
+    md(guide.beginnerSummary),
     "",
-    `Start with this chat request: "${startHere.chatPrompt}"`,
-    `Why this path: ${startHere.routingExplanation || startHere.summary}`,
-    `Quick local entrypoint: ${startHere.startCommand}`,
-    `Plugin Eval will run first: ${startHere.firstCommand}`,
+    `Start with this chat request: "${md(startHere.chatPrompt)}"`,
+    `Why this path: ${md(startHere.routingExplanation || startHere.summary)}`,
+    `Quick local entrypoint: ${md(startHere.startCommand)}`,
+    `Plugin Eval will run first: ${md(startHere.firstCommand)}`,
     "",
     "Other chat requests you can use:",
     ...guide.entrypoints.map((entry) =>
-      `- ${entry.label}: say "${entry.chatPrompt}" -> ${entry.firstCommand}`,
+      `- ${md(entry.label)}: say "${md(entry.chatPrompt)}" -> ${md(entry.firstCommand)}`,
     ),
   ].join("\n");
 }
@@ -186,11 +195,11 @@ function renderMeasurementPlan(plan) {
   }
 
   return [
-    plan.summary,
+    md(plan.summary),
     "",
     ...plan.toolsets.map(
       (toolset) =>
-        `- ${toolset.label} [${toolset.priority}] ${toolset.goal} Signals: ${toolset.signals.join(", ")}. Evidence: ${toolset.evidenceSources.join(", ")}.`,
+        `- ${md(toolset.label)} [${md(toolset.priority)}] ${md(toolset.goal)} Signals: ${md(toolset.signals.join(", "))}. Evidence: ${md(toolset.evidenceSources.join(", "))}.`,
     ),
   ].join("\n");
 }
@@ -254,18 +263,18 @@ function renderEvaluation(payload) {
   const result = ensureEvaluationPayload(payload);
 
   return [
-    `# Plugin Eval Report: ${result.target.name}`,
+    `# Plugin Eval Report: ${escapeMarkdownHeading(result.target.name)}`,
     "",
     section("At a Glance", [
-      `- Score: ${result.summary.score}/100`,
-      `- Grade: ${result.summary.grade}`,
-      `- Risk: ${result.summary.riskLevel}`,
-      `- Checks: ${result.summary.checkCounts.fail} fail, ${result.summary.checkCounts.warn} warn, ${result.summary.checkCounts.info} info`,
-      `- Active budget: ${result.budgets.trigger_cost_tokens.value + result.budgets.invoke_cost_tokens.value} tokens (${result.budgets.invoke_cost_tokens.band})`,
-      `- Observed usage: ${result.observedUsage?.sampleCount ? `${result.observedUsage.sampleCount} sample${result.observedUsage.sampleCount === 1 ? "" : "s"}` : "not supplied"}`,
+      `- Score: ${md(result.summary.score)}/100`,
+      `- Grade: ${md(result.summary.grade)}`,
+      `- Risk: ${md(result.summary.riskLevel)}`,
+      `- Checks: ${md(result.summary.checkCounts.fail)} fail, ${md(result.summary.checkCounts.warn)} warn, ${md(result.summary.checkCounts.info)} info`,
+      `- Active budget: ${md(result.budgets.trigger_cost_tokens.value + result.budgets.invoke_cost_tokens.value)} tokens (${md(result.budgets.invoke_cost_tokens.band)})`,
+      `- Observed usage: ${result.observedUsage?.sampleCount ? `${md(result.observedUsage.sampleCount)} sample${result.observedUsage.sampleCount === 1 ? "" : "s"}` : "not supplied"}`,
     ]),
     "",
-    section("Why It Matters", result.summary.whyBullets.map((item) => `- ${item}`)),
+    section("Why It Matters", result.summary.whyBullets.map((item) => `- ${md(item)}`)),
     "",
     section("Fix First", renderFindingList(result.summary.fixFirst, "No urgent fixes were identified.")),
     "",
@@ -276,15 +285,15 @@ function renderEvaluation(payload) {
       detailsBlock(
         "Improvement brief",
         [
-          `- ${result.improvementBrief?.summary || "No improvement brief available."}`,
+          `- ${md(result.improvementBrief?.summary || "No improvement brief available.")}`,
           ...(result.improvementBrief?.goals?.length > 0
-            ? result.improvementBrief.goals.map((item) => `- Goal: ${item}`)
+            ? result.improvementBrief.goals.map((item) => `- Goal: ${md(item)}`)
             : []),
           ...(result.improvementBrief?.measurementGoals?.length > 0
-            ? result.improvementBrief.measurementGoals.map((item) => `- Measure: ${item}`)
+            ? result.improvementBrief.measurementGoals.map((item) => `- Measure: ${md(item)}`)
             : []),
           ...(result.improvementBrief?.suggestedPrompt
-            ? [`- Suggested prompt: ${result.improvementBrief.suggestedPrompt}`]
+            ? [`- Suggested prompt: ${md(result.improvementBrief.suggestedPrompt)}`]
             : []),
         ].join("\n"),
       ),
@@ -297,11 +306,11 @@ function renderEvaluation(payload) {
       detailsBlock("Checks", renderChecks(result.checks)),
       detailsBlock("Metrics", renderMetrics(result.metrics)),
       detailsBlock("Score details", [
-        `- Starting score: ${result.summary.scoreBreakdown.startingScore}`,
-        `- Total deductions: -${result.summary.scoreBreakdown.totalDeductions}`,
-        `- Final score: ${result.summary.scoreBreakdown.finalScore}`,
+        `- Starting score: ${md(result.summary.scoreBreakdown.startingScore)}`,
+        `- Total deductions: -${md(result.summary.scoreBreakdown.totalDeductions)}`,
+        `- Final score: ${md(result.summary.scoreBreakdown.finalScore)}`,
         ...(result.summary.riskReasons?.length > 0
-          ? result.summary.riskReasons.map((item) => `- Risk: ${item}`)
+          ? result.summary.riskReasons.map((item) => `- Risk: ${md(item)}`)
           : []),
         "",
         renderDeductions(result.summary),
@@ -316,19 +325,19 @@ function renderWorkflowGuidePayload(payload) {
   const guide = ensureWorkflowPayload(payload);
 
   return [
-    `# Plugin Eval Start Here: ${guide.target.name}`,
+    `# Plugin Eval Start Here: ${escapeMarkdownHeading(guide.target.name)}`,
     "",
     section("At a Glance", [
-      `- Recommended path: ${guide.startHere.label}`,
+      `- Recommended path: ${md(guide.startHere.label)}`,
       `- Benchmark config present: ${guide.workflowStatus.hasBenchmarkConfig ? "yes" : "no"}`,
       `- Usage log present: ${guide.workflowStatus.hasUsageLog ? "yes" : "no"}`,
-      `- Quick local entrypoint: \`${guide.startHere.startCommand}\``,
-      `- First local command: \`${guide.startHere.firstCommand}\``,
+      `- Quick local entrypoint: ${renderMarkdownCodeSpan(guide.startHere.startCommand)}`,
+      `- First local command: ${renderMarkdownCodeSpan(guide.startHere.firstCommand)}`,
     ]),
     "",
     section("Why It Matters", [
-      `- ${guide.beginnerSummary}`,
-      `- ${guide.startHere.routingExplanation}`,
+      `- ${md(guide.beginnerSummary)}`,
+      `- ${md(guide.startHere.routingExplanation)}`,
     ]),
     "",
     section("Fix First", ["- Start with the recommended path before branching into secondary workflows."]),
@@ -338,12 +347,12 @@ function renderWorkflowGuidePayload(payload) {
     section("Details", [
       detailsBlock(
         "Full local sequence",
-        guide.startHere.commands.map((command) => `- ${command}`).join("\n"),
+        guide.startHere.commands.map((command) => `- ${md(command)}`).join("\n"),
       ),
       detailsBlock(
         "Other chat requests",
         guide.entrypoints
-          .map((entry) => `- ${entry.label}: "${entry.chatPrompt}" -> ${entry.firstCommand}`)
+          .map((entry) => `- ${md(entry.label)}: "${md(entry.chatPrompt)}" -> ${md(entry.firstCommand)}`)
           .join("\n"),
       ),
     ]),
@@ -354,7 +363,7 @@ function renderBudgetExplanation(payload) {
   const budgetPayload = ensureBudgetPayload(payload);
   const budgets = budgetPayload.budgets;
   const whyBullets = [
-    `- Budget method: ${budgets.method}.`,
+    `- Budget method: ${md(budgets.method)}.`,
     `- Trigger and invoke tokens matter most because they are closest to always-loaded or frequently-loaded context.`,
     ...(budgets.invocation_policy?.explicit_only_skill_count > 0
       ? [
@@ -362,7 +371,7 @@ function renderBudgetExplanation(payload) {
         ]
       : []),
     ...(budgetPayload.baselineEvidence
-      ? [`- Baseline corpus: skills=${budgetPayload.baselineEvidence.skillSamples}, plugins=${budgetPayload.baselineEvidence.pluginSamples}.`]
+      ? [`- Baseline corpus: skills=${md(budgetPayload.baselineEvidence.skillSamples)}, plugins=${md(budgetPayload.baselineEvidence.pluginSamples)}.`]
       : []),
   ];
   const fixFirst = ["- Nothing to fix from this view alone; use the next step to validate or contextualize the estimate."];
@@ -372,7 +381,7 @@ function renderBudgetExplanation(payload) {
   }
 
   return [
-    `# Budget Explanation: ${budgetPayload.target.name}`,
+    `# Budget Explanation: ${escapeMarkdownHeading(budgetPayload.target.name)}`,
     "",
     section("At a Glance", [
       ...renderBudgets(budgets).split("\n"),
@@ -387,23 +396,23 @@ function renderBudgetExplanation(payload) {
     section("Details", [
       detailsBlock(
         "Trigger components",
-        budgets.trigger_cost_tokens.components.map((component) => `- ${component.label}: ${component.tokens} tokens`).join("\n"),
+        budgets.trigger_cost_tokens.components.map((component) => `- ${md(component.label)}: ${md(component.tokens)} tokens`).join("\n"),
       ),
       detailsBlock(
         "Invoke components",
-        budgets.invoke_cost_tokens.components.map((component) => `- ${component.label}: ${component.tokens} tokens`).join("\n"),
+        budgets.invoke_cost_tokens.components.map((component) => `- ${md(component.label)}: ${md(component.tokens)} tokens`).join("\n"),
       ),
       detailsBlock(
         "Deferred components",
         budgets.deferred_cost_tokens.components.length > 0
-          ? budgets.deferred_cost_tokens.components.map((component) => `- ${component.label}: ${component.tokens} tokens`).join("\n")
+          ? budgets.deferred_cost_tokens.components.map((component) => `- ${md(component.label)}: ${md(component.tokens)} tokens`).join("\n")
           : "- None",
       ),
       budgets.explicit_only_invoke_cost_tokens
         ? detailsBlock(
             "Explicit-only skill components",
             budgets.explicit_only_invoke_cost_tokens.components.length > 0
-              ? budgets.explicit_only_invoke_cost_tokens.components.map((component) => `- ${component.label}: ${component.tokens} tokens`).join("\n")
+              ? budgets.explicit_only_invoke_cost_tokens.components.map((component) => `- ${md(component.label)}: ${md(component.tokens)} tokens`).join("\n")
               : "- None",
           )
         : "",
@@ -417,23 +426,23 @@ function renderMeasurementPlanPayload(payload) {
   const recommendedToolsets = plan.toolsets.filter((toolset) => plan.recommendedToolsets.includes(toolset.id));
 
   return [
-    `# Measurement Plan: ${plan.target.name}`,
+    `# Measurement Plan: ${escapeMarkdownHeading(plan.target.name)}`,
     "",
     section("At a Glance", [
-      `- Recommended toolsets: ${plan.recommendedToolsets.length > 0 ? plan.recommendedToolsets.join(", ") : "none"}`,
-      `- Toolset count: ${plan.toolsets.length}`,
-      `- Summary: ${plan.summary}`,
+      `- Recommended toolsets: ${md(plan.recommendedToolsets.length > 0 ? plan.recommendedToolsets.join(", ") : "none")}`,
+      `- Toolset count: ${md(plan.toolsets.length)}`,
+      `- Summary: ${md(plan.summary)}`,
     ]),
     "",
     section("Why It Matters", [
-      `- ${plan.summary}`,
-      ...recommendedToolsets.map((toolset) => `- ${toolset.label}: ${toolset.goal}`),
+      `- ${md(plan.summary)}`,
+      ...recommendedToolsets.map((toolset) => `- ${md(toolset.label)}: ${md(toolset.goal)}`),
     ]),
     "",
     section(
       "Fix First",
       recommendedToolsets.length > 0
-        ? recommendedToolsets.map((toolset) => `- ${toolset.label}: ${toolset.why}`)
+        ? recommendedToolsets.map((toolset) => `- ${md(toolset.label)}: ${md(toolset.why)}`)
         : ["- No high-priority toolsets were selected."],
     ),
     "",
@@ -443,7 +452,7 @@ function renderMeasurementPlanPayload(payload) {
       detailsBlock(
         "Recommended toolsets",
         plan.recommendedToolsets.length > 0
-          ? plan.recommendedToolsets.map((item) => `- ${item}`).join("\n")
+          ? plan.recommendedToolsets.map((item) => `- ${md(item)}`).join("\n")
           : "- None",
       ),
       detailsBlock(
@@ -451,7 +460,7 @@ function renderMeasurementPlanPayload(payload) {
         plan.toolsets
           .map(
             (toolset) =>
-              `- ${toolset.label} [${toolset.priority}] ${toolset.goal} Signals: ${toolset.signals.join(", ")}. Evidence: ${toolset.evidenceSources.join(", ")}. Starter pack: ${toolset.starterPack.manifestName}.`,
+              `- ${md(toolset.label)} [${md(toolset.priority)}] ${md(toolset.goal)} Signals: ${md(toolset.signals.join(", "))}. Evidence: ${md(toolset.evidenceSources.join(", "))}. Starter pack: ${md(toolset.starterPack.manifestName)}.`,
           )
           .join("\n"),
       ),
@@ -464,14 +473,14 @@ function renderBenchmarkTemplateInit(payload) {
   const benchmarkPayload = ensureBenchmarkTemplatePayload(payload);
 
   return [
-    `# Benchmark Template Ready: ${benchmarkPayload.target.name}`,
+    `# Benchmark Template Ready: ${escapeMarkdownHeading(benchmarkPayload.target.name)}`,
     "",
     section("At a Glance", [
-      `- Config: \`${benchmarkPayload.configPath}\``,
-      `- Scenarios: ${benchmarkPayload.scenarioCount}`,
+      `- Config: ${renderMarkdownCodeSpan(benchmarkPayload.configPath)}`,
+      `- Scenarios: ${md(benchmarkPayload.scenarioCount)}`,
     ]),
     "",
-    section("Why It Matters", benchmarkPayload.notes.map((item) => `- ${item}`)),
+    section("Why It Matters", benchmarkPayload.notes.map((item) => `- ${md(item)}`)),
     "",
     section("Fix First", ["- Edit the benchmark config so the scenarios match your real workflow before you trust the run."]),
     "",
@@ -481,10 +490,10 @@ function renderBenchmarkTemplateInit(payload) {
       detailsBlock(
         "Setup questions to ask first",
         benchmarkPayload.setupQuestions?.length > 0
-          ? benchmarkPayload.setupQuestions.map((item) => `- ${item}`).join("\n")
+          ? benchmarkPayload.setupQuestions.map((item) => `- ${md(item)}`).join("\n")
           : "- No setup questions provided.",
       ),
-      detailsBlock("Next steps", benchmarkPayload.nextSteps.map((item) => `- ${item}`).join("\n")),
+      detailsBlock("Next steps", benchmarkPayload.nextSteps.map((item) => `- ${md(item)}`).join("\n")),
       detailsBlock("Use From Codex Chat", renderWorkflowGuide(benchmarkPayload.workflowGuide)),
     ]),
   ].join("\n");
@@ -492,50 +501,50 @@ function renderBenchmarkTemplateInit(payload) {
 
 function renderBenchmarkScenario(scenario, mode) {
   const lines = [
-    `- Purpose: ${scenario.purpose || "Not provided"}`,
+    `- Purpose: ${md(scenario.purpose || "Not provided")}`,
     ...(scenario.successChecklist?.length > 0
-      ? scenario.successChecklist.map((item) => `- Success checklist: ${item}`)
+      ? scenario.successChecklist.map((item) => `- Success checklist: ${md(item)}`)
       : []),
   ];
 
-  lines.push(`- Status: ${scenario.status}`);
-  lines.push(`- Duration: ${scenario.durationMs} ms`);
-  lines.push(`- Tool calls: ${scenario.telemetry?.toolCallCount || 0}`);
-  lines.push(`- Shell commands: ${scenario.telemetry?.shellCommandCount || 0}`);
-  lines.push(`- Failed shell commands: ${scenario.telemetry?.failedShellCommandCount || 0}`);
-  lines.push(`- Usage availability: ${scenario.usageAvailability || "unavailable"}`);
+  lines.push(`- Status: ${md(scenario.status)}`);
+  lines.push(`- Duration: ${md(scenario.durationMs)} ms`);
+  lines.push(`- Tool calls: ${md(scenario.telemetry?.toolCallCount || 0)}`);
+  lines.push(`- Shell commands: ${md(scenario.telemetry?.shellCommandCount || 0)}`);
+  lines.push(`- Failed shell commands: ${md(scenario.telemetry?.failedShellCommandCount || 0)}`);
+  lines.push(`- Usage availability: ${md(scenario.usageAvailability || "unavailable")}`);
 
   if (scenario.usage) {
-    lines.push(`- Input tokens: ${scenario.usage.input_tokens || 0}`);
-    lines.push(`- Output tokens: ${scenario.usage.output_tokens || 0}`);
-    lines.push(`- Total tokens: ${scenario.usage.total_tokens || 0}`);
+    lines.push(`- Input tokens: ${md(scenario.usage.input_tokens || 0)}`);
+    lines.push(`- Output tokens: ${md(scenario.usage.output_tokens || 0)}`);
+    lines.push(`- Total tokens: ${md(scenario.usage.total_tokens || 0)}`);
   }
 
   if (scenario.workspaceSummary) {
-    lines.push(`- Added files: ${scenario.workspaceSummary.addedFileCount}`);
-    lines.push(`- Modified files: ${scenario.workspaceSummary.modifiedFileCount}`);
-    lines.push(`- Deleted files: ${scenario.workspaceSummary.deletedFileCount}`);
-    lines.push(`- Generated tests: ${scenario.workspaceSummary.generatedTestFileCount}`);
+    lines.push(`- Added files: ${md(scenario.workspaceSummary.addedFileCount)}`);
+    lines.push(`- Modified files: ${md(scenario.workspaceSummary.modifiedFileCount)}`);
+    lines.push(`- Deleted files: ${md(scenario.workspaceSummary.deletedFileCount)}`);
+    lines.push(`- Generated tests: ${md(scenario.workspaceSummary.generatedTestFileCount)}`);
   }
 
   if (scenario.finalMessagePreview) {
-    lines.push("", "```text", scenario.finalMessagePreview, "```");
+    lines.push("", renderMarkdownFence(scenario.finalMessagePreview));
   }
 
   if (scenario.workspaceChanges?.length > 0) {
-    lines.push("", ...scenario.workspaceChanges.map((entry) => `- ${entry.status}: ${entry.path}`));
+    lines.push("", ...scenario.workspaceChanges.map((entry) => `- ${md(entry.status)}: ${md(entry.path)}`));
   }
 
   if (scenario.verifierResults?.length > 0) {
-    lines.push("", ...scenario.verifierResults.map((result) => `- Verifier [${result.status}]: ${result.command}`));
+    lines.push("", ...scenario.verifierResults.map((result) => `- Verifier [${md(result.status)}]: ${md(result.command)}`));
   }
 
   if (scenario.generatedCode?.metrics?.length > 0) {
-    lines.push("", ...scenario.generatedCode.metrics.map((metric) => `- ${metric.id}: ${metric.value} ${metric.unit} (${metric.band})`));
+    lines.push("", ...scenario.generatedCode.metrics.map((metric) => `- ${md(metric.id)}: ${md(metric.value)} ${md(metric.unit)} (${md(metric.band)})`));
   }
 
   if (scenario.generatedCode?.checks?.length > 0) {
-    lines.push("", ...scenario.generatedCode.checks.map((check) => `- [${check.status}] ${check.message}`));
+    lines.push("", ...scenario.generatedCode.checks.map((check) => `- [${md(check.status)}] ${md(check.message)}`));
   }
 
   return detailsBlock(scenario.title, lines.join("\n"));
@@ -545,33 +554,33 @@ function renderBenchmarkRun(payload) {
   const benchmarkPayload = ensureBenchmarkRunPayload(payload);
 
   return [
-    `# Benchmark Run: ${benchmarkPayload.target.name}`,
+    `# Benchmark Run: ${escapeMarkdownHeading(benchmarkPayload.target.name)}`,
     "",
     section("At a Glance", [
-      `- Mode: ${benchmarkPayload.mode}`,
-      `- Codex version: ${benchmarkPayload.codexVersion}`,
-      `- Scenarios: ${benchmarkPayload.config.scenarioCount}`,
-      `- Model: ${benchmarkPayload.config.model}`,
-      `- Workspace source: \`${benchmarkPayload.config.workspaceSourcePath}\``,
-      `- Setup mode: ${benchmarkPayload.config.workspaceSetupMode}`,
-      `- Preserve policy: ${benchmarkPayload.config.workspacePreserve}`,
-      ...(benchmarkPayload.usageLogPath ? [`- Usage log: \`${benchmarkPayload.usageLogPath}\``] : []),
-      `- Run directory: \`${benchmarkPayload.runDirectory}\``,
-      `- Usage availability: ${benchmarkPayload.summary.usageAvailability}`,
-      `- Average input tokens: ${benchmarkPayload.summary.averageInputTokens}`,
-      `- Average output tokens: ${benchmarkPayload.summary.averageOutputTokens}`,
-      `- Average total tokens: ${benchmarkPayload.summary.averageTotalTokens}`,
-      `- Tool calls: ${benchmarkPayload.summary.toolCallCount}`,
-      `- Shell commands: ${benchmarkPayload.summary.shellCommandCount}`,
-      `- Failed shell commands: ${benchmarkPayload.summary.failedShellCommands}`,
-      `- Generated files: ${benchmarkPayload.summary.generatedFileCount}`,
-      `- Generated tests: ${benchmarkPayload.summary.generatedTestFileCount}`,
+      `- Mode: ${md(benchmarkPayload.mode)}`,
+      `- Codex version: ${md(benchmarkPayload.codexVersion)}`,
+      `- Scenarios: ${md(benchmarkPayload.config.scenarioCount)}`,
+      `- Model: ${md(benchmarkPayload.config.model)}`,
+      `- Workspace source: ${renderMarkdownCodeSpan(benchmarkPayload.config.workspaceSourcePath)}`,
+      `- Setup mode: ${md(benchmarkPayload.config.workspaceSetupMode)}`,
+      `- Preserve policy: ${md(benchmarkPayload.config.workspacePreserve)}`,
+      ...(benchmarkPayload.usageLogPath ? [`- Usage log: ${renderMarkdownCodeSpan(benchmarkPayload.usageLogPath)}`] : []),
+      `- Run directory: ${renderMarkdownCodeSpan(benchmarkPayload.runDirectory)}`,
+      `- Usage availability: ${md(benchmarkPayload.summary.usageAvailability)}`,
+      `- Average input tokens: ${md(benchmarkPayload.summary.averageInputTokens)}`,
+      `- Average output tokens: ${md(benchmarkPayload.summary.averageOutputTokens)}`,
+      `- Average total tokens: ${md(benchmarkPayload.summary.averageTotalTokens)}`,
+      `- Tool calls: ${md(benchmarkPayload.summary.toolCallCount)}`,
+      `- Shell commands: ${md(benchmarkPayload.summary.shellCommandCount)}`,
+      `- Failed shell commands: ${md(benchmarkPayload.summary.failedShellCommands)}`,
+      `- Generated files: ${md(benchmarkPayload.summary.generatedFileCount)}`,
+      `- Generated tests: ${md(benchmarkPayload.summary.generatedTestFileCount)}`,
     ]),
     "",
     section("Why It Matters", [
       "- Benchmarking now runs real `codex exec` sessions in isolated workspaces instead of simulating the skill or plugin through a single API request.",
-      `- Completed scenarios: ${benchmarkPayload.summary.completedScenarios}/${benchmarkPayload.summary.scenarioCount}`,
-      `- Usage samples collected: ${benchmarkPayload.summary.sampleCount}`,
+      `- Completed scenarios: ${md(benchmarkPayload.summary.completedScenarios)}/${md(benchmarkPayload.summary.scenarioCount)}`,
+      `- Usage samples collected: ${md(benchmarkPayload.summary.sampleCount)}`,
     ]),
     "",
     section(
@@ -592,7 +601,7 @@ function renderBenchmarkRun(payload) {
           .map((scenario) => renderBenchmarkScenario(scenario, benchmarkPayload.mode))
           .join("\n\n"),
       ),
-      detailsBlock("Workflow follow-up", benchmarkPayload.nextSteps.map((item) => `- ${item}`).join("\n")),
+      detailsBlock("Workflow follow-up", benchmarkPayload.nextSteps.map((item) => `- ${md(item)}`).join("\n")),
       detailsBlock("Use From Codex Chat", renderWorkflowGuide(benchmarkPayload.workflowGuide)),
     ]),
   ].join("\n");
@@ -602,8 +611,8 @@ function renderComparison(payload) {
   const diff = ensureComparisonPayload(payload);
   const whyBullets = [
     `- Score delta: ${diff.scoreDelta >= 0 ? "+" : ""}${diff.scoreDelta}.`,
-    `- Grade moved from ${diff.gradeBefore} to ${diff.gradeAfter}.`,
-    `- Risk moved from ${diff.riskBefore} to ${diff.riskAfter}.`,
+    `- Grade moved from ${md(diff.gradeBefore)} to ${md(diff.gradeAfter)}.`,
+    `- Risk moved from ${md(diff.riskBefore)} to ${md(diff.riskAfter)}.`,
   ];
 
   if (diff.newFailures.length > 0) {
@@ -614,12 +623,12 @@ function renderComparison(payload) {
   }
 
   return [
-    `# Plugin Eval Comparison: ${diff.target.name}`,
+    `# Plugin Eval Comparison: ${escapeMarkdownHeading(diff.target.name)}`,
     "",
     section("At a Glance", [
       `- Score delta: ${diff.scoreDelta >= 0 ? "+" : ""}${diff.scoreDelta}`,
-      `- Grade: ${diff.gradeBefore} -> ${diff.gradeAfter}`,
-      `- Risk: ${diff.riskBefore} -> ${diff.riskAfter}`,
+      `- Grade: ${md(diff.gradeBefore)} -> ${md(diff.gradeAfter)}`,
+      `- Risk: ${md(diff.riskBefore)} -> ${md(diff.riskAfter)}`,
       `- Budget delta (trigger/invoke/deferred): ${diff.budgetDelta.trigger_cost_tokens >= 0 ? "+" : ""}${diff.budgetDelta.trigger_cost_tokens} / ${diff.budgetDelta.invoke_cost_tokens >= 0 ? "+" : ""}${diff.budgetDelta.invoke_cost_tokens} / ${diff.budgetDelta.deferred_cost_tokens >= 0 ? "+" : ""}${diff.budgetDelta.deferred_cost_tokens}`,
     ]),
     "",
@@ -628,7 +637,7 @@ function renderComparison(payload) {
     section(
       "Fix First",
       diff.newFailures.length > 0
-        ? diff.newFailures.map((item) => `- New failure: ${item}`)
+        ? diff.newFailures.map((item) => `- New failure: ${md(item)}`)
         : ["- No new failures were introduced."],
     ),
     "",
@@ -638,13 +647,13 @@ function renderComparison(payload) {
       detailsBlock(
         "Resolved failures",
         diff.resolvedFailures.length > 0
-          ? diff.resolvedFailures.map((item) => `- ${item}`).join("\n")
+          ? diff.resolvedFailures.map((item) => `- ${md(item)}`).join("\n")
           : "- No resolved failures.",
       ),
       detailsBlock(
         "New failures",
         diff.newFailures.length > 0
-          ? diff.newFailures.map((item) => `- ${item}`).join("\n")
+          ? diff.newFailures.map((item) => `- ${md(item)}`).join("\n")
           : "- No new failures.",
       ),
     ]),

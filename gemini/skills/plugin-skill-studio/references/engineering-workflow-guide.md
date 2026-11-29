@@ -1,6 +1,6 @@
 # Skill: engineering-workflow-guide
 
-- Plugin: `plugin-skill-studio` (0.9.0)
+- Plugin: `plugin-skill-studio` (0.10.0)
 - Source: `plugins/plugin-skill-studio/skills/engineering-workflow-guide/SKILL.md`
 
 > Route engineering, AI/ML, cognitive, or productivity tasks to the narrowest effective specialist skill. Use when a task spans planning, implementation, debugging, review, architecture, research, setup, AI modeling, data remediation, or autonomous goals, when the user asks what to do next, or when unsure which workflow fits — even if they don't explicitly name a skill. Do NOT use when the specific specialist skill is already obvious and unambiguous.
@@ -57,7 +57,7 @@ Centrally analyze tasks, classify developer intent, and route engineering workfl
 | **Skill Catalog** | Exhaustive index of all 42 packaged skills | [references/catalog.md](engineering-workflow-guide.md#file-referencescatalogmd) |
 | **ChatGPT Routing Contract** | Runtime consumption & anti-hallucination protocol | [references/chatgpt-routing-contract.md](engineering-workflow-guide.md#file-referenceschatgpt-routing-contractmd) |
 | **Routing Matrix** | 100+ intent patterns, triggers, and exclusions | [references/routing-matrix.md](engineering-workflow-guide.md#file-referencesrouting-matrixmd) |
-| **Phase Boundaries** | Decision tree for `/clear`, `/compact`, `/handoff`, and subagents | [PHASE-BOUNDARIES.md](engineering-workflow-guide.md#file-phase-boundariesmd) |
+| **Phase Boundaries** | Decision tree for `/clear`, `/compact`, `studio-handoff` (handoff mode), and subagents | [PHASE-BOUNDARIES.md](engineering-workflow-guide.md#file-phase-boundariesmd) |
 
 | Lifecycle Scenario | Canonical Route Pipeline |
 |---|---|
@@ -118,7 +118,7 @@ The **phase boundary** is the gap between two phases, and it is the only place t
 | ------------ | --------------------------------------------------------------- |
 | **Continue** | Stay in the session. No context switch at all.                    |
 | **`/clear`** | Empty the context window and start from nothing.                  |
-| **`/handoff`** | Write a portable markdown file and seed a session anywhere with it. |
+| **`studio-handoff` (handoff mode)** | Write a portable markdown file and seed a session anywhere with it. |
 | **Subagent** | Send the task to its own context window and get a report back.     |
 | **`/compact`** | Compress this context and seed a fresh session with the summary.  |
 
@@ -132,14 +132,14 @@ Work top to bottom at the boundary. The first **yes** wins.
 
 The cost of getting this wrong is one-way. Clear a *relevant* context and you lose the **why** behind what you built, and no amount of reading the diff back gets it returned.
 
-**3. Do you need to hand off?** `/handoff` is narrow. You need it only when you are:
+**3. Do you need to hand off?** `studio-handoff` (handoff mode) is narrow. You need it only when you are:
 
 - swapping to a **new harness** (Claude → Codex),
 - moving to a **new directory** or repo,
 - sending the work to a **colleague**,
 - or forking a side task you found **mid-phase** without derailing what you're doing.
 
-That list is the whole clause. What `/handoff` buys is **portability**: a file that travels. If nothing is travelling, you don't need it.
+That list is the whole clause. What `studio-handoff` (handoff mode) buys is **portability**: a file that travels. If nothing is travelling, you don't need it.
 
 **4. Can the task be done AFK?** Is it scoped tightly enough to run with you away from the keyboard, no steering? Then send it to a **subagent** and leave this session untouched. Automated review is the standard case: the agent reads the diff and reports, and you aren't needed while it does.
 
@@ -154,7 +154,7 @@ Every move except **Continue** turns a **primary source** into a **secondary sou
 | Source                            | Information | Noise | Room to move |
 | --------------------------------- | ----------- | ----- | ------------ |
 | Primary (Continue)                | Full        | Lots  | Little       |
-| Secondary (`/compact`, `/handoff`) | Lossy       | Less  | Lots         |
+| Secondary (`/compact`, `studio-handoff` (handoff mode)) | Lossy       | Less  | Lots         |
 
 This is why question 1 comes first. You only pay the lossiness when staying costs more than it saves.
 
@@ -238,7 +238,7 @@ Use one primary skill by default. Add another only for a distinct phase.
 
 ##### Continuity and communication
 
-- `handoff`: Use when the current work, decisions, evidence, blockers, and next actions need to be compacted into a durable handoff for another agent or a later session.
+- `studio-handoff` (handoff mode): Use when the current work, decisions, evidence, blockers, and next actions need to be compacted into a durable handoff for another agent or a later session.
 - `retro`: Use when conducting a retrospective on a coding session to identify actionable improvements to the agent environment, navigation pointers, automated checks, coding standards, tool economy, or AGENTS.md instructions.
 - `wait-what`: Use when the previous explanation or proposal did not land and should be re-pitched from a different angle, with assumptions reset and the confusing part made explicit.
 - `teach`: Use when the user wants to learn a technical concept or skill from the current workspace through an adaptive explanation, examples, checks for understanding, and durable learning records.
@@ -358,7 +358,7 @@ This matrix maps common user prompts and engineering intents to the exact primar
 | "Inner cognitive workspace", "Three registers", "Deep thinking" | `j-space` | `j-space` ➔ `studio-execute` (implement mode) | Trivial single-step lookups |
 | "Synthesize /goal prompt", "Overnight autonomous run" | `studio-plan` (goal mode) | `studio-plan` (goal mode) ➔ `studio-execute` (spec-run mode) | Immediate single-turn execution |
 | "Author new skill", "Skill evals", "10 Canonical Principles" | `skill-conductor` | `skill-conductor` ➔ `writing-for-agents` | General application coding |
-| "Compact session", "Transfer context", "Save handoff" | `handoff` | `handoff` | Committing code to git |
+| "Compact session", "Transfer context", "Save handoff" | `studio-handoff` (handoff mode) | `studio-handoff` (handoff mode) | Committing code to git |
 | "Session retrospective", "Audit agent mistakes" | `retro` | `retro` ➔ `writing-for-agents` | Active mid-task implementation |
 | "Re-pitch simpler", "Explain in plain English", "Wait what" | `wait-what` | `wait-what` | Initial planning or studio-plan discover mode |
 | "Teach technical concept", "Interactive HTML lab", "ZPD" | `teach` | `teach` | Silent autonomous code generation |

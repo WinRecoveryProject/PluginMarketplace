@@ -31,15 +31,20 @@ Every file and skill folder of `plugins/winrecoveryproject-devsuite` and where i
 | `references/consolidation/debug-matrix.json` | `references/_plugin-references.md#file-referencesconsolidationdebug-matrixjson` |
 | `references/consolidation/execute-matrix.json` | `references/_plugin-references.md#file-referencesconsolidationexecute-matrixjson` |
 | `references/consolidation/git-matrix.json` | `references/_plugin-references.md#file-referencesconsolidationgit-matrixjson` |
+| `references/consolidation/handoff-matrix.json` | `references/_plugin-references.md#file-referencesconsolidationhandoff-matrixjson` |
 | `references/consolidation/plan-matrix.json` | `references/_plugin-references.md#file-referencesconsolidationplan-matrixjson` |
 | `references/consolidation/review-matrix.json` | `references/_plugin-references.md#file-referencesconsolidationreview-matrixjson` |
 | `references/consolidation/shared-debug-modes.json` | `references/_plugin-references.md#file-referencesconsolidationshared-debug-modesjson` |
 | `references/consolidation/shared-execute-modes.json` | `references/_plugin-references.md#file-referencesconsolidationshared-execute-modesjson` |
 | `references/consolidation/shared-git-modes.json` | `references/_plugin-references.md#file-referencesconsolidationshared-git-modesjson` |
+| `references/consolidation/shared-handoff-modes.json` | `references/_plugin-references.md#file-referencesconsolidationshared-handoff-modesjson` |
 | `references/consolidation/shared-plan-modes.json` | `references/_plugin-references.md#file-referencesconsolidationshared-plan-modesjson` |
 | `references/consolidation/shared-review-modes.json` | `references/_plugin-references.md#file-referencesconsolidationshared-review-modesjson` |
 | `references/consolidation/snapshots/codex-dev-workflows.bug-investigation.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotscodex-dev-workflowsbug-investigationjson` |
+| `references/consolidation/snapshots/codex-dev-workflows.resume-interrupted-task.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotscodex-dev-workflowsresume-interrupted-taskjson` |
+| `references/consolidation/snapshots/codex-dev-workflows.session-handoff.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotscodex-dev-workflowssession-handoffjson` |
 | `references/consolidation/snapshots/devsuite.devsuite-debug.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotsdevsuitedevsuite-debugjson` |
+| `references/consolidation/snapshots/devsuite.devsuite-handoff.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotsdevsuitedevsuite-handoffjson` |
 | `references/consolidation/snapshots/devsuite.devsuite-implement.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotsdevsuitedevsuite-implementjson` |
 | `references/consolidation/snapshots/devsuite.devsuite-planning.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotsdevsuitedevsuite-planningjson` |
 | `references/consolidation/snapshots/devsuite.devsuite-quality.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotsdevsuitedevsuite-qualityjson` |
@@ -57,6 +62,7 @@ Every file and skill folder of `plugins/winrecoveryproject-devsuite` and where i
 | `references/consolidation/snapshots/studio.grill-me.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotsstudiogrill-mejson` |
 | `references/consolidation/snapshots/studio.grill-with-docs.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotsstudiogrill-with-docsjson` |
 | `references/consolidation/snapshots/studio.grilling.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotsstudiogrillingjson` |
+| `references/consolidation/snapshots/studio.handoff.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotsstudiohandoffjson` |
 | `references/consolidation/snapshots/studio.implement-spec.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotsstudioimplement-specjson` |
 | `references/consolidation/snapshots/studio.implement.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotsstudioimplementjson` |
 | `references/consolidation/snapshots/studio.receiving-code-review.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotsstudioreceiving-code-reviewjson` |
@@ -163,6 +169,8 @@ Every file and skill folder of `plugins/winrecoveryproject-devsuite` and where i
 | `skills/devsuite-handoff/assets/icon.png` | `references/devsuite-handoff.md#file-assetsiconpng` |
 | `skills/devsuite-handoff/assets/wrp-icon-128.png` | `references/devsuite-handoff.md#file-assetswrp-icon-128png` |
 | `skills/devsuite-handoff/assets/wrp-icon-256.png` | `references/devsuite-handoff.md#file-assetswrp-icon-256png` |
+| `skills/devsuite-handoff/modes/handoff.md` | `references/devsuite-handoff.md#file-modeshandoffmd` |
+| `skills/devsuite-handoff/modes/resume.md` | `references/devsuite-handoff.md#file-modesresumemd` |
 | `skills/devsuite-handoff/SKILL.md` | `references/devsuite-handoff.md` |
 | `skills/devsuite-implement` | `references/devsuite-implement.md` |
 | `skills/devsuite-implement/agents/openai.yaml` | `references/devsuite-implement.md#file-agentsopenaiyaml` |
@@ -189,6 +197,7 @@ Every file and skill folder of `plugins/winrecoveryproject-devsuite` and where i
 | `skills/devsuite-implement/modes/subagent/references/review-and-fix-loop.md` | `references/devsuite-implement.md#file-modessubagentreferencesreview-and-fix-loopmd` |
 | `skills/devsuite-implement/modes/subagent/references/workflow-example.md` | `references/devsuite-implement.md#file-modessubagentreferencesworkflow-examplemd` |
 | `skills/devsuite-implement/modes/subagent/scripts/review-package` | `references/devsuite-implement.md#file-modessubagentscriptsreview-package` |
+| `skills/devsuite-implement/modes/subagent/scripts/sdd-artifact` | `references/devsuite-implement.md#file-modessubagentscriptssdd-artifact` |
 | `skills/devsuite-implement/modes/subagent/scripts/sdd-workspace` | `references/devsuite-implement.md#file-modessubagentscriptssdd-workspace` |
 | `skills/devsuite-implement/modes/subagent/scripts/task-brief` | `references/devsuite-implement.md#file-modessubagentscriptstask-brief` |
 | `skills/devsuite-implement/modes/subagent/task-reviewer-prompt.md` | `references/devsuite-implement.md#file-modessubagenttask-reviewer-promptmd` |
@@ -270,8 +279,11 @@ Every file and skill folder of `plugins/winrecoveryproject-devsuite` and where i
 | `tests/test_execute_consolidation.py` | `references/_plugin-tests.md#file-teststest_execute_consolidationpy` |
 | `tests/test_execution.py` | `references/_plugin-tests.md#file-teststest_executionpy` |
 | `tests/test_git_consolidation.py` | `references/_plugin-tests.md#file-teststest_git_consolidationpy` |
+| `tests/test_git_safety.py` | `references/_plugin-tests.md#file-teststest_git_safetypy` |
+| `tests/test_handoff_consolidation.py` | `references/_plugin-tests.md#file-teststest_handoff_consolidationpy` |
 | `tests/test_plan_consolidation.py` | `references/_plugin-tests.md#file-teststest_plan_consolidationpy` |
 | `tests/test_practical_regressions.py` | `references/_plugin-tests.md#file-teststest_practical_regressionspy` |
 | `tests/test_review_consolidation.py` | `references/_plugin-tests.md#file-teststest_review_consolidationpy` |
 | `tests/test_runtime.py` | `references/_plugin-tests.md#file-teststest_runtimepy` |
+| `tests/test_sdd_artifacts.py` | `references/_plugin-tests.md#file-teststest_sdd_artifactspy` |
 | `THIRD_PARTY_NOTICES.md` | `references/_plugin.md#file-third_party_noticesmd` |

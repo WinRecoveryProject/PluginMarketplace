@@ -1,6 +1,6 @@
 # Skill: studio-quality
 
-- Plugin: `plugin-skill-studio` (0.9.0)
+- Plugin: `plugin-skill-studio` (0.10.0)
 - Source: `plugins/plugin-skill-studio/skills/studio-quality/SKILL.md`
 
 > Use when evaluating, auditing, reviewing, explaining, benchmarking or improving an agent skill or plugin: static and benchmark evals, why it scored that way, what to fix first, token budget and real usage, trigger tests, comparing revisions, custom metric packs, deterministic risk scans, behavior reviews, walkthroughs, evidence matrices, autoresearch keep/discard improvement loops, or doctoring conflicting skills, plugins and hooks on the host. Do NOT use for creating, importing, installing, packaging or publishing plugins and skills; use studio-build.
@@ -279,8 +279,7 @@ node scripts/plugin-eval.js explain-budget <path> --format markdown
 node scripts/plugin-eval.js measurement-plan <path> --format markdown
 node scripts/plugin-eval.js measurement-plan <path> --observed-usage <usage.jsonl> --format markdown
 node scripts/plugin-eval.js init-benchmark <path>
-node scripts/plugin-eval.js benchmark <path> --dry-run
-node scripts/plugin-eval.js benchmark <path>
+node scripts/plugin-eval.js benchmark <path> --config <benchmark.json> --config-sha256 REVIEWED_CONFIG_SHA256
 node scripts/plugin-eval.js compare before.json after.json
 node scripts/plugin-eval.js report result.json --format html --output ./plugin-eval-report.html
 node scripts/plugin-eval.js guide <path>

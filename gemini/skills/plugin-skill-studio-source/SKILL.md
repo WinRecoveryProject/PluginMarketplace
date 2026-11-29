@@ -19,5 +19,6 @@ Companion to the `plugin-skill-studio` skill. The guidance, sub-skills and the p
 - `references/_plugin-schemas.md`
 - `references/_plugin-scripts.md`
 - `references/_plugin-src-part01.md`
-- `references/_plugin-tests.md`
+- `references/_plugin-tests-part01.md`
+- `references/_plugin-tests-part02.md`
 - `references/_plugin-tools.md`

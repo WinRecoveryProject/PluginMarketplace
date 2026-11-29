@@ -191,14 +191,14 @@ function commandsForGoal(goal, target, status) {
       return [
         `plugin-eval analyze ${commandTargetPath} --format markdown`,
         `plugin-eval init-benchmark ${commandTargetPath}`,
-        `plugin-eval benchmark ${commandTargetPath} --config ${commandConfigPath}`,
+        `plugin-eval benchmark ${commandTargetPath} --config ${commandConfigPath} --config-sha256 REVIEWED_CONFIG_SHA256`,
       ];
     }
 
     if (!status.hasUsageLog) {
       return [
         `plugin-eval analyze ${commandTargetPath} --format markdown`,
-        `plugin-eval benchmark ${commandTargetPath} --config ${commandConfigPath}`,
+        `plugin-eval benchmark ${commandTargetPath} --config ${commandConfigPath} --config-sha256 REVIEWED_CONFIG_SHA256`,
       ];
     }
 
@@ -220,14 +220,14 @@ function commandsForGoal(goal, target, status) {
     if (!status.hasBenchmarkConfig) {
       return [
         `plugin-eval init-benchmark ${commandTargetPath}`,
-        `plugin-eval benchmark ${commandTargetPath} --config ${commandConfigPath}`,
+        `plugin-eval benchmark ${commandTargetPath} --config ${commandConfigPath} --config-sha256 REVIEWED_CONFIG_SHA256`,
         `plugin-eval analyze ${commandTargetPath} --observed-usage ${commandUsagePath} --format markdown`,
       ];
     }
 
     if (!status.hasUsageLog) {
       return [
-        `plugin-eval benchmark ${commandTargetPath} --config ${commandConfigPath}`,
+        `plugin-eval benchmark ${commandTargetPath} --config ${commandConfigPath} --config-sha256 REVIEWED_CONFIG_SHA256`,
         `plugin-eval analyze ${commandTargetPath} --observed-usage ${commandUsagePath} --format markdown`,
       ];
     }
@@ -246,7 +246,7 @@ function commandsForGoal(goal, target, status) {
     }
 
     return [
-      `plugin-eval benchmark ${commandTargetPath} --config ${commandConfigPath}`,
+      `plugin-eval benchmark ${commandTargetPath} --config ${commandConfigPath} --config-sha256 REVIEWED_CONFIG_SHA256`,
     ];
   }
 
@@ -259,7 +259,7 @@ function commandsForGoal(goal, target, status) {
 
   if (status.hasBenchmarkConfig) {
     return [
-      `plugin-eval benchmark ${commandTargetPath} --config ${commandConfigPath}`,
+      `plugin-eval benchmark ${commandTargetPath} --config ${commandConfigPath} --config-sha256 REVIEWED_CONFIG_SHA256`,
     ];
   }
 

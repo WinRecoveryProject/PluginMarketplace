@@ -1,11 +1,12 @@
 import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 
 import { analyzeCoverageArtifacts } from "../evaluators/coverage.js";
 import { analyzePythonFiles } from "../evaluators/python.js";
 import { analyzeTypeScriptFiles } from "../evaluators/typescript.js";
-import { formatCommandPath, pathExists, readJson, readText, relativePath, writeJson, writeText } from "../lib/files.js";
+import { formatCommandPath, pathExists, readText, relativePath, writeJson, writeText } from "../lib/files.js";
 import { createBenchmarkRunNextAction, createBenchmarkTemplateNextAction } from "./presentation.js";
 import { createArtifact } from "./schema.js";
 import { summarizeCodexEvents, parseCodexJsonStream } from "./benchmark-events.js";
@@ -20,6 +21,30 @@ import { resolveTarget } from "./target.js";
 import { buildWorkflowGuide } from "./workflow-guide.js";
 
 const BENCHMARK_SCHEMA_VERSION = 2;
+const BENCHMARK_SANDBOX = "workspace-write";
+const BENCHMARK_APPROVAL_POLICY = "never";
+const REVIEWED_CONFIG_SHA_PLACEHOLDER = "REVIEWED_CONFIG_SHA256";
+const COMMON_CHILD_ENV_KEYS = [
+  "PATH",
+  "Path",
+  "PATHEXT",
+  "SystemRoot",
+  "WINDIR",
+  "TMPDIR",
+  "TMP",
+  "TEMP",
+  "LANG",
+  "LC_ALL",
+  "LC_CTYPE",
+  "TERM",
+  "NO_COLOR",
+];
+const CODEX_CHILD_ENV_KEYS = [
+  ...COMMON_CHILD_ENV_KEYS,
+  "HOME",
+  "USERPROFILE",
+  "CODEX_HOME",
+];
 
 function sanitizeId(value) {
   return String(value || "scenario")
@@ -83,6 +108,30 @@ function normalizeConfig(config, target) {
     throw new Error("Benchmark runner.type must be \"codex-cli\".");
   }
 
+  const supportedRunnerFields = new Set(["type", "model", "sandbox", "approvalPolicy", "extraArgs"]);
+  const unsupportedRunnerField = Object.keys(config.runner).find((field) => !supportedRunnerFields.has(field));
+  if (unsupportedRunnerField) {
+    throw new Error(`Unsupported benchmark runner field: ${unsupportedRunnerField}.`);
+  }
+
+  if (config.runner.sandbox !== undefined && config.runner.sandbox !== BENCHMARK_SANDBOX) {
+    throw new Error(`Benchmark runner.sandbox is fixed to \"${BENCHMARK_SANDBOX}\".`);
+  }
+
+  if (
+    config.runner.approvalPolicy !== undefined &&
+    config.runner.approvalPolicy !== BENCHMARK_APPROVAL_POLICY
+  ) {
+    throw new Error(`Benchmark runner.approvalPolicy is fixed to \"${BENCHMARK_APPROVAL_POLICY}\".`);
+  }
+
+  if (
+    config.runner.extraArgs !== undefined &&
+    (!Array.isArray(config.runner.extraArgs) || config.runner.extraArgs.length > 0)
+  ) {
+    throw new Error("Benchmark runner.extraArgs must be an empty array; runner isolation cannot be overridden.");
+  }
+
   if (!config.workspace?.sourcePath) {
     throw new Error("Benchmark config must set workspace.sourcePath.");
   }
@@ -91,7 +140,63 @@ function normalizeConfig(config, target) {
     throw new Error("Benchmark config must set targetProvisioning.mode.");
   }
 
+  if (
+    config.verifiers !== undefined &&
+    (!config.verifiers || typeof config.verifiers !== "object" || Array.isArray(config.verifiers))
+  ) {
+    throw new Error("Benchmark verifiers must be an object containing command/argument entries.");
+  }
+
+  if (config.verifiers) {
+    const unsupportedVerifiersField = Object.keys(config.verifiers).find((field) => field !== "commands");
+    if (unsupportedVerifiersField) {
+      throw new Error(`Unsupported benchmark verifiers field: ${unsupportedVerifiersField}.`);
+    }
+  }
+
+  if (config.verifiers?.commands !== undefined) {
+    if (!Array.isArray(config.verifiers.commands)) {
+      throw new Error("Benchmark verifiers.commands must be an array of command/argument objects.");
+    }
+
+    for (const verifier of config.verifiers.commands) {
+      if (!verifier || typeof verifier !== "object" || Array.isArray(verifier)) {
+        throw new Error("Benchmark verifiers require command/argument objects; shell strings are not accepted.");
+      }
+      const unsupportedVerifierField = Object.keys(verifier).find((field) => !["command", "args"].includes(field));
+      if (unsupportedVerifierField) {
+        throw new Error(`Unsupported benchmark verifier field: ${unsupportedVerifierField}.`);
+      }
+      if (
+        typeof verifier.command !== "string" ||
+        !verifier.command.trim() ||
+        !Array.isArray(verifier.args) ||
+        !verifier.args.every((argument) => typeof argument === "string")
+      ) {
+        throw new Error("Benchmark verifiers require a non-empty command and an array of string args.");
+      }
+    }
+  }
+
   return config;
+}
+
+function selectProcessEnvironment(keys) {
+  const environment = {};
+  for (const key of keys) {
+    if (process.env[key] !== undefined) {
+      environment[key] = process.env[key];
+    }
+  }
+  return environment;
+}
+
+function codexProcessEnvironment() {
+  return selectProcessEnvironment(CODEX_CHILD_ENV_KEYS);
+}
+
+function verifierProcessEnvironment() {
+  return selectProcessEnvironment(COMMON_CHILD_ENV_KEYS);
 }
 
 function buildSetupQuestions(target) {
@@ -190,8 +295,8 @@ async function createStarterBenchmarkConfig(target, options = {}) {
     runner: {
       type: "codex-cli",
       model: options.model || defaultModelForTarget(target),
-      sandbox: "workspace-write",
-      approvalPolicy: "never",
+      sandbox: BENCHMARK_SANDBOX,
+      approvalPolicy: BENCHMARK_APPROVAL_POLICY,
       extraArgs: [],
     },
     workspace: {
@@ -207,7 +312,8 @@ async function createStarterBenchmarkConfig(target, options = {}) {
     },
     notes: [
       "Edit workspace.sourcePath so it points at the repo or template you want Codex to work inside.",
-      "Edit the scenarios so they match real tasks instead of generic starter prompts.",
+      "Edit the scenarios and command/argument verifiers so they match real tasks instead of generic starter prompts.",
+      "Review the finished config, compute its SHA-256 digest, and pass that digest with --config-sha256.",
       "Benchmark means real codex exec runs now. There is no simulated dry-run mode.",
     ],
     setupQuestions: buildSetupQuestions(target),
@@ -216,30 +322,29 @@ async function createStarterBenchmarkConfig(target, options = {}) {
 }
 
 async function loadBenchmarkConfig(target, options = {}) {
-  if (options.configPath) {
-    const config = readJson(path.resolve(options.configPath));
-    return {
-      config: normalizeConfig(await config, target),
-      configPath: path.resolve(options.configPath),
-      source: "file",
-    };
+  if (!options.configPath) {
+    throw new Error(
+      "Benchmark execution requires an explicit --config path; target-local benchmark configs are never loaded automatically.",
+    );
   }
 
-  const defaultConfigPath = defaultBenchmarkConfigPath(target);
-  if (await pathExists(defaultConfigPath)) {
-    const config = await readJson(defaultConfigPath);
-    return {
-      config: normalizeConfig(config, target),
-      configPath: defaultConfigPath,
-      source: "file",
-    };
+  if (typeof options.configSha256 !== "string" || !/^[a-f0-9]{64}$/i.test(options.configSha256)) {
+    throw new Error("Benchmark execution requires --config-sha256 with the reviewed config's SHA-256 digest.");
   }
 
-  const generated = await createStarterBenchmarkConfig(target, options);
+  const configPath = path.resolve(options.configPath);
+  const configBytes = await fs.readFile(configPath);
+  const configSha256 = createHash("sha256").update(configBytes).digest("hex");
+  if (configSha256 !== options.configSha256.toLowerCase()) {
+    throw new Error("Benchmark config SHA-256 does not match the reviewed digest.");
+  }
+
+  const config = JSON.parse(configBytes.toString("utf8"));
   return {
-    config: generated,
-    configPath: null,
-    source: "generated",
+    config: normalizeConfig(config, target),
+    configPath,
+    configSha256,
+    source: "reviewed-file",
   };
 }
 
@@ -255,6 +360,7 @@ async function runProcessCapture({
   const child = spawn(command, args, {
     cwd,
     env,
+    shell: false,
     stdio: ["ignore", "pipe", "pipe"],
   });
 
@@ -316,7 +422,6 @@ function tomlString(value) {
 }
 
 function buildCodexExecArgs({
-  config,
   model,
   workspacePath,
   finalMessagePath,
@@ -332,12 +437,12 @@ function buildCodexExecArgs({
     "--output-last-message",
     finalMessagePath,
     "-s",
-    config.runner.sandbox || "workspace-write",
+    BENCHMARK_SANDBOX,
     "-c",
-    `approval_policy=${tomlString(config.runner.approvalPolicy || "never")}`,
+    `approval_policy=${tomlString(BENCHMARK_APPROVAL_POLICY)}`,
     "-m",
     model,
-    ...(Array.isArray(config.runner.extraArgs) ? config.runner.extraArgs : []),
+    "--",
     prompt,
   ];
 }
@@ -378,21 +483,22 @@ async function runVerifierCommands({ commands, cwd, processRunner, basePath }) {
   const results = [];
 
   for (let index = 0; index < commands.length; index += 1) {
-    const command = commands[index];
+    const verifier = commands[index];
     const stdoutPath = path.join(basePath, `verifier-${index + 1}.stdout.log`);
     const stderrPath = path.join(basePath, `verifier-${index + 1}.stderr.log`);
     const outcome = await processRunner({
       kind: "verifier",
-      command: "/bin/zsh",
-      args: ["-lc", command],
+      command: verifier.command,
+      args: verifier.args,
       cwd,
-      env: process.env,
+      env: verifierProcessEnvironment(),
       stdoutPath,
       stderrPath,
     });
 
     results.push({
-      command,
+      command: verifier.command,
+      args: verifier.args,
       status: outcome.code === 0 ? "passed" : "failed",
       exitCode: outcome.code,
       signal: outcome.signal || null,
@@ -469,7 +575,7 @@ export async function initializeBenchmark(targetPath, options = {}) {
     setupQuestions: config.setupQuestions || [],
     nextSteps: [
       `Edit ${formatCommandPath(outputPath)} so workspace.sourcePath, scenarios, and verifiers match your real workflow.`,
-      `Run the benchmark with: plugin-eval benchmark ${formatCommandPath(target.path)} --config ${formatCommandPath(outputPath)}`,
+      `Review the config, compute its SHA-256 digest, then run: plugin-eval benchmark ${formatCommandPath(target.path)} --config ${formatCommandPath(outputPath)} --config-sha256 ${REVIEWED_CONFIG_SHA_PLACEHOLDER}`,
       "The benchmark result will be written under .plugin-eval/runs/<timestamp>/benchmark-run.json.",
     ],
     workflowGuide: await buildWorkflowGuide(target.path, {
@@ -489,7 +595,7 @@ export async function initializeBenchmark(targetPath, options = {}) {
 
 export async function runBenchmark(targetPath, options = {}) {
   const target = await resolveTarget(targetPath);
-  const { config, configPath, source } = await loadBenchmarkConfig(target, options);
+  const { config, configPath, configSha256, source } = await loadBenchmarkConfig(target, options);
   const scenarios = (config.scenarios || []).map(normalizeScenario).filter((scenario) => scenario.userInput);
   if (scenarios.length === 0) {
     throw new Error("Benchmark config does not contain any runnable scenarios.");
@@ -511,7 +617,7 @@ export async function runBenchmark(targetPath, options = {}) {
       command: codexExecutable,
       args: ["--version"],
       cwd: process.cwd(),
-      env: process.env,
+      env: codexProcessEnvironment(),
       stdoutPath: path.join(runDirectory, "codex-version.stdout.log"),
       stderrPath: path.join(runDirectory, "codex-version.stderr.log"),
     });
@@ -539,7 +645,6 @@ export async function runBenchmark(targetPath, options = {}) {
     const finalMessagePath = path.join(scenarioDirectory, "final-message.txt");
 
     const args = buildCodexExecArgs({
-      config,
       model: options.model || config.runner.model || defaultModelForTarget(target),
       workspacePath: provisioned.workspacePath,
       finalMessagePath,
@@ -551,11 +656,7 @@ export async function runBenchmark(targetPath, options = {}) {
       command: codexExecutable,
       args,
       cwd: provisioned.workspacePath,
-      env: {
-        ...process.env,
-        HOME: provisioned.homePath,
-        CODEX_HOME: provisioned.codexHomePath,
-      },
+      env: codexProcessEnvironment(),
       stdoutPath,
       stderrPath,
     });
@@ -645,10 +746,11 @@ export async function runBenchmark(targetPath, options = {}) {
     config: {
       source,
       path: configPath,
+      sha256: configSha256,
       runnerType: config.runner.type,
       model: options.model || config.runner.model || defaultModelForTarget(target),
-      sandbox: config.runner.sandbox || "workspace-write",
-      approvalPolicy: config.runner.approvalPolicy || "never",
+      sandbox: BENCHMARK_SANDBOX,
+      approvalPolicy: BENCHMARK_APPROVAL_POLICY,
       scenarioCount: scenarios.length,
       workspaceSourcePath: path.resolve(config.workspace.sourcePath),
       workspaceSetupMode: config.workspace.setupMode || "copy",
