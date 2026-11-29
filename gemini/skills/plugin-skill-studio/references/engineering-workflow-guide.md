@@ -1,13 +1,13 @@
 # Skill: engineering-workflow-guide
 
-- Plugin: `plugin-skill-studio` (0.10.0)
+- Plugin: `plugin-skill-studio` (0.11.0)
 - Source: `plugins/plugin-skill-studio/skills/engineering-workflow-guide/SKILL.md`
 
 > Route engineering, AI/ML, cognitive, or productivity tasks to the narrowest effective specialist skill. Use when a task spans planning, implementation, debugging, review, architecture, research, setup, AI modeling, data remediation, or autonomous goals, when the user asks what to do next, or when unsure which workflow fits — even if they don't explicitly name a skill. Do NOT use when the specific specialist skill is already obvious and unambiguous.
 
 ## Instructions
 
-Read [Studio policy](_plugin-references.md#file-referencesstudio-policymd) before this adapted workflow. User and host instructions override inherited defaults. All workflow dependencies must resolve locally using [the registry](_plugin-references.md#file-referencesintegration-registryjson); never load companion plugins.
+Read [Studio policy](_plugin-references-part01.md#file-referencesstudio-policymd) before this adapted workflow. User and host instructions override inherited defaults. All workflow dependencies must resolve locally using [the registry](_plugin-references-part01.md#file-referencesintegration-registryjson); never load companion plugins.
 
 ### Engineering Workflow Guide
 
@@ -62,7 +62,7 @@ Centrally analyze tasks, classify developer intent, and route engineering workfl
 | Lifecycle Scenario | Canonical Route Pipeline |
 |---|---|
 | **Fuzzy Greenfield Feature** | `studio-plan` (interview mode) $\rightarrow$ `studio-plan` (spec mode) $\rightarrow$ `studio-plan` (tickets mode) $\rightarrow$ `studio-execute` (implement mode) |
-| **Hard Bug or Regression** | `studio-debug` (loop mode) $\rightarrow$ `tdd` |
+| **Hard Bug or Regression** | `studio-debug` (loop mode) $\rightarrow$ `studio-test` (tdd mode) |
 | **Pull Request Review** | `studio-review` (code mode) (Two-axis: Standards & Spec) |
 | **Deep Module Restructuring** | `improve-codebase-architecture` $\rightarrow$ `setup-ts-deep-modules` |
 | **Large Multi-Session Map** | `studio-plan` (map mode) $\rightarrow$ `studio-plan` (spec mode) $\rightarrow$ `studio-plan` (tickets mode) |
@@ -203,7 +203,7 @@ Use one primary skill by default. Add another only for a distinct phase.
 
 - `studio-execute` (implement mode): Use when a concrete spec, approved plan, or set of tickets is ready to implement and the task requires scoped code changes plus verification.
 - `studio-execute` (spec-run mode): Use when a specification with associated task-graph tickets is ready to implement across multiple subagents or isolated branches, and the goal is a complete pull request on a single branch.
-- `tdd`: Use when implementing a feature or fixing a bug test-first with a red-green cycle, or when the task needs durable integration-style tests around public behavior.
+- `studio-test` (tdd mode): Use when implementing a feature or fixing a bug test-first with a red-green cycle, or when the task needs durable integration-style tests around public behavior.
 - `studio-review` (code mode): Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes - Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating issue/spec asked for?). Runs both reviews in parallel sub-agents and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to "review since X".
 - `studio-debug` (loop mode): Diagnosis loop for hard bugs and performance regressions. Use when the user says "diagnose"/"debug this", or reports something broken/throwing/failing/slow.
 - `studio-git` (conflicts mode): Use when you need to resolve an in-progress git merge/rebase conflict.
@@ -302,7 +302,7 @@ When a user interacts with ChatGPT / Codex, follow this strict 4-step execution 
 | Scenario | Canonical Multi-Phase Pipeline | Phase Transition Trigger |
 |---|---|---|
 | **Greenfield Feature** | `studio-plan` (interview mode) ➔ `studio-plan` (spec mode) ➔ `studio-plan` (tickets mode) ➔ `studio-execute` (implement mode) ➔ `studio-review` (code mode) | User approves spec & ticket graph |
-| **Bug / Regression** | `studio-debug` (loop mode) ➔ `tdd` ➔ `studio-review` (code mode) | Red failure reproduced & minimal repro isolated |
+| **Bug / Regression** | `studio-debug` (loop mode) ➔ `studio-test` (tdd mode) ➔ `studio-review` (code mode) | Red failure reproduced & minimal repro isolated |
 | **Wide Refactoring** | `improve-codebase-architecture` ➔ `setup-ts-deep-modules` ➔ `studio-review` (code mode) | Visual architecture report approved |
 | **AI / ML Initiative** | `ai-engineering` ➔ `ml-best-practices` ➔ `studio-review` (code mode) | Naive baseline beaten & 95% CIs verified |
 | **Massive Initiative** | `studio-plan` (map mode) ➔ `studio-plan` (spec mode) ➔ `studio-plan` (tickets mode) ➔ `studio-execute` (spec-run mode) | Fog cleared & frontier tickets claimed |
@@ -342,8 +342,8 @@ This matrix maps common user prompts and engineering intents to the exact primar
 | "Unsafe test typecasts", "Migrate to shoehorn" | `migrate-to-shoehorn` | `migrate-to-shoehorn` ➔ `studio-review` (code mode) | Production application types |
 | "Implement approved spec", "Code feature", "Build ticket" | `studio-execute` (implement mode) | `studio-execute` (implement mode) ➔ `studio-review` (code mode) | Requirements fuzzy or unapproved |
 | "Parallel subagents", "Isolated worktrees", "Multi-agent PR" | `studio-execute` (spec-run mode) | `studio-execute` (spec-run mode) ➔ `studio-review` (code mode) | Single developer / single-file edit |
-| "Test-driven development", "Red-green-refactor", "Write tests" | `tdd` | `tdd` ➔ `studio-review` (code mode) | Throwaway exploratory spikes |
-| "Diagnose bug", "Fix failing test", "Flaky CI", "Crash" | `studio-debug` (loop mode) | `studio-debug` (loop mode) ➔ `tdd` ➔ `studio-review` (code mode) | Trivial obvious syntax errors |
+| "Test-driven development", "Red-green-refactor", "Write tests" | `studio-test` (tdd mode) | `studio-test` (tdd mode) ➔ `studio-review` (code mode) | Throwaway exploratory spikes |
+| "Diagnose bug", "Fix failing test", "Flaky CI", "Crash" | `studio-debug` (loop mode) | `studio-debug` (loop mode) ➔ `studio-test` (tdd mode) ➔ `studio-review` (code mode) | Trivial obvious syntax errors |
 | "Review PR", "Review branch diff", "Check standards" | `studio-review` (code mode) | `studio-review` (code mode) | Writing new code or diagnosing bugs |
 | "Merge conflict", "Rebase conflict", "Fix conflict markers" | `studio-git` (conflicts mode) | `studio-git` (conflicts mode) ➔ `studio-review` (code mode) | Routine safe git rebases without conflicts |
 | "Prevent force push", "Block dangerous git", "Hard reset guard" | `studio-git` (safety mode) | `studio-git` (safety mode) | Safe git status or log commands |

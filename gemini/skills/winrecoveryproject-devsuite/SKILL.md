@@ -5,7 +5,7 @@ description: "WinRecoveryProject DevSuite: One development toolkit for planning,
 
 # WinRecoveryProject DevSuite
 
-Gemini export of the `winrecoveryproject-devsuite` plugin from WinRecoveryProject/PluginMarketplace, version `0.8.0`. Source: `plugins/winrecoveryproject-devsuite`.
+Gemini export of the `winrecoveryproject-devsuite` plugin from WinRecoveryProject/PluginMarketplace, version `0.9.0`. Source: `plugins/winrecoveryproject-devsuite`.
 
 Fra idé til verificeret kode: planlægning, implementering, fejlfinding, tests, kodegennemgang, sikkerhed og kvalitetskontrol i én DevSuite. Følg lokale builds og processer med Windows-kompatibel styring, eller brug eksisterende registrerede Codex Tasks-miljøer, når det er bestilt. Bevarer forbindelser og skelner mellem tilgængelige værktøjer og faktisk testede resultater. Ingen nye konti eller betalte tjenester kræves til lokale funktioner.
 
@@ -35,7 +35,7 @@ Fra idé til verificeret kode: planlægning, implementering, fejlfinding, tests,
 | `devsuite-security-assess` | Use for repository or diff security audits, threat models, discovery, static triage, attack paths and controlled validation. | `references/devsuite-security-assess.md` |
 | `devsuite-security-fix` | Use when fixing security findings, verifying remediation, proposing hardening, writing policy/disclosures or tracking validated findings. | `references/devsuite-security-fix.md` |
 | `devsuite-tasks` | Use to discover registered Codex environments or inspect and, when explicitly requested, create or continue a durable remote Codex task. | `references/devsuite-tasks.md` |
-| `devsuite-test` | Use for feature testing, broad QA, user journeys, regression checks and evidence-based verification. | `references/devsuite-test.md` |
+| `devsuite-test` | Use for feature testing, broad QA, user journeys, regression checks and evidence-based verification; when implementing features and bug fixes test-first with red-green-refactor cycles, adding regression tests or designing behavior through test assertions (even if the user says "write tests for this"); or when a feature, bug fix or behavior change should run as a recorded red-green-refactor cycle. Do NOT use for throwaway exploratory prototypes. | `references/devsuite-test.md` |
 
 ## Example prompts
 
@@ -51,7 +51,8 @@ Manifests, hooks, top-level scripts, tests and docs (outside `skills/`):
 - `references/_plugin-assets.md`
 - `references/_plugin-codex-plugin.md`
 - `references/_plugin-licenses.md`
-- `references/_plugin-references.md`
+- `references/_plugin-references-part01.md`
+- `references/_plugin-references-part02.md`
 - `references/_plugin-runtime.md`
 - `references/_plugin-scripts.md`
 - `references/_plugin-submission.md`

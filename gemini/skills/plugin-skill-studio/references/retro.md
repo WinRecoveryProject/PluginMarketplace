@@ -1,13 +1,13 @@
 # Skill: retro
 
-- Plugin: `plugin-skill-studio` (0.10.0)
+- Plugin: `plugin-skill-studio` (0.11.0)
 - Source: `plugins/plugin-skill-studio/skills/retro/SKILL.md`
 
 > Conduct a retrospective on a coding session to systematically improve agent environment, navigation pointers, automated checks, coding standards, tool economy, or AGENTS.md instructions. Use when reflecting on completed work, auditing agent mistakes, or optimizing repository rules — even if the user says "run a retro". Do NOT use during active mid-task implementation.
 
 ## Instructions
 
-Read [Studio policy](_plugin-references.md#file-referencesstudio-policymd) before this adapted workflow. User and host instructions override inherited defaults. All workflow dependencies must resolve locally using [the registry](_plugin-references.md#file-referencesintegration-registryjson); never load companion plugins.
+Read [Studio policy](_plugin-references-part01.md#file-referencesstudio-policymd) before this adapted workflow. User and host instructions override inherited defaults. All workflow dependencies must resolve locally using [the registry](_plugin-references-part01.md#file-referencesintegration-registryjson); never load companion plugins.
 
 ### Retro
 

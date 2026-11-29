@@ -1,6 +1,6 @@
 # Skill: studio-git
 
-- Plugin: `plugin-skill-studio` (0.10.0)
+- Plugin: `plugin-skill-studio` (0.11.0)
 - Source: `plugins/plugin-skill-studio/skills/studio-git/SKILL.md`
 
 > Use when starting feature work that needs an isolated workspace or worktree before executing a plan; integrating a finished branch (verify tests, choose merge, PR, keep or discard, clean up worktrees); resolving in-progress merge or rebase conflicts and CONFLICT markers by traced intent (even if the user just says "fix this merge"); or safeguarding a repository against force pushes, hard resets, branch deletions, cleans, destructive restores and history rewrites ("clean up git history"). Do NOT use for routine safe git status, fetch, diff or branch queries, or for routine rebasing without conflicts.
@@ -10,7 +10,7 @@
 ### Studio Git
 
 <a id="policy"></a>
-Read [Studio policy](_plugin-references.md#file-referencesstudio-policymd) before this adapted workflow. User and host instructions override inherited defaults. All workflow dependencies must resolve locally using [the registry](_plugin-references.md#file-referencesintegration-registryjson); never load companion plugins.
+Read [Studio policy](_plugin-references-part01.md#file-referencesstudio-policymd) before this adapted workflow. User and host instructions override inherited defaults. All workflow dependencies must resolve locally using [the registry](_plugin-references-part01.md#file-referencesintegration-registryjson); never load companion plugins.
 
 Pick one mode, read only that mode file, and follow it.
 

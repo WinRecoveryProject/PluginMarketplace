@@ -5,7 +5,7 @@ description: "Plugin-Skill-Studio: Self-contained local plugin and skill creatio
 
 # Plugin-Skill-Studio
 
-Gemini export of the `plugin-skill-studio` plugin from WinRecoveryProject/PluginMarketplace, version `0.10.0`. Source: `plugins/plugin-skill-studio`.
+Gemini export of the `plugin-skill-studio` plugin from WinRecoveryProject/PluginMarketplace, version `0.11.0`. Source: `plugins/plugin-skill-studio`.
 
 Self-contained local plugin and skill creation, discovery, evidence, evaluation, risk review, conversion and deterministic packaging. Host execution capabilities and explicit public lookups remain separate.
 
@@ -62,10 +62,9 @@ Self-contained local plugin and skill creation, discovery, evidence, evaluation,
 | `studio-plan` | Use when discovering intent and design before a new feature or behavior change, interviewing or grilling the user to stress-test an idea, plan or decision (even if they just say "grill me" or "poke holes in my plan"), recording domain terms and ADRs while grilling a feature, writing a buildable technical spec, writing an implementation plan, breaking a spec into dependency-linked tickets, turning stakeholder unknowns into a questionnaire, crafting a /goal prompt for unattended autonomous runs, or mapping a massive multi-session project through decision tickets. Do NOT use for executing an existing plan, writing code, or trivial single-file changes the user already specified. | `references/studio-plan.md` |
 | `studio-quality` | Use when evaluating, auditing, reviewing, explaining, benchmarking or improving an agent skill or plugin: static and benchmark evals, why it scored that way, what to fix first, token budget and real usage, trigger tests, comparing revisions, custom metric packs, deterministic risk scans, behavior reviews, walkthroughs, evidence matrices, autoresearch keep/discard improvement loops, or doctoring conflicting skills, plugins and hooks on the host. Do NOT use for creating, importing, installing, packaging or publishing plugins and skills; use studio-build. | `references/studio-quality.md` |
 | `studio-review` | Use when reviewing changed code, a branch, diff or pull request against standards and spec intent (even if the user just says "review this"); dispatching a bounded read-only reviewer before merge; receiving review feedback and pushing back with evidence; deciding which parts of a reviewed skill or plugin need human attention; gating any claim that work is complete, fixed or passing on fresh verification output; or independently auditing a finished delivery, completion claim or release readiness. Do NOT use for authoring new code, diagnosing failing runtime bugs, or evaluating skills and plugins (use studio-quality). | `references/studio-review.md` |
+| `studio-test` | Use when implementing features and bug fixes test-first with red-green-refactor cycles: writing new functionality, adding regression tests, fixing bugs with test coverage, or designing behavior through test assertions (even if the user says "write tests for this"); when a feature, bug fix or behavior change should run as a recorded red-green-refactor cycle; or for feature testing, broad QA, user journeys, regression checks and evidence-based verification. Do NOT use for throwaway exploratory prototypes. | `references/studio-test.md` |
 | `submission-builder` | Use when an exact ChatGPT/Codex Plugin artifact has passed local package, brand, and listing gates and you need reviewer-ready submission evidence without confusing preparation, submission, approval, and publication states. | `references/submission-builder.md` |
-| `tdd` | Implement features and bug fixes test-first using red-green-refactor cycles. Use when writing new functionality, adding regression tests, fixing bugs with test coverage, or designing behavior through test assertions — even if the user says "write tests for this". Do NOT use for throwaway exploratory prototypes. | `references/tdd.md` |
 | `teach` | Teach a technical concept interactively using the workspace as an active learning lab with durable learning records. Use when the user asks to understand a codebase concept, learn a language feature, explore design patterns, or practice coding skills — even if they say "explain how this works to me". Do NOT use for silent autonomous code generation. | `references/teach.md` |
-| `test-driven-development` | Runs a recorded red-green-refactor cycle. Use when implementing a feature, bug fix, or behavior change. | `references/test-driven-development.md` |
 | `wait-what` | Re-pitch an explanation or proposal from a simpler angle with reset assumptions and plain English. Use when the previous explanation was confusing, jargon-heavy, or did not land — even if the user just says "what?" or "I don't get it". Do NOT use for general studio-plan discover mode or initial planning. | `references/wait-what.md` |
 | `wizard` | Generate an interactive bash wizard to guide humans through manual setup, dashboard, or credential steps. Use when setting up API keys, third-party dashboards, CI secrets, or infrastructure where human authentication is required — even if the user says "create a setup wizard". Do NOT use for steps the AI agent can execute autonomously. | `references/wizard.md` |
 | `workflow-compiler` | Use when a repository has a valuable agentic workflow, prompt chain, playbook, command, or runbook that should become a portable ChatGPT/Codex Skill without losing its real decision logic. | `references/workflow-compiler.md` |
@@ -89,7 +88,8 @@ Manifests, hooks, top-level scripts, tests and docs (outside `skills/`):
 - `references/_plugin.md`
 - `references/_plugin-codex-plugin.md`
 - `references/_plugin-fixtures.md`
-- `references/_plugin-references.md`
+- `references/_plugin-references-part01.md`
+- `references/_plugin-references-part02.md`
 - `references/_plugin-src-part02.md`
 - `references/_index.md`
 

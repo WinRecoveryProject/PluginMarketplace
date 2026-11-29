@@ -18,6 +18,6 @@ Pick one mode, read only that mode file, and follow it. Diagnosis alone never au
 
 Mode resources: `modes/diagnose/` holds root-cause tracing, condition-based waiting, defense in depth and `scripts/find-polluter.sh`. `modes/loop/scripts/hitl-loop.template.sh` is a template for a human-in-the-loop reproduction loop when a step can only be performed by the user. `modes/triage/` holds the agent-brief and out-of-scope formats.
 
-In this package, test-first implementation is `tdd`, review is `studio-review`, internal tickets come from `studio-plan` (tickets mode), and tracker and triage-label conventions are set up by `setup-engineering-workflows`.
+In this package, test-first implementation is `studio-test` (tdd mode), review is `studio-review`, internal tickets come from `studio-plan` (tickets mode), and tracker and triage-label conventions are set up by `setup-engineering-workflows`.
 
 The mode files and everything under `modes/` are shared byte-for-byte with DevSuite's `devsuite-debug`. Change them only together with DevSuite, and update `references/consolidation/shared-debug-modes.json` in both packages.

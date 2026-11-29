@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.11.0 — 2026-11-29
+
+Breaking: `tdd` and `test-driven-development` are consolidated into `studio-test`, which also gains DevSuite's feature-testing and QA workflow. Every capability is mapped in `references/consolidation/test-matrix.json` (91 capabilities, none dropped).
+
+| Removed skill | New skill | Mode |
+|---|---|---|
+| `tdd` | `studio-test` | `tdd` (`mocking.md` and `tests.md` in `modes/tdd/`) |
+| `test-driven-development` | `studio-test` | `cycle` (`writing-good-tests.md` in `modes/cycle/`) |
+| (new, from DevSuite `devsuite-test`) | `studio-test` | `qa` |
+
+The mode files are shared byte-for-byte with WinRecoveryProject DevSuite `devsuite-test`; `references/consolidation/shared-test-modes.json` pins their hashes in both packages.
+
 ## 0.10.0 — 2026-11-29
 
 Breaking: `handoff` is consolidated into `studio-handoff`, which also gains DevSuite's evidence-based resume. Every capability is mapped in `references/consolidation/handoff-matrix.json` (45 capabilities, none dropped).

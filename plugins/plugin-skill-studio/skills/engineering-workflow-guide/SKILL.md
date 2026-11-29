@@ -59,7 +59,7 @@ Centrally analyze tasks, classify developer intent, and route engineering workfl
 | Lifecycle Scenario | Canonical Route Pipeline |
 |---|---|
 | **Fuzzy Greenfield Feature** | `studio-plan` (interview mode) $\rightarrow$ `studio-plan` (spec mode) $\rightarrow$ `studio-plan` (tickets mode) $\rightarrow$ `studio-execute` (implement mode) |
-| **Hard Bug or Regression** | `studio-debug` (loop mode) $\rightarrow$ `tdd` |
+| **Hard Bug or Regression** | `studio-debug` (loop mode) $\rightarrow$ `studio-test` (tdd mode) |
 | **Pull Request Review** | `studio-review` (code mode) (Two-axis: Standards & Spec) |
 | **Deep Module Restructuring** | `improve-codebase-architecture` $\rightarrow$ `setup-ts-deep-modules` |
 | **Large Multi-Session Map** | `studio-plan` (map mode) $\rightarrow$ `studio-plan` (spec mode) $\rightarrow$ `studio-plan` (tickets mode) |

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "studio.tdd",
+    "snapshot": "references/consolidation/snapshots/sources/studio.tdd.json"
+  },
+  {
+    "id": "studio.test-driven-development",
+    "snapshot": "references/consolidation/snapshots/sources/studio.test-driven-development.json"
+  },
+  {
+    "id": "devsuite.devsuite-test",
+    "snapshot": "references/consolidation/snapshots/sources/devsuite.devsuite-test.json"
+  }
+]

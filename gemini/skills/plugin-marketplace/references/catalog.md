@@ -155,7 +155,7 @@
 
 ## Plugin-Skill-Studio (`plugin-skill-studio`)
 
-- Version: `0.10.0`
+- Version: `0.11.0`
 - Installs from: `plugins/plugin-skill-studio` (this repository)
 - Exported from: `plugins/plugin-skill-studio`
 - Gemini skill folder: `gemini/skills/plugin-skill-studio/` (code files in `gemini/skills/plugin-skill-studio-source/`)
@@ -200,10 +200,9 @@
 - **studio-plan** — Use when discovering intent and design before a new feature or behavior change, interviewing or grilling the user to stress-test an idea, plan or decision (even if they just say "grill me" or "poke holes in my plan"), recording domain terms and ADRs while grilling a feature, writing a buildable technical spec, writing an implementation plan, breaking a spec into dependency-linked tickets, turning stakeholder unknowns into a questionnaire, crafting a /goal prompt for unattended autonomous runs, or mapping a massive multi-session project through decision tickets. Do NOT use for executing an existing plan, writing code, or trivial single-file changes the user already specified.
 - **studio-quality** — Use when evaluating, auditing, reviewing, explaining, benchmarking or improving an agent skill or plugin: static and benchmark evals, why it scored that way, what to fix first, token budget and real usage, trigger tests, comparing revisions, custom metric packs, deterministic risk scans, behavior reviews, walkthroughs, evidence matrices, autoresearch keep/discard improvement loops, or doctoring conflicting skills, plugins and hooks on the host. Do NOT use for creating, importing, installing, packaging or publishing plugins and skills; use studio-build.
 - **studio-review** — Use when reviewing changed code, a branch, diff or pull request against standards and spec intent (even if the user just says "review this"); dispatching a bounded read-only reviewer before merge; receiving review feedback and pushing back with evidence; deciding which parts of a reviewed skill or plugin need human attention; gating any claim that work is complete, fixed or passing on fresh verification output; or independently auditing a finished delivery, completion claim or release readiness. Do NOT use for authoring new code, diagnosing failing runtime bugs, or evaluating skills and plugins (use studio-quality).
+- **studio-test** — Use when implementing features and bug fixes test-first with red-green-refactor cycles: writing new functionality, adding regression tests, fixing bugs with test coverage, or designing behavior through test assertions (even if the user says "write tests for this"); when a feature, bug fix or behavior change should run as a recorded red-green-refactor cycle; or for feature testing, broad QA, user journeys, regression checks and evidence-based verification. Do NOT use for throwaway exploratory prototypes.
 - **submission-builder** — Use when an exact ChatGPT/Codex Plugin artifact has passed local package, brand, and listing gates and you need reviewer-ready submission evidence without confusing preparation, submission, approval, and publication states.
-- **tdd** — Implement features and bug fixes test-first using red-green-refactor cycles. Use when writing new functionality, adding regression tests, fixing bugs with test coverage, or designing behavior through test assertions — even if the user says "write tests for this". Do NOT use for throwaway exploratory prototypes.
 - **teach** — Teach a technical concept interactively using the workspace as an active learning lab with durable learning records. Use when the user asks to understand a codebase concept, learn a language feature, explore design patterns, or practice coding skills — even if they say "explain how this works to me". Do NOT use for silent autonomous code generation.
-- **test-driven-development** — Runs a recorded red-green-refactor cycle. Use when implementing a feature, bug fix, or behavior change.
 - **wait-what** — Re-pitch an explanation or proposal from a simpler angle with reset assumptions and plain English. Use when the previous explanation was confusing, jargon-heavy, or did not land — even if the user just says "what?" or "I don't get it". Do NOT use for general studio-plan discover mode or initial planning.
 - **wizard** — Generate an interactive bash wizard to guide humans through manual setup, dashboard, or credential steps. Use when setting up API keys, third-party dashboards, CI secrets, or infrastructure where human authentication is required — even if the user says "create a setup wizard". Do NOT use for steps the AI agent can execute autonomously.
 - **workflow-compiler** — Use when a repository has a valuable agentic workflow, prompt chain, playbook, command, or runbook that should become a portable ChatGPT/Codex Skill without losing its real decision logic.
@@ -343,7 +342,7 @@
 
 ## WinRecoveryProject DevSuite (`winrecoveryproject-devsuite`)
 
-- Version: `0.8.0`
+- Version: `0.9.0`
 - Installs from: `plugins/winrecoveryproject-devsuite` (this repository)
 - Exported from: `plugins/winrecoveryproject-devsuite`
 - Gemini skill folder: `gemini/skills/winrecoveryproject-devsuite/`
@@ -362,7 +361,7 @@
 - **devsuite-security-assess** — Use for repository or diff security audits, threat models, discovery, static triage, attack paths and controlled validation.
 - **devsuite-security-fix** — Use when fixing security findings, verifying remediation, proposing hardening, writing policy/disclosures or tracking validated findings.
 - **devsuite-tasks** — Use to discover registered Codex environments or inspect and, when explicitly requested, create or continue a durable remote Codex task.
-- **devsuite-test** — Use for feature testing, broad QA, user journeys, regression checks and evidence-based verification.
+- **devsuite-test** — Use for feature testing, broad QA, user journeys, regression checks and evidence-based verification; when implementing features and bug fixes test-first with red-green-refactor cycles, adding regression tests or designing behavior through test assertions (even if the user says "write tests for this"); or when a feature, bug fix or behavior change should run as a recorded red-green-refactor cycle. Do NOT use for throwaway exploratory prototypes.
 
 ## WinRecoveryProjectLinter (`winrecoveryproject-linter`)
 
