@@ -1714,6 +1714,9 @@ const rules=[
  ['studio-debug','diagnose',/root causes? (through reproduction|of)|lacks a demonstrated cause/i],
  ['studio-handoff','resume',/interrupted and must resume|resume (the |this )?interrupted|genoptag|afbrudt/i],
  ['studio-handoff','handoff',/portable markdown handoff|save progress|preparing a resume point|committing code to git or creating branch prs|\bhand-?off\b/i],
+ ['studio-test','cycle',/recorded red-green-refactor|implementing a feature, bug fix, or behavior change/i],
+ ['studio-test','tdd',/test-first|red-green-refactor cycles|write tests for this|adding regression tests|throwaway exploratory prototypes/i],
+ ['studio-test','qa',/feature testing|broad qa|qa pass|user journeys|regression checks/i],
  ['studio-execute','durable',/durable state file|interruption-prone|risks compaction|resume after interruption/i],
  ['studio-execute','spec-run',/full specification across task tickets|unified pr|build the whole spec|single isolated bug fixes|exploratory coding without tickets/i],
  ['studio-execute','parallel',/one subagent per independent problem|proceed concurrently|without shared state/i],
@@ -1756,7 +1759,7 @@ const rules=[
  ['modern-web',null,/html|css|\bdom\b|accessibility|tilgængelig|web\s*ui/i],
  ['studio-plan','plan',/\bplan\b|planlæg|specifikation/i],
  ['studio-debug','diagnose',/fejlsøg|debug|diagnos|failing|fejler/i],
- ['test-driven-development',null,/\btdd\b|test.driven|testdrevet/i],
+ ['studio-test','tdd',/\btdd\b|test.driven|testdrevet/i],
  ['studio-build','create-skill',/(opret|create|byg|build|lav).{0,25}skill/i],
  ['studio-build','create-plugin',/(opret|create|byg|build|lav).{0,25}plugin/i],
  ['studio-build','update',/(opdat|update|extend|udvid).{0,25}plugin/i],
@@ -1831,7 +1834,7 @@ Results contain redacted `findings` with rule/version, relative path, line/colum
 
 #### Installed and published versions
 
-The `inventory-versions` command compares one host and account receipt with verified Git manifest observations and optionally related provider catalog IDs. See the [version audit contract](_plugin-references.md#file-referencesinventory-versionsmd) for capture and exit codes.
+The `inventory-versions` command compares one host and account receipt with verified Git manifest observations and optionally related provider catalog IDs. See the [version audit contract](_plugin-references-part01.md#file-referencesinventory-versionsmd) for capture and exit codes.
 
 #### Exact installed-cache resolution
 
@@ -1855,7 +1858,7 @@ or current account authorization. The optional `{now}` JavaScript test clock is 
 a CLI request override. The resolver never executes an input command, invokes a
 host lookup, installs, restores cache content or changes settings. On ENOENT the
 calling host performs a new real read-only lookup, then retries once. See the
-[cache recovery contract](_plugin-references.md#file-referencesinstalled-cache-resolutionmd) for limits.
+[cache recovery contract](_plugin-references-part01.md#file-referencesinstalled-cache-resolutionmd) for limits.
 
 #### Catalogs
 

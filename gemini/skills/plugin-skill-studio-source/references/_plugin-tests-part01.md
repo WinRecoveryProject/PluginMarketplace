@@ -3965,6 +3965,76 @@ test('network sources reject private or credential-bearing URLs before contactin
 });
 ```
 
+## File: `tests/test-consolidation.test.mjs`
+
+```javascript
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {createHash} from 'node:crypto';
+import {packageRoot,route} from '../src/registry.mjs';
+import {checkMatrix} from '../src/consolidation/check.mjs';
+
+const C=path.join(packageRoot,'references/consolidation');
+const MODES=path.join(packageRoot,'skills/studio-test/modes');
+const readJson=async f=>JSON.parse(await fs.readFile(f,'utf8'));
+const lfHash=buf=>createHash('sha256').update(buf.toString('utf8').replace(/\r\n/g,'\n')).digest('hex');
+const REMOVED=['tdd','test-driven-development'];
+
+test('shared test modes match the hashes pinned for Studio and DevSuite',async()=>{
+ const pinned=(await readJson(path.join(C,'shared-test-modes.json'))).files;
+ for(const m of ['tdd.md','cycle.md','qa.md','tdd/mocking.md','tdd/tests.md','cycle/writing-good-tests.md'])assert.ok(m in pinned,m);
+ for(const [file,hash] of Object.entries(pinned))assert.equal(lfHash(await fs.readFile(path.join(MODES,file))),hash,file);
+});
+
+test('shared test modes carry no package links or package-only skill names',async()=>{
+ for(const file of Object.keys((await readJson(path.join(C,'shared-test-modes.json'))).files).filter(f=>f.endsWith('.md'))){
+  const text=(await fs.readFile(path.join(MODES,file),'utf8')).replace(/<a id="[^"]*"><\/a>/g,'');
+  assert.doesNotMatch(text,/\]\(\.\.\/|skills\/|studio-|devsuite-|policy\.md|codebase-design/,file);
+ }
+});
+
+test('test matrix covers every capability of the merged skills',async()=>{
+ const m=await readJson(path.join(C,'test-matrix.json'));
+ const r=await checkMatrix(m,{repoRoot:packageRoot});
+ assert.deepEqual(r.errors,[]);assert.equal(r.counts.unmapped,0);
+ assert.deepEqual(m.entries.filter(e=>e.status==='dropped').map(e=>e.id),[]);
+ assert.deepEqual(m.sources.map(s=>s.id).sort(),['devsuite.devsuite-test','studio.tdd','studio.test-driven-development']);
+});
+
+test('every test trigger routes to studio-test and its mode',async()=>{
+ const m=await readJson(path.join(C,'test-matrix.json'));const misses=[];
+ for(const e of m.entries.filter(e=>e.kind==='trigger'&&(e.target??'').includes('skills/studio-test/SKILL.md#mode-'))){
+  const want=e.target.split('#mode-')[1],r=await route(e.text);
+  if(r.selected!=='studio-test'||r.mode!==want)misses.push(`${e.id}: got ${r.selected}/${r.mode}, want studio-test/${want}`);
+ }
+ assert.deepEqual(misses,[]);
+});
+
+test('common test requests route to studio-test',async()=>{
+ for(const [request,mode] of [['write tests for this','tdd'],['use tdd for this feature','tdd'],['run a recorded red-green-refactor cycle','cycle'],['do a broad QA pass of the user journeys','qa'],['testdrevet udvikling af funktionen','tdd']]){
+  const r=await route(request);assert.deepEqual([r.selected,r.mode],['studio-test',mode],request);
+ }
+});
+
+test('no Studio skill still refers to a removed test skill',async()=>{
+ const walk=async d=>{const out=[];for(const e of await fs.readdir(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory())out.push(...await walk(p));else if(p.endsWith('.md'))out.push(p);}return out;};
+ const hits=[];
+ for(const file of await walk(path.join(packageRoot,'skills'))){
+  if(file.includes(`${path.sep}studio-test${path.sep}modes${path.sep}`))continue;
+  const text=(await fs.readFile(file,'utf8')).replace(/<a id="[^"]*"><\/a>/g,'');
+  for(const name of REMOVED){
+   // "tdd" is also an ordinary word; only skill-name forms count.
+   const forms=[new RegExp(`(\\.\\./|skills/)${name}/`),new RegExp('`'+name+'`'),new RegExp(`\\b${name} skill\\b`)];
+   if(name!=='tdd')forms.push(new RegExp(`(?<![\\w/.#"\`-])${name}(?![\\w.:-])`));
+   if(forms.some(re=>re.test(text)))hits.push(`${path.relative(packageRoot,file)}: ${name}`);
+  }
+ }
+ assert.deepEqual(hits,[]);
+});
+```
+
 ## File: `tests/test_capture_inventory_versions.py`
 
 ```python
@@ -4637,164 +4707,6 @@ class CaptureInventoryVersionsTest(unittest.TestCase):
                     else:
                         self.assertNotIn("cliFailure", inventory)
                         self.assertEqual(inventory["current"][0]["data"], successful)
-
-if __name__ == "__main__":
-    unittest.main()
-```
-
-## File: `tests/test_git_safety.py`
-
-```python
-"""Regression contract for the installed destructive-Git safety hook."""
-
-from __future__ import annotations
-
-import importlib.util
-import json
-import shutil
-import subprocess
-import tempfile
-import unittest
-from pathlib import Path
-
-ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = ROOT / "skills" / "studio-git" / "modes" / "safety" / "scripts"
-HOOK = SCRIPTS / "block-dangerous-git.sh"
-CLASSIFIER = SCRIPTS / "classify_git_command.py"
-
-spec = importlib.util.spec_from_file_location("git_safety_classifier", CLASSIFIER)
-classifier = importlib.util.module_from_spec(spec)
-assert spec.loader is not None
-spec.loader.exec_module(classifier)
-
-class GitSafetyClassifierTests(unittest.TestCase):
-    def test_equivalent_destructive_forms_require_review(self):
-        commands = [
-            "git clean --force -d",
-            "git -C repo --no-pager clean -df",
-            "git branch --delete --force old-topic",
-            "git branch -df old-topic",
-            "git checkout -- .",
-            "git checkout --pathspec-from-file=paths.txt",
-            "git restore --worktree :/",
-            "git restore --pathspec-from-file=paths.txt",
-            "git --git-dir=.git reset HEAD --hard",
-            "git push origin +main:main",
-            "git push origin main --force-with-lease",
-            "git push origin --delete obsolete",
-            "git -c alias.nuke='reset --hard' nuke",
-            "git -c alias.first=second -c alias.second='clean -f' first",
-            "git -c core.pager='git clean -f' log",
-            "git unknown-user-alias",
-            "git status && git clean -f",
-            "git status\ngit clean --for -d",
-            "env LC_ALL=C git -C repo push -f origin main",
-            "env GIT_PAGER='git clean -f' git log",
-            "GIT_PAGER='git clean -f' git log",
-            "bash -c 'git branch -D old-topic'",
-            "/usr/lib/git-core/git-clean --force -d",
-            "git submodule foreach 'git clean -f'",
-        ]
-        for command in commands:
-            with self.subTest(command=command):
-                decision, reason = classifier.classify_command(command)
-                self.assertEqual(decision, classifier.REVIEW)
-                self.assertTrue(reason)
-
-    def test_ordinary_commands_remain_allowed(self):
-        commands = [
-            "git status",
-            "git -C repo --no-pager diff --cached",
-            "git push origin feature",
-            "git branch --delete merged-topic",
-            "git checkout feature",
-            "git restore --staged README.md",
-            "git -c color.ui=false log -1",
-            "git -c core.filemode=false status",
-            "git -c alias.st=status st",
-            "git status && git diff",
-            "echo 'git clean -f'",
-        ]
-        for command in commands:
-            with self.subTest(command=command):
-                decision, reason = classifier.classify_command(command)
-                self.assertEqual(decision, classifier.ALLOW)
-                self.assertIsNone(reason)
-
-    def test_payload_validation_rejects_unsafe_state(self):
-        malformed = [
-            "",
-            "not-json",
-            "[]",
-            "{}",
-            '{"tool_input":null}',
-            '{"tool_input":{}}',
-            '{"tool_input":{"command":17}}',
-            '{"tool_input":{"command":""}}',
-        ]
-        for payload in malformed:
-            with self.subTest(payload=payload):
-                with self.assertRaises(classifier.ClassificationError):
-                    classifier.command_from_hook_payload(payload)
-
-    def test_dynamic_or_unparsed_commands_require_review(self):
-        commands = [
-            "git clean \"$FLAGS\"",
-            "$(printf git) clean -f",
-            "eval 'git clean -f'",
-            "if git clean -f; then echo removed; fi",
-            "git status 'unterminated",
-        ]
-        for command in commands:
-            with self.subTest(command=command):
-                self.assertEqual(classifier.classify_command(command)[0], classifier.REVIEW)
-
-class InstalledGitSafetyHookTests(unittest.TestCase):
-    @staticmethod
-    def invoke(payload: object) -> subprocess.CompletedProcess[str]:
-        return subprocess.run(
-            ["bash", str(HOOK)],
-            input=json.dumps(payload),
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            check=False,
-        )
-
-    def test_hook_blocks_destructive_and_malformed_payloads(self):
-        destructive = self.invoke({"tool_input": {"command": "git clean --force -d"}})
-        self.assertEqual(destructive.returncode, 2)
-        self.assertIn("BLOCKED", destructive.stderr)
-
-        malformed = subprocess.run(
-            ["bash", str(HOOK)],
-            input="not-json",
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            check=False,
-        )
-        self.assertEqual(malformed.returncode, 2)
-        self.assertIn("BLOCKED", malformed.stderr)
-
-    def test_hook_allows_safe_git_command(self):
-        safe = self.invoke({"tool_input": {"command": "git status"}})
-        self.assertEqual(safe.returncode, 0)
-
-    def test_missing_classifier_blocks(self):
-        with tempfile.TemporaryDirectory() as directory:
-            isolated_hook = Path(directory) / HOOK.name
-            shutil.copyfile(HOOK, isolated_hook)
-            result = subprocess.run(
-                ["bash", str(isolated_hook)],
-                input=json.dumps({"tool_input": {"command": "git status"}}),
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                check=False,
-            )
-        self.assertEqual(result.returncode, 2)
-        self.assertIn("missing or unreadable", result.stderr)
 
 if __name__ == "__main__":
     unittest.main()

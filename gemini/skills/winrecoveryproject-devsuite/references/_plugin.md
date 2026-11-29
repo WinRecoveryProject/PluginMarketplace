@@ -104,7 +104,7 @@ bindings; no credential values are copied into this package or reports.
 
 ## File: `README.md`
 
-### WinRecoveryProject DevSuite 0.8.0
+### WinRecoveryProject DevSuite 0.9.0
 
 One owned development workflow combines planning/coordination, implementation,
 debugging, testing, independent review, quality gates, security assessment/remediation,
@@ -118,10 +118,10 @@ connections are preserved where required. App bindings do not prove authenticati
 tool availability or successful execution. Cost budget is 0 kr; no new keys, OAuth,
 MCP servers, purchases, subscriptions or billable infrastructure are introduced.
 
-Read [policy](_plugin-references.md#file-referencespolicymd), [provider boundaries](_plugin-references.md#file-referencesprovidersmd),
-[function coverage](_plugin-references.md#file-referencescapability-matrixjson),
-[source hashes](_plugin-references.md#file-referencessource-provenancejson) and
-[migration proposal](_plugin-references.md#file-referencesmigrationmd). All 39 inspected source skills map
+Read [policy](_plugin-references-part01.md#file-referencespolicymd), [provider boundaries](_plugin-references-part01.md#file-referencesprovidersmd),
+[function coverage](_plugin-references-part01.md#file-referencescapability-matrixjson),
+[source hashes](_plugin-references-part02.md#file-referencessource-provenancejson) and
+[migration proposal](_plugin-references-part01.md#file-referencesmigrationmd). All 39 inspected source skills map
 to 214 function-level rows, including the original source's non-triggered
 orchestrate-work workflow. CloudConvert source is unavailable; its actual App ID is
 verified and its original skill inventory remains UNKNOWN.
@@ -145,7 +145,7 @@ or changes user settings. Provider checks only verify supplied observed tool nam
 Tool names present still returns NOT_VERIFIED and canExecute:false; access, consent
 and free quota are separate. Conversion plans return executed:false. Local
 assessment reports use a separate owned schema and never impersonate sealed provider
-artifacts. [Board operations](_plugin-references.md#file-referencescoordinationmd) documents the optional local
+artifacts. [Board operations](_plugin-references-part01.md#file-referencescoordinationmd) documents the optional local
 state/lifecycle helpers and unregistered hook replacement blueprint.
 
 The native `.codex-plugin/plugin.json` is authoritative; no root portable manifest
@@ -171,13 +171,15 @@ python scripts/devsuite.py process-plan request.json
 python scripts/devsuite.py task-environment environments.json
 ```
 
-See [execution routes](_plugin-references.md#file-referencesexecutionmd). The helpers plan and select only;
+See [execution routes](_plugin-references-part01.md#file-referencesexecutionmd). The helpers plan and select only;
 they do not launch commands, create remote tasks or certify provider execution.
 
 Version 0.2.1 preserves explicit remote-task and background-job intent when the
 workload contains test/fix/implement verbs. Code-maintenance requests keep their
 normal development route; negated lifecycle clauses do not start an execution
 workflow. Route suggestions never authorize execution.
+
+Version 0.9.0 turns `devsuite-test` into a router with qa, tdd and cycle modes, byte-identical with Plugin-Skill-Studio `studio-test`. The existing feature-testing and QA workflow is the `qa` mode, and Studio's test-first TDD and recorded red-green-refactor cycle are the new `tdd` and `cycle` modes, with their guides under `modes/tdd/` and `modes/cycle/`. `references/consolidation/test-matrix.json` maps every absorbed capability with none dropped, including `codex-dev-workflows:feature-testing` and `codex-dev-workflows:comprehensive-qa`, which stay unchanged in their own package. The workflow count stays at 14.
 
 Version 0.8.0 turns `devsuite-handoff` into a router with resume and handoff modes, byte-identical with Plugin-Skill-Studio `studio-handoff`. The existing evidence-based resume and handoff contract is the `resume` mode, and Studio's portable markdown handoff is the new `handoff` mode. `references/consolidation/handoff-matrix.json` maps every absorbed capability with none dropped, including `codex-dev-workflows:session-handoff` and `codex-dev-workflows:resume-interrupted-task`, which stay unchanged in their own package. Automatic compaction-lifecycle transfers stay with the Zilvereyes Context Handoff plugin. The workflow count stays at 14.
 
@@ -248,7 +250,7 @@ Inspected but not redistributed:
 - CloudConvert exact selected package has metadata only; no source/license grant
   was available. Only the verified App ID and original conversion workflow are used.
 
-[Provenance](_plugin-references.md#file-referencessource-provenancejson) lists 215 inspected source file hashes,
+[Provenance](_plugin-references-part02.md#file-referencessource-provenancejson) lists 215 inspected source file hashes,
 integration methods, licenses and source gaps. Source paths are audit citations, not
 runtime dependencies. The capability matrix separates owned instructions, bundled
 runtime and conditional external providers. No credentials or environment values

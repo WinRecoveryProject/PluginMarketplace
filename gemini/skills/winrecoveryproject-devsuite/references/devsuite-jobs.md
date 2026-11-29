@@ -1,6 +1,6 @@
 # Skill: devsuite-jobs
 
-- Plugin: `winrecoveryproject-devsuite` (0.8.0)
+- Plugin: `winrecoveryproject-devsuite` (0.9.0)
 - Source: `plugins/winrecoveryproject-devsuite/skills/devsuite-jobs/SKILL.md`
 
 > Use when running or inspecting finite local builds, tests and background processes with exact job ownership; Windows uses real host sessions.
@@ -9,7 +9,7 @@
 
 ### Run once, follow the real process
 
-Read [the policy](_plugin-references.md#file-referencespolicymd) and [execution routes](_plugin-references.md#file-referencesexecutionmd). Recover the approved workload, foreground argv and absolute working directory. An optional `python scripts/devsuite.py process-plan request.json` checks the proposed route without executing it. Never put credentials in arguments or logs.
+Read [the policy](_plugin-references-part01.md#file-referencespolicymd) and [execution routes](_plugin-references-part01.md#file-referencesexecutionmd). Recover the approved workload, foreground argv and absolute working directory. An optional `python scripts/devsuite.py process-plan request.json` checks the proposed route without executing it. Never put credentials in arguments or logs.
 
 On Windows use the actual host execution tool and its returned session handle. Resume that handle for output and final exit status. A timeout is an observation limit: do not launch a duplicate. For deliberate native detachment use a reviewed foreground payload with hidden window, private output/error paths, final exit receipt and PID plus creation time/executable identity. Do not claim POSIX CPJ support, a CPJ job ID, automatic notification, reboot survival or proven host-exit durability.
 

@@ -1,6 +1,6 @@
 # Skill: devsuite-convert
 
-- Plugin: `winrecoveryproject-devsuite` (0.8.0)
+- Plugin: `winrecoveryproject-devsuite` (0.9.0)
 - Source: `plugins/winrecoveryproject-devsuite/skills/devsuite-convert/SKILL.md`
 
 > Use for authorized file conversion through free/included CloudConvert or installed local tools, with verified output and no added charges.
@@ -9,7 +9,7 @@
 
 ### Convert files with a verified route
 
-Read [the policy](_plugin-references.md#file-referencespolicymd) and [conversion operations](_plugin-references.md#file-referencesconversionmd). Identify sources, target formats, quality/layout/page/codec constraints, destination, overwrite rules and sensitivity. Inspect metadata and preserve originals. Discover real CloudConvert tools/schemas rather than inventing endpoints. Verified App binding: `asdk_app_6a5767a72d2881919c2f45a7d6206298`. Metadata proves neither authentication nor free quota.
+Read [the policy](_plugin-references-part01.md#file-referencespolicymd) and [conversion operations](_plugin-references-part01.md#file-referencesconversionmd). Identify sources, target formats, quality/layout/page/codec constraints, destination, overwrite rules and sensitivity. Inspect metadata and preserve originals. Discover real CloudConvert tools/schemas rather than inventing endpoints. Verified App binding: `asdk_app_6a5767a72d2881919c2f45a7d6206298`. Metadata proves neither authentication nor free quota.
 
 Choose a suitable installed local converter or connected CloudConvert when transfer is authorized and included at 0 kr. Verify quota/cost before submission; unknown or positive cost blocks it. Never add API keys, OAuth apps, trials, billing or upgrades. If unavailable, name missing route and continue safe metadata/planning work.
 

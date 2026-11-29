@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "package": "plugin-skill-studio",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "sources": [
     {
       "id": "matt-skills-curated",
@@ -345,7 +345,7 @@
         {
           "sourceSkill": "tdd",
           "sourceFile": "skills/tdd/SKILL.md",
-          "implementation": "skills/tdd/SKILL.md",
+          "implementation": "skills/studio-test/SKILL.md",
           "mode": "adapted-local",
           "acceptanceTest": "tests/integration.test.mjs"
         },
@@ -689,7 +689,7 @@
         {
           "sourceSkill": "test-driven-development",
           "sourceFile": "skills/test-driven-development/SKILL.md",
-          "implementation": "skills/test-driven-development/SKILL.md",
+          "implementation": "skills/studio-test/SKILL.md",
           "mode": "adapted-local",
           "acceptanceTest": "tests/integration.test.mjs"
         },
@@ -1888,6 +1888,20 @@
       "description": "Portable markdown handoffs and evidence-based resume; mode files are shared with DevSuite."
     },
     {
+      "id": "studio-test",
+      "entrypoint": "skills/studio-test/SKILL.md",
+      "sourceIds": [
+        "matt-skills-curated",
+        "skillquiver"
+      ],
+      "modes": [
+        "tdd",
+        "cycle",
+        "qa"
+      ],
+      "description": "Test-first TDD, recorded red-green-refactor cycles and broad QA; mode files are shared with DevSuite."
+    },
+    {
       "id": "handle-host-boundaries",
       "entrypoint": "skills/handle-host-boundaries/SKILL.md",
       "sourceIds": [
@@ -2048,28 +2062,12 @@
       "description": "Use when an exact ChatGPT/Codex Plugin artifact has passed local package, brand, and listing gates and you need reviewer-ready submission evidence without confusing preparation, submission, approval, and publication states."
     },
     {
-      "id": "tdd",
-      "entrypoint": "skills/tdd/SKILL.md",
-      "sourceIds": [
-        "matt-skills-curated"
-      ],
-      "description": "Implement features and bug fixes test-first using red-green-refactor cycles. Use when writing new functionality, adding regression tests, fixing bugs with test coverage, or designing behavior through test assertions — even if the user says \\\"write tests for this\\\". Do NOT use for throwaway exploratory prototypes."
-    },
-    {
       "id": "teach",
       "entrypoint": "skills/teach/SKILL.md",
       "sourceIds": [
         "matt-skills-curated"
       ],
       "description": "Teach a technical concept interactively using the workspace as an active learning lab with durable learning records. Use when the user asks to understand a codebase concept, learn a language feature, explore design patterns, or practice coding skills — even if they say \\\"explain how this works to me\\\". Do NOT use for silent autonomous code generation."
-    },
-    {
-      "id": "test-driven-development",
-      "entrypoint": "skills/test-driven-development/SKILL.md",
-      "sourceIds": [
-        "skillquiver"
-      ],
-      "description": "Runs a recorded red-green-refactor cycle. Use when implementing a feature, bug fix, or behavior change."
     },
     {
       "id": "wait-what",

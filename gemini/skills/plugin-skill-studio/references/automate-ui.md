@@ -1,13 +1,13 @@
 # Skill: automate-ui
 
-- Plugin: `plugin-skill-studio` (0.10.0)
+- Plugin: `plugin-skill-studio` (0.11.0)
 - Source: `plugins/plugin-skill-studio/skills/automate-ui/SKILL.md`
 
 > Automates web and desktop UIs while capturing evidence that separates navigation from verified behavior. Use when a task requires site navigation, browser reproduction, or native app operation. For one existing framework-free HTML page, use design-ui instead.
 
 ## Instructions
 
-Read [Studio policy](_plugin-references.md#file-referencesstudio-policymd) before this adapted workflow. User and host instructions override inherited defaults. All workflow dependencies must resolve locally using [the registry](_plugin-references.md#file-referencesintegration-registryjson); never load companion plugins.
+Read [Studio policy](_plugin-references-part01.md#file-referencesstudio-policymd) before this adapted workflow. User and host instructions override inherited defaults. All workflow dependencies must resolve locally using [the registry](_plugin-references-part01.md#file-referencesintegration-registryjson); never load companion plugins.
 
 ### Automate UI
 
@@ -56,7 +56,7 @@ Use for web UI defects, end-to-end flows, accessibility checks, flaky-test inves
 
 #### Mode 3: Operate a desktop application
 
-For explicitly authorized local Windows work, Studio bundles [local screenshot and mouse control](_plugin-references.md#file-referenceswindows-desktopmd) in `scripts/studio.mjs desktop-*`. Read that reference before using it. This optional backend uses existing Windows components, keeps exact target/evidence guards and needs no additional plugin or MCP server. It is not an automatic fallback from a host's safety or user-input refusal. It does not repair the native Computer Use component.
+For explicitly authorized local Windows work, Studio bundles [local screenshot and mouse control](_plugin-references-part02.md#file-referenceswindows-desktopmd) in `scripts/studio.mjs desktop-*`. Read that reference before using it. This optional backend uses existing Windows components, keeps exact target/evidence guards and needs no additional plugin or MCP server. It is not an automatic fallback from a host's safety or user-input refusal. It does not repair the native Computer Use component.
 
 Use for native application or cross-application desktop workflows that need auditable evidence — clicking through an app and proving which window or dialog appeared. Use whichever authorized desktop-control capability the host provides, such as a Windows automation MCP or computer-use. Respect that capability's current restrictions; route browser work through an authorized browser tool and shell commands through the available shell capability. Start live input only for the task, never merely because this skill loaded.
 
