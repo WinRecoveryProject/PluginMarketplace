@@ -37,7 +37,7 @@ This matrix maps common user prompts and engineering intents to the exact primar
 | "Inner cognitive workspace", "Three registers", "Deep thinking" | `j-space` | `j-space` ➔ `studio-execute` (implement mode) | Trivial single-step lookups |
 | "Synthesize /goal prompt", "Overnight autonomous run" | `studio-plan` (goal mode) | `studio-plan` (goal mode) ➔ `studio-execute` (spec-run mode) | Immediate single-turn execution |
 | "Author new skill", "Skill evals", "10 Canonical Principles" | `skill-conductor` | `skill-conductor` ➔ `writing-for-agents` | General application coding |
-| "Compact session", "Transfer context", "Save handoff" | `handoff` | `handoff` | Committing code to git |
+| "Compact session", "Transfer context", "Save handoff" | `studio-handoff` (handoff mode) | `studio-handoff` (handoff mode) | Committing code to git |
 | "Session retrospective", "Audit agent mistakes" | `retro` | `retro` ➔ `writing-for-agents` | Active mid-task implementation |
 | "Re-pitch simpler", "Explain in plain English", "Wait what" | `wait-what` | `wait-what` | Initial planning or studio-plan discover mode |
 | "Teach technical concept", "Interactive HTML lab", "ZPD" | `teach` | `teach` | Silent autonomous code generation |

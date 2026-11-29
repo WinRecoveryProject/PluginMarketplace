@@ -34,18 +34,6 @@ async function copyDirectory(sourcePath, destinationPath) {
   await fs.cp(sourcePath, destinationPath, { recursive: true });
 }
 
-async function copyIfExists(sourcePath, destinationPath) {
-  try {
-    await fs.access(sourcePath);
-  } catch {
-    return false;
-  }
-
-  await fs.mkdir(path.dirname(destinationPath), { recursive: true });
-  await fs.copyFile(sourcePath, destinationPath);
-  return true;
-}
-
 async function resolveGitRoot(sourcePath) {
   const { stdout } = await execFileAsync("git", ["-C", sourcePath, "rev-parse", "--show-toplevel"]);
   return stdout.trim();
@@ -72,8 +60,8 @@ async function createWorkspaceFromGitWorktree(sourcePath, workspacePath) {
   };
 }
 
-async function provisionSkillInstall(target, codexHomePath) {
-  const skillPath = path.join(codexHomePath, "skills", target.name);
+async function provisionSkillInstall(target, workspacePath) {
+  const skillPath = path.join(workspacePath, ".agents", "skills", target.name);
   await copyDirectory(target.path, skillPath);
   return skillPath;
 }
@@ -110,16 +98,8 @@ async function provisionPluginInstall(target, workspacePath) {
   return installPath;
 }
 
-async function seedCodexHome(codexHomePath) {
-  const sourceCodexHome = process.env.PLUGIN_EVAL_CODEX_HOME_SOURCE
-    ? path.resolve(process.env.PLUGIN_EVAL_CODEX_HOME_SOURCE)
-    : path.join(os.homedir(), ".codex");
-
+async function createEmptyCodexHome(codexHomePath) {
   await fs.mkdir(codexHomePath, { recursive: true });
-  await Promise.all([
-    copyIfExists(path.join(sourceCodexHome, "auth.json"), path.join(codexHomePath, "auth.json")),
-    copyIfExists(path.join(sourceCodexHome, "config.toml"), path.join(codexHomePath, "config.toml")),
-  ]);
 }
 
 export function defaultTargetProvisioningMode(target) {
@@ -144,7 +124,7 @@ export async function provisionBenchmarkWorkspace({ target, config, scenarioId }
   const codexHomePath = path.join(homePath, ".codex");
   const setupMode = config.workspace.setupMode || "copy";
 
-  await seedCodexHome(codexHomePath);
+  await createEmptyCodexHome(codexHomePath);
 
   const workspace =
     setupMode === "git-worktree"
@@ -153,7 +133,7 @@ export async function provisionBenchmarkWorkspace({ target, config, scenarioId }
 
   let installedTargetPath = null;
   if (config.targetProvisioning.mode === "isolated-skill-home") {
-    installedTargetPath = await provisionSkillInstall(target, codexHomePath);
+    installedTargetPath = await provisionSkillInstall(target, workspacePath);
   } else if (config.targetProvisioning.mode === "workspace-plugin-marketplace") {
     installedTargetPath = await provisionPluginInstall(target, workspacePath);
   } else {

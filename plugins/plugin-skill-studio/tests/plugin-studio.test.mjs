@@ -118,9 +118,14 @@ test("skill installation previews, hashes and never overwrites", () => {
   const preview = installSkill(source, { dest: destination, "dry-run": "true" });
   assert.equal(preview.written, false);
   assert.equal(fs.existsSync(preview.plan.target), false);
+  assert.match(preview.plan.reviewedTreeSha256, /^[a-f0-9]{64}$/);
+  assert.equal(preview.riskReview.reviewedTreeSha256, preview.plan.reviewedTreeSha256);
+  assert.equal(preview.riskReview.target, source);
   assert.ok(preview.plan.files.every((file) => /^[a-f0-9]{64}$/.test(file.sha256)));
   const installed = installSkill(source, { dest: destination });
   assert.equal(installed.written, true);
+  assert.equal(installed.receipt.reviewedTreeSha256, installed.plan.reviewedTreeSha256);
+  assert.equal(installed.receipt.riskReview.reviewedTreeSha256, installed.plan.reviewedTreeSha256);
   assert.equal(validateSkill(installed.plan.target).valid, true);
   assert.ok(fs.existsSync(path.join(installed.plan.target, ".zilvereyes-install-receipt.json")));
   assert.throws(() => installSkill(source, { dest: destination }), /Refusing to overwrite/);

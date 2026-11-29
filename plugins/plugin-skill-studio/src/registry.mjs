@@ -22,6 +22,8 @@ const rules=[
  ['studio-debug','triage',/triage|incoming issues|external bug reports|out-of-scope requests|contributor tickets|tickets already produced by to-tickets/i],
  ['studio-debug','loop',/tight feedback loop|runtime exceptions|flaky ci|debug this|routine test-driven feature development/i],
  ['studio-debug','diagnose',/root causes? (through reproduction|of)|lacks a demonstrated cause/i],
+ ['studio-handoff','resume',/interrupted and must resume|resume (the |this )?interrupted|genoptag|afbrudt/i],
+ ['studio-handoff','handoff',/portable markdown handoff|save progress|preparing a resume point|committing code to git or creating branch prs|\bhand-?off\b/i],
  ['studio-execute','durable',/durable state file|interruption-prone|risks compaction|resume after interruption/i],
  ['studio-execute','spec-run',/full specification across task tickets|unified pr|build the whole spec|single isolated bug fixes|exploratory coding without tickets/i],
  ['studio-execute','parallel',/one subagent per independent problem|proceed concurrently|without shared state/i],

@@ -1,6 +1,6 @@
 # Skill: devsuite-debug
 
-- Plugin: `winrecoveryproject-devsuite` (0.7.0)
+- Plugin: `winrecoveryproject-devsuite` (0.8.0)
 - Source: `plugins/winrecoveryproject-devsuite/skills/devsuite-debug/SKILL.md`
 
 > Use when observed software behavior differs from its expected contract and needs reproduction, root-cause diagnosis or an authorized fix; when a failure, flaky behavior, performance regression or runtime exception lacks a demonstrated root cause and needs falsifiable experiments; when the user reports broken behavior, failing tests or flaky CI, or says "debug this" / "diagnose this", even without an error message, so a tight automated feedback loop must reproduce it first; or when incoming issues, external bug reports, feature requests or contributor pull requests need classification, reproduction, out-of-scope rejection or an agent-ready brief ("triage these issues"). Do NOT use for routine test-driven feature development, internal tickets already produced by devsuite-planning (tickets mode), or security findings (use the security workflows).

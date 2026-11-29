@@ -402,10 +402,10 @@ class CaptureInventoryVersionsTest(unittest.TestCase):
                                 ({**active, "account": {"planType": "business"}}, None)):
             with self.subTest(after=after):
                 responses = [{}, active, {"marketplaces": [{"name": "created-by-me-remote", "plugins": []}]}, after]
-                process = SimpleNamespace(stdin=io.BytesIO(), stdout=[
+                process = SimpleNamespace(stdin=io.BytesIO(), stdout=io.BytesIO(b"".join([
                     json.dumps({"id": key, "result": data}).encode() + b"\n"
                     for key, data in enumerate(responses)
-                ], poll=lambda: 0, wait=lambda **_kwargs: 0)
+                ])), poll=lambda: 0, wait=lambda **_kwargs: 0)
                 with patch.object(collector.subprocess, "Popen", return_value=process):
                     fingerprint, native, result = collector.capture_native(
                         "codex", Path("workspace"), "personal", {plugin}, lambda _send: vendor)
@@ -427,10 +427,10 @@ class CaptureInventoryVersionsTest(unittest.TestCase):
         for after in (active, scope_change):
             with self.subTest(after=after):
                 responses = [{}, active, {"marketplaces": []}, after]
-                process = SimpleNamespace(stdin=io.BytesIO(), stdout=[
+                process = SimpleNamespace(stdin=io.BytesIO(), stdout=io.BytesIO(b"".join([
                     json.dumps({"id": key, "result": data}).encode() + b"\n"
                     for key, data in enumerate(responses)
-                ], poll=lambda: 0, wait=lambda **_kwargs: 0)
+                ])), poll=lambda: 0, wait=lambda **_kwargs: 0)
                 with patch.object(collector.subprocess, "Popen", return_value=process), \
                      patch.object(collector, "capture_components", return_value=components):
                     fingerprint, native, _ = collector.capture_native(
@@ -476,10 +476,72 @@ class CaptureInventoryVersionsTest(unittest.TestCase):
 
     def test_non_plugin_commands_keep_default_budget(self):
         result = subprocess.CompletedProcess(["git", "status"], 0, stdout=b"clean")
-        with patch.object(collector.subprocess, "run", return_value=result) as run:
+        with patch.object(collector, "bounded_run", return_value=result) as run:
             self.assertEqual(collector.command("git", "status"), b"clean")
         self.assertEqual(run.call_args.kwargs["timeout"], 30)
         self.assertEqual(run.call_args.kwargs["stderr"], subprocess.DEVNULL)
+        self.assertEqual(run.call_args.kwargs["stdout_limit"], collector.COMMAND_OUTPUT_LIMIT)
+
+    def test_command_output_budget_terminates_and_reaps_child(self):
+        real_popen = collector.subprocess.Popen
+        for descriptor, stderr, label in ((1, subprocess.DEVNULL, "stdout"),
+                                          (2, subprocess.PIPE, "stderr")):
+            children = []
+
+            def start(*args, **kwargs):
+                child = real_popen(*args, **kwargs)
+                children.append(child)
+                return child
+
+            program = f"import os\nwhile True: os.write({descriptor}, b'x' * 1024)"
+            with self.subTest(label=label), patch.object(collector.subprocess, "Popen", side_effect=start):
+                with self.assertRaisesRegex(collector.OutputLimitExceeded, f"Command {label} exceeds byte limit"):
+                    collector.bounded_run(
+                        [sys.executable, "-c", program], env=collector.ENV, stderr=stderr, timeout=5,
+                        stdout_limit=1024, stderr_limit=1024,
+                    )
+            self.assertEqual(len(children), 1)
+            self.assertIsNotNone(children[0].returncode)
+
+    def test_native_output_limit_precedes_parsing_and_bounds_queue(self):
+        class OversizedProcess:
+            def __init__(self):
+                self.stdin = io.BytesIO()
+                self.stdout = io.BytesIO(b'{' + b'x' * 64 + b'}\n')
+                self.returncode = None
+                self.terminated = False
+                self.reaped = False
+
+            def poll(self):
+                return self.returncode
+
+            def terminate(self):
+                self.terminated = True
+                self.returncode = -15
+
+            def kill(self):
+                self.returncode = -9
+
+            def wait(self, **_kwargs):
+                self.reaped = True
+                return self.returncode
+
+        process = OversizedProcess()
+        real_queue = collector.queue.Queue
+        with patch.object(collector, "NATIVE_RPC_LINE_LIMIT", 32), \
+             patch.object(collector.queue, "Queue", wraps=real_queue) as queues, \
+             patch.object(collector.json, "loads", wraps=collector.json.loads) as loads, \
+             patch.object(collector.subprocess, "Popen", return_value=process):
+            fingerprint, native, vendor = collector.capture_native(
+                "codex", Path("workspace"), "personal", set())
+        self.assertIsNone(fingerprint)
+        self.assertIsNone(vendor)
+        self.assertEqual(native, {"marketplaces": [],
+                                 "marketplaceLoadErrors": ["Active native catalog unavailable"]})
+        loads.assert_not_called()
+        queues.assert_called_once_with(maxsize=collector.NATIVE_RPC_QUEUE_LIMIT)
+        self.assertTrue(process.terminated)
+        self.assertTrue(process.reaped)
 
     def test_invalid_vendor_catalog_preserves_current_and_published_evidence(self):
         vendor = "one@openai-curated-remote"
@@ -575,7 +637,7 @@ class CaptureInventoryVersionsTest(unittest.TestCase):
                             raise response
                         return subprocess.CompletedProcess(cmd, 0, response, full_warning)
 
-                    with patch.object(collector.subprocess, "run", side_effect=run) as run_mock, \
+                    with patch.object(collector, "bounded_run", side_effect=run) as run_mock, \
                          patch.object(collector, "capture_native", return_value=(fingerprint, active_directory, None)) as capture_native, \
                          patch.object(collector, "capture_publications", return_value=publications):
                         capture = collector.capture(args)

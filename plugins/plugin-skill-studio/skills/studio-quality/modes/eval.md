@@ -137,8 +137,7 @@ node scripts/plugin-eval.js explain-budget <path> --format markdown
 node scripts/plugin-eval.js measurement-plan <path> --format markdown
 node scripts/plugin-eval.js measurement-plan <path> --observed-usage <usage.jsonl> --format markdown
 node scripts/plugin-eval.js init-benchmark <path>
-node scripts/plugin-eval.js benchmark <path> --dry-run
-node scripts/plugin-eval.js benchmark <path>
+node scripts/plugin-eval.js benchmark <path> --config <benchmark.json> --config-sha256 REVIEWED_CONFIG_SHA256
 node scripts/plugin-eval.js compare before.json after.json
 node scripts/plugin-eval.js report result.json --format html --output ./plugin-eval-report.html
 node scripts/plugin-eval.js guide <path>

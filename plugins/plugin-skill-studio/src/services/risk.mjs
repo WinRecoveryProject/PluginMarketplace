@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import path from 'node:path';
 import { readBounded, walkFiles } from './files.mjs';
+import { escapeMarkdownText, escapeMarkdownTableCell } from '../markdown.mjs';
 
 const rule = (id, severity, pattern, title, remediation, version = '1.0.0') => ({ id, version, severity, pattern, title, remediation });
 const rules = [
@@ -76,8 +77,8 @@ export function renderRisk(report, format = 'json') {
     invocations: [{ executionSuccessful: report.complete, toolExecutionNotifications: report.errors.map(e => ({ level: 'error', message: { text: `${e.path}: ${e.message}` } })) }],
   }] }, null, 2);
   if (format !== 'markdown') throw new Error(`Unsupported risk report format: ${format}`);
-  const safe = text => String(text).replaceAll('|', '\\|').replaceAll('\n', ' ');
-  return `# Risk Check\n\n${report.limitation}\n\nComplete: ${report.complete}; active: ${report.activeCount}; suppressed: ${report.suppressedCount}; exit: ${report.exitCode}\n\n| Severity | Location | Finding | State |\n| --- | --- | --- | --- |\n` +
-    report.findings.map(f => `| ${f.severity} | ${safe(f.path)}:${f.line} | ${safe(f.title)} — ${safe(f.evidence)} | ${f.suppressed ? 'suppressed: ' + safe(f.suppressionReason) : 'active'} |`).join('\n') +
-    (report.errors.length ? '\n\n## Incomplete checks\n\n' + report.errors.map(e => `- ${safe(e.path)}: ${safe(e.message)}`).join('\n') : '') + '\n';
+  const cell = escapeMarkdownTableCell;
+  return `# Risk Check\n\n${escapeMarkdownText(report.limitation)}\n\nComplete: ${escapeMarkdownText(report.complete)}; active: ${escapeMarkdownText(report.activeCount)}; suppressed: ${escapeMarkdownText(report.suppressedCount)}; exit: ${escapeMarkdownText(report.exitCode)}\n\n| Severity | Location | Finding | State |\n| --- | --- | --- | --- |\n` +
+    report.findings.map(f => `| ${cell(f.severity)} | ${cell(f.path)}:${cell(f.line)} | ${cell(f.title)} — ${cell(f.evidence)} | ${f.suppressed ? 'suppressed: ' + cell(f.suppressionReason) : 'active'} |`).join('\n') +
+    (report.errors.length ? '\n\n## Incomplete checks\n\n' + report.errors.map(e => `- ${escapeMarkdownText(e.path)}: ${escapeMarkdownText(e.message)}`).join('\n') : '') + '\n';
 }

@@ -34,6 +34,11 @@ ENV = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "Never"}
 COMMAND_TIMEOUT = 30
 PERSONAL_REMOTE_PLUGIN_TIMEOUT = 75
 BUSINESS_PLUGIN_TIMEOUT = 110
+COMMAND_OUTPUT_LIMIT = 16 * 1024 * 1024
+COMMAND_ERROR_LIMIT = 1024 * 1024
+NATIVE_RPC_LINE_LIMIT = 4 * 1024 * 1024
+NATIVE_RPC_OUTPUT_LIMIT = 16 * 1024 * 1024
+NATIVE_RPC_QUEUE_LIMIT = 16
 PUBLIC_MANIFEST_SIZE_LIMIT = 256 * 1024
 PUBLIC_MANIFEST_RETRY_CODES = frozenset({408, 500, 502, 503, 504})
 GIT_TRANSPORT_FAILURE = re.compile(
@@ -51,11 +56,82 @@ class RejectRedirect(HTTPRedirectHandler):
 PUBLIC_HTTP = build_opener(RejectRedirect)
 
 
+class OutputLimitExceeded(ValueError):
+    pass
+
+
+def stop_process(process):
+    if process.poll() is None:
+        process.terminate()
+    try:
+        process.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.wait(timeout=5)
+
+
+def bounded_run(args, *, env, stderr, timeout, stdout_limit, stderr_limit):
+    process = subprocess.Popen(args, env=env, stdout=subprocess.PIPE, stderr=stderr)
+    stdout_chunks = []
+    stderr_chunks = []
+    overflow = threading.Event()
+    failures = []
+
+    def read_pipe(stream, chunks, limit, label):
+        size = 0
+        try:
+            while True:
+                chunk = stream.read(min(64 * 1024, limit - size + 1))
+                if not chunk:
+                    return
+                if len(chunk) > limit - size:
+                    failures.append(OutputLimitExceeded(f"Command {label} exceeds byte limit"))
+                    overflow.set()
+                    return
+                chunks.append(chunk)
+                size += len(chunk)
+        except OSError as failure:
+            failures.append(failure)
+            overflow.set()
+
+    readers = [threading.Thread(target=read_pipe,
+                                args=(process.stdout, stdout_chunks, stdout_limit, "stdout"), daemon=True)]
+    if process.stderr is not None:
+        readers.append(threading.Thread(target=read_pipe,
+                                        args=(process.stderr, stderr_chunks, stderr_limit, "stderr"), daemon=True))
+    for reader in readers:
+        reader.start()
+
+    deadline = time.monotonic() + timeout
+    timed_out = False
+    while process.poll() is None:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            timed_out = True
+            break
+        if overflow.wait(min(0.05, remaining)):
+            break
+    if timed_out or overflow.is_set():
+        stop_process(process)
+    for reader in readers:
+        reader.join()
+
+    stdout = b"".join(stdout_chunks)
+    stderr_output = b"".join(stderr_chunks) if process.stderr is not None else None
+    if timed_out:
+        raise subprocess.TimeoutExpired(args, timeout, output=stdout, stderr=stderr_output)
+    if failures:
+        raise failures[0]
+    if process.returncode:
+        raise subprocess.CalledProcessError(process.returncode, args, output=stdout, stderr=stderr_output)
+    return subprocess.CompletedProcess(args, process.returncode, stdout, stderr_output)
+
+
 def command(*args, timeout=COMMAND_TIMEOUT, check_marketplace=False):
-    result = subprocess.run(
-        [str(arg) for arg in args], env=ENV, stdout=subprocess.PIPE,
+    result = bounded_run(
+        [str(arg) for arg in args], env=ENV,
         stderr=subprocess.PIPE if check_marketplace else subprocess.DEVNULL,
-        timeout=timeout, check=True,
+        timeout=timeout, stdout_limit=COMMAND_OUTPUT_LIMIT, stderr_limit=COMMAND_ERROR_LIMIT,
     )
     if check_marketplace and INCOMPLETE_MARKETPLACE_WARNING in result.stderr:
         raise ValueError("Incomplete marketplace CLI output")
@@ -264,14 +340,25 @@ def identity_namespace(identity):
 def capture_native(codex, root, account, wanted, vendor_probe=None, component_cwd=None):
     process = subprocess.Popen([str(codex), "app-server", "--stdio"], stdin=subprocess.PIPE,
                                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=ENV)
-    messages = queue.Queue()
+    messages = queue.Queue(maxsize=NATIVE_RPC_QUEUE_LIMIT)
 
     def receive():
-        for line in process.stdout:
+        received = 0
+        while True:
+            line = process.stdout.readline(NATIVE_RPC_LINE_LIMIT + 1)
+            if not line:
+                break
+            received += len(line)
+            if len(line) > NATIVE_RPC_LINE_LIMIT or received > NATIVE_RPC_OUTPUT_LIMIT:
+                stop_process(process)
+                messages.put(OutputLimitExceeded("Native catalog output exceeds byte limit"))
+                return
             try:
-                messages.put(json.loads(line))
+                message = json.loads(line)
             except ValueError:
                 continue
+            if isinstance(message, dict):
+                messages.put(message)
         messages.put(None)
 
     threading.Thread(target=receive, daemon=True).start()
@@ -289,6 +376,8 @@ def capture_native(codex, root, account, wanted, vendor_probe=None, component_cw
             response = messages.get(timeout=max(0.01, deadline - time.monotonic()))
             if response is None:
                 raise ValueError("Native catalog closed")
+            if isinstance(response, Exception):
+                raise response
             if response.get("id") == request_id:
                 return response["result"]
         raise ValueError("Native catalog did not respond")
@@ -339,13 +428,7 @@ def capture_native(codex, root, account, wanted, vendor_probe=None, component_cw
     except (queue.Empty, KeyError, TypeError, ValueError, OSError):
         return None, {"marketplaces": [], "marketplaceLoadErrors": ["Active native catalog unavailable"]}, None
     finally:
-        if process.poll() is None:
-            process.terminate()
-        try:
-            process.wait(timeout=5)
-        except subprocess.TimeoutExpired:
-            process.kill()
-            process.wait(timeout=5)
+        stop_process(process)
 
 
 def observed_installations(data):

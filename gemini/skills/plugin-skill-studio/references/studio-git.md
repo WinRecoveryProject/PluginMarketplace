@@ -1,6 +1,6 @@
 # Skill: studio-git
 
-- Plugin: `plugin-skill-studio` (0.9.0)
+- Plugin: `plugin-skill-studio` (0.10.0)
 - Source: `plugins/plugin-skill-studio/skills/studio-git/SKILL.md`
 
 > Use when starting feature work that needs an isolated workspace or worktree before executing a plan; integrating a finished branch (verify tests, choose merge, PR, keep or discard, clean up worktrees); resolving in-progress merge or rebase conflicts and CONFLICT markers by traced intent (even if the user just says "fix this merge"); or safeguarding a repository against force pushes, hard resets, branch deletions, cleans, destructive restores and history rewrites ("clean up git history"). Do NOT use for routine safe git status, fetch, diff or branch queries, or for routine rebasing without conflicts.
@@ -576,7 +576,7 @@ BRANCH=$(git branch --show-current)
 git rev-parse --show-superproject-working-tree 2>/dev/null
 ```
 
-**If `GIT_DIR != GIT_COMMON` (and not a submodule):** You are already in a linked worktree. Skip to Step 2 (Project Setup). Do NOT create another worktree.
+**If `GIT_DIR != GIT_COMMON` (and not a submodule):** You are already in a linked worktree. Skip to Step 2 (Setup Preview and Authorization). Do NOT create another worktree.
 
 Report with branch state:
 - On a branch: "Already in isolated workspace at `<path>` on branch `<name>`."
@@ -588,7 +588,7 @@ Has the user already indicated their worktree preference in your instructions? I
 
 > "Would you like me to set up an isolated worktree? It protects your current branch from changes."
 
-Honor any existing declared preference without asking. If the user declines consent, work in place and skip to Step 2.
+Honor any existing declared preference without asking. If the user declines consent, work in place and skip to Step 2. Declining worktree creation does not authorize setup or test execution.
 
 <a id="src-using-git-worktrees-step-1-create-isolated-workspace"></a>
 ###### Step 1: Create Isolated Workspace
@@ -635,7 +635,7 @@ Follow this priority order. Explicit user preference always beats observed files
 git check-ignore -q "$LOCATION/x"
 ```
 
-**If NOT ignored:** Add to .gitignore, stage the change, and ask the user whether to commit it before proceeding.
+**If NOT ignored:** Preview the exact `.gitignore` edit and ask before applying or staging it. Ask separately before committing it.
 
 **Why critical:** Prevents accidentally committing worktree contents to repository.
 
@@ -650,49 +650,42 @@ git worktree add "$path" -b "$BRANCH_NAME"
 cd "$path"
 ```
 
-**Sandbox fallback:** If `git worktree add` fails with a permission error (sandbox denial), tell the user the sandbox blocked worktree creation and you're working in the current directory instead. Then run setup and baseline tests in place.
+**Sandbox fallback:** If `git worktree add` fails with a permission error (sandbox denial), tell the user the sandbox blocked worktree creation and you're working in the current directory instead. Continue to the read-only preview in Step 2; do not infer authorization to run setup or baseline tests.
 
 <a id="src-using-git-worktrees-step-2-project-setup"></a>
-###### Step 2: Project Setup
+###### Step 2: Setup Preview and Authorization
 
-Auto-detect and run appropriate setup:
+Worktree consent authorizes only worktree creation. Being in an existing worktree, declining a new worktree, or falling back to the current directory does not authorize dependency installation, builds, repository scripts, network access, or tests.
 
-```bash
-# Node.js
-if [ -f package.json ]; then npm install; fi
+Inspect recognized manifests, lockfiles, package-manager configuration, and referenced repository-controlled scripts without executing them. Include lifecycle and build entry points such as Node install/prepare scripts, Rust build scripts and procedural macros, Python build backends, Go module/tool directives, and helper scripts reached by the proposed commands.
 
-# Rust
-if [ -f Cargo.toml ]; then cargo build; fi
+Before any setup command runs, present a preview containing:
 
-# Python
-if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-if [ -f pyproject.toml ] && grep -q '\[tool\.poetry\]' pyproject.toml; then poetry install
-elif [ -f pyproject.toml ] && [ ! -f requirements.txt ]; then pip install -e .; fi
+- each exact command and working directory;
+- the repository-controlled lifecycle, build, hook, and helper code it can execute;
+- expected network access, cache changes, dependency changes, and generated build outputs;
+- every repository file expected to be created or modified, including lockfiles.
 
-# Go
-if [ -f go.mod ]; then go mod download; fi
-```
+Ask for explicit authorization for the exact install, download, initialization, or build commands in that preview. Authorization for worktree creation, a different command, or a broad feature request is not setup authorization. If authorization is declined or absent, skip setup and report it as not run. Do not silently substitute another package manager or command.
 
 <a id="src-using-git-worktrees-step-3-verify-clean-baseline"></a>
 ###### Step 3: Verify Clean Baseline
 
-Run tests to ensure workspace starts clean:
+Inspect the project's test definitions, configuration, and directly referenced helpers without executing them. Present the exact proposed baseline command, the repository-controlled code it reaches, and its expected network and file effects.
 
-```bash
-# Use project-appropriate command
-npm test / cargo test / pytest / go test ./...
-```
+Get explicit authorization for that exact baseline command separately from worktree and setup authorization. If authorization is declined or absent, do not run tests; report the baseline as not run. A generic list such as `npm test`, `cargo test`, `pytest`, or `go test ./...` is illustrative and must never be treated as an executable selection.
 
-**If tests fail:** Report failures, ask whether to proceed or investigate.
+**If the authorized tests fail:** Report failures, ask whether to proceed or investigate.
 
-**If tests pass:** Report ready.
+**If the authorized tests pass:** Report ready.
 
 <a id="src-using-git-worktrees-report"></a>
 ###### Report
 
 ```
 Worktree ready at <full-path>
-Tests passing (<N> tests, 0 failures)
+Setup: <completed exact commands | not run — authorization absent/declined>
+Baseline: <passing (N tests, 0 failures) | not run — authorization absent/declined>
 Ready to implement <feature-name>
 ```
 
@@ -701,7 +694,7 @@ Ready to implement <feature-name>
 
 | Situation | Action |
 |-----------|--------|
-| Already in linked worktree | Skip creation (Step 0) |
+| Already in linked worktree | Skip creation; begin the Step 2 preview |
 | In a submodule | Treat as normal repo (Step 0 guard) |
 | Native worktree tool available | Use it (Step 1a) |
 | No native tool | Git worktree fallback (Step 1b) |
@@ -709,10 +702,12 @@ Ready to implement <feature-name>
 | `worktrees/` exists | Use it (verify ignored) |
 | Both exist | Use `.worktrees/` |
 | Neither exists | Check instruction file, then default `.worktrees/` |
-| Directory not ignored | Add to .gitignore, stage, ask before commit |
-| Permission error on create | Sandbox fallback, work in place |
-| Tests fail during baseline | Report failures + ask |
-| No recognized manifest (package.json/Cargo.toml/requirements.txt/pyproject.toml/go.mod) | Skip dependency install |
+| Directory not ignored | Preview the `.gitignore` edit; ask before edit, stage, or commit |
+| Permission error on create | Work in place; preview only until separately authorized |
+| Setup command not authorized | Skip it and report setup not run |
+| Baseline command not authorized | Skip it and report baseline not run |
+| Authorized tests fail during baseline | Report failures + ask |
+| No recognized manifest (package.json/Cargo.toml/requirements.txt/pyproject.toml/go.mod) | Report that no setup command was selected |
 
 <a id="src-using-git-worktrees-common-rationalizations"></a>
 ###### Common Rationalizations
@@ -723,4 +718,5 @@ Ready to implement <feature-name>
 | "`git worktree add` is quicker than hunting for a native tool" | A native tool (e.g. `EnterWorktree`) owns placement, branching, and cleanup. Bypassing it is the #1 mistake — it creates phantom state your harness can't see or manage. |
 | "The worktree directory is surely ignored already" | Run `git check-ignore`. An unignored worktree directory commits the whole tree into the repo. |
 | "Any directory name works" | Explicit instructions beat an existing project-local directory, which beats the `.worktrees/` default. |
-| "The workspace is fresh — baseline tests can wait" | A dirty baseline makes every later failure ambiguous. Run the tests now; proceeding past failures is the user's call. |
+| "They approved the worktree, so setup is implied" | Worktree creation, repository code execution, and network-changing setup are separate actions. Preview setup and obtain exact authorization. |
+| "The workspace is fresh, so baseline tests are safe" | Tests are repository-controlled execution. Inspect and preview the exact command, then run it only with explicit authorization. |

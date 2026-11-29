@@ -59,8 +59,13 @@ interaction, the finished file must add no `script` element or event handler.
    `input{display:block;width:100%;min-width:0;max-width:100%}`.
 4. Run `node <this-skill-dir>/scripts/capture-static-page.cjs <page.html>
    <output-dir> <width...>` with every required width. It uses an already
-   installed Chrome, Chromium, or Edge and installs nothing. Inspect each saved
-   image at most once with the host image viewer, never with another command.
+   installed Chrome, Chromium, or Edge and installs nothing. Static capture
+   rejects scripts, inline event handlers, JavaScript URLs, embedded active
+   content and automatic refreshes. It launches with JavaScript, extensions,
+   plugins and network access disabled and gives each launch a disposable
+   profile. If the page requires active behavior, stop and use a separately
+   authorized interactive-browser workflow. Inspect each saved image at most
+   once with the host image viewer, never with another command.
    For a capture below 480px, inspect only the returned `inspectionPath`; it
    centers the exact captured pixels on a wider canvas to avoid host-viewer
    cropping. Report the original `outputPath`, width, and height as evidence.

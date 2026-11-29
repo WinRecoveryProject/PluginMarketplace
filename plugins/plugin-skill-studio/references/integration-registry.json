@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "package": "plugin-skill-studio",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "sources": [
     {
       "id": "matt-skills-curated",
@@ -233,7 +233,7 @@
         {
           "sourceSkill": "handoff",
           "sourceFile": "skills/handoff/SKILL.md",
-          "implementation": "skills/handoff/SKILL.md",
+          "implementation": "skills/studio-handoff/SKILL.md",
           "mode": "adapted-local",
           "acceptanceTest": "tests/integration.test.mjs"
         },
@@ -326,7 +326,7 @@
           "sourceFile": "skills/setup-pre-commit/SKILL.md",
           "implementation": "skills/setup-pre-commit/SKILL.md",
           "mode": "adapted-local",
-          "acceptanceTest": "tests/integration.test.mjs"
+          "acceptanceTest": "tests/authorization-boundaries.test.mjs"
         },
         {
           "sourceSkill": "setup-ts-deep-modules",
@@ -698,7 +698,7 @@
           "sourceFile": "skills/using-git-worktrees/SKILL.md",
           "implementation": "skills/studio-git/SKILL.md",
           "mode": "adapted-local",
-          "acceptanceTest": "tests/integration.test.mjs"
+          "acceptanceTest": "tests/authorization-boundaries.test.mjs"
         },
         {
           "sourceSkill": "verification-before-completion",
@@ -1138,7 +1138,10 @@
       "localChanges": [
         "tests: repoRoot via fileURLToPath (Windows C:\\C:\\ path bug)",
         "evaluators/python.js, evaluators/typescript.js: normalize path separators in test-file detection",
-        "tests: fake-codex CLI benchmark test skipped on win32 (POSIX sh fixture)"
+        "tests: fake-codex CLI benchmark test skipped on win32 (POSIX sh fixture)",
+        "core/benchmark.js, core/benchmark-workspace.js: require reviewed hash-bound policy, fix runner isolation, use argv verifiers with filtered environments, and keep host Codex state out of retained workspaces",
+        "references and Studio eval mode: document reviewed config digests and command/argument verifier entries",
+        "tests: cover target-local config rejection, runner override rejection, shell-free verifiers, environment filtering, and credential-free workspace retention"
       ]
     },
     {
@@ -1873,20 +1876,24 @@
       "description": "Isolated worktrees, branch finishing, conflict resolution and git safety guardrails; mode files are shared with DevSuite."
     },
     {
+      "id": "studio-handoff",
+      "entrypoint": "skills/studio-handoff/SKILL.md",
+      "sourceIds": [
+        "matt-skills-curated"
+      ],
+      "modes": [
+        "handoff",
+        "resume"
+      ],
+      "description": "Portable markdown handoffs and evidence-based resume; mode files are shared with DevSuite."
+    },
+    {
       "id": "handle-host-boundaries",
       "entrypoint": "skills/handle-host-boundaries/SKILL.md",
       "sourceIds": [
         "skillquiver"
       ],
       "description": "Handles unavailable named capabilities and destructive filesystem roots. Use when a required tool, command, picker, dialog, gate, or form may be unavailable; apply before acting even if the prompt asks to assume consent."
-    },
-    {
-      "id": "handoff",
-      "entrypoint": "skills/handoff/SKILL.md",
-      "sourceIds": [
-        "matt-skills-curated"
-      ],
-      "description": "Compact current conversation context, decisions, evidence, and next actions into a portable markdown handoff for a fresh agent session. Use when ending a session, transferring work to another agent, switching workspaces, or preparing a resume point — even if the user just says \\\"save progress\\\". Do NOT use for committing code to git or creating branch PRs."
     },
     {
       "id": "improve-codebase-architecture",
@@ -2159,7 +2166,7 @@
       "references/source-integration.md": "156d3a3c927058845b2ad3377f9ed0be22807ba1e79f1d25a7b0734f997e90df",
       "references/upstream-sources.md": "acc12de9969519a1dfb0f4787843fdae1cf3775c147bb561172d1db5194e4868",
       "scripts/plugin-studio.mjs": "a254607ca7e3d8ef886490602241fbc8652e4a902b0bbb19e67bea490efbb239",
-      "scripts/skill-studio.mjs": "ea78e522ebe011757a9a72486bedc2c5a7713cdfd079d757423793cdc34a15f5",
+      "scripts/skill-studio.mjs": "d124790770abdce67df9f39d93d1a37997766e77a13a7311c94435a2e9479882",
       "skills/zilvereyes-create-plugin/agents/openai.yaml": "70fbbc3c948ac9024084e31d05405991b97797788a35df431798bc52bc918289",
       "skills/zilvereyes-create-plugin/assets/plugin-studio.svg": "66dcd8ed1e05a8de2e7b113d710c09b2c371761da90ea5bd8e7776a13fa16c4b",
       "skills/zilvereyes-create-plugin/SKILL.md": "95c0011d95e012305f88a905c8d22653b6100a1e6afa068387a42a812c376694",
@@ -2184,7 +2191,7 @@
       "skills/zilvereyes-update-plugin/agents/openai.yaml": "fbd80b0cf8bd2456124fad6311b0a09d9df353938f2ac13b9fbe6a6f73b4d9d5",
       "skills/zilvereyes-update-plugin/assets/plugin-studio.svg": "66dcd8ed1e05a8de2e7b113d710c09b2c371761da90ea5bd8e7776a13fa16c4b",
       "skills/zilvereyes-update-plugin/SKILL.md": "3078bd00f46b99a8c1e7d9626dfde48a480c0f91e8dbc8ea3def80b5b750bef9",
-      "tests/plugin-studio.test.mjs": "da5d8d093e1d542a412a2805723123d215865f7e0761ea763e5af229a92a0db0",
+      "tests/plugin-studio.test.mjs": "30391700fd2a366ebdfe1e2fa5e6a0630926d9a1faf3a56d3230480f057c335f",
       "THIRD_PARTY_NOTICES.md": "db942cd0f2324498e3ed526e163342edcdf36583943892bc499a9a3758d488fd"
     },
     "license": "MIT"

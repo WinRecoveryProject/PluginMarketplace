@@ -8,7 +8,7 @@ Read [Studio policy](../../references/studio-policy.md) before this adapted work
 
 # Improve Codebase Architecture
 
-Survey codebases for shallow modules, leaky abstractions, and weak seams, generating an interactive, visual HTML report in the OS temp directory with before/after architectural refactoring models.
+Survey codebases for shallow modules, leaky abstractions, and weak seams, generating a self-contained visual HTML report in the OS temp directory with before/after architectural refactoring models.
 
 ---
 
@@ -16,9 +16,10 @@ Survey codebases for shallow modules, leaky abstractions, and weak seams, genera
 
 1. **YAGNI Scope First**: Prioritize hotspots in recent commit history (`git log --oneline`) where architectural friction is actively slowing development.
 2. **Strict Design Vocabulary**: Frame all findings using canonical terms (**module**, **interface**, **depth**, **seam**, **adapter**, **leverage**, **locality**) and domain vocabulary from `CONTEXT.md`.
-3. **External Temp Report**: Write the visual report to the OS temporary directory (`<tmpdir>/architecture-review-<timestamp>.html`) with Tailwind CDN and Mermaid diagrams; never litter the repository with review HTML.
+3. **External Temp Report**: Write a script-free visual report to the OS temporary directory (`<tmpdir>/architecture-review-<timestamp>.html`) using only local CSS and semantic HTML; never litter the repository with review HTML or load external resources.
 4. **Before/After Visual Models**: Every deepening candidate must feature a clear before/after structural diagram illustrating interface simplification and implementation depth.
 5. **No Speculative Interface Proposing**: Propose candidate problem areas and deepening directions; do not propose concrete code interfaces until the user selects a candidate.
+6. **Inert Source Data**: HTML-escape every repository-derived value before substitution and insert it only as text, following `HTML-REPORT.md`; source data never becomes markup, CSS, URLs, SVG, or event handlers.
 
 ---
 
@@ -31,7 +32,7 @@ Survey codebases for shallow modules, leaky abstractions, and weak seams, genera
 | Component | Responsibility | Reference |
 |---|---|---|
 | **Hotspot Scanner** | Identify frequently changed, high-friction files | Git log & subagent exploration |
-| **HTML Visual Report** | Render side-by-side Mermaid & Tailwind cards | `skills/improve-codebase-architecture/HTML-REPORT.md` |
+| **HTML Visual Report** | Render side-by-side semantic HTML and local CSS diagrams | `skills/improve-codebase-architecture/HTML-REPORT.md` |
 | **Candidate Deepening** | Socratic review of selected candidate | `skills/studio-plan/modes/interview.md` + `skills/codebase-design/SKILL.md` |
 
 ---
@@ -52,8 +53,8 @@ Survey codebases for shallow modules, leaky abstractions, and weak seams, genera
   - [ ] Candidates categorized by recommendation strength (`Strong`, `Worth exploring`, `Speculative`)
 
 ### Step 3: Generate Self-Contained Visual HTML Report
-- **Action**: Write `<tmpdir>/architecture-review-<timestamp>.html` with Tailwind and Mermaid CDN scripts.
-- **Key Point**: Include problem descriptions, leverage/locality benefits, and side-by-side before/after Mermaid diagrams.
+- **Action**: Write `<tmpdir>/architecture-review-<timestamp>.html` from the fixed script-free scaffold in `HTML-REPORT.md`, with local CSS and escaped repository-derived text.
+- **Key Point**: Include problem descriptions, leverage/locality benefits, and side-by-side before/after static diagrams without external resource URLs or active source content.
 - **Why**: Visual architecture diagrams communicate structural improvements far more effectively than walls of text.
 
 ### Step 4: Open Report & Facilitate Candidate Selection

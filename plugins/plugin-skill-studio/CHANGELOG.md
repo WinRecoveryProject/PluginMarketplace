@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.10.0 — 2026-11-29
+
+Breaking: `handoff` is consolidated into `studio-handoff`, which also gains DevSuite's evidence-based resume. Every capability is mapped in `references/consolidation/handoff-matrix.json` (45 capabilities, none dropped).
+
+| Removed skill | New skill | Mode |
+|---|---|---|
+| `handoff` | `studio-handoff` | `handoff` |
+| (new, from DevSuite `devsuite-handoff`) | `studio-handoff` | `resume` |
+
+The mode files are shared byte-for-byte with WinRecoveryProject DevSuite `devsuite-handoff`; `references/consolidation/shared-handoff-modes.json` pins their hashes in both packages. Automatic compaction-lifecycle transfers stay with the Zilvereyes Context Handoff plugin.
+
 ## 0.9.0 — 2026-11-23
 
 Breaking: three debugging skills are consolidated into `studio-debug`. Every capability is mapped in `references/consolidation/debug-matrix.json` (128 capabilities, none dropped).

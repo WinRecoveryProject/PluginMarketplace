@@ -296,40 +296,50 @@
       "source": "studio.using-git-worktrees/SKILL.md:106",
       "kind": "instruction",
       "text": "**Sandbox fallback:** If `git worktree add` fails with a permission error (sandbox denial), tell the user the sandbox blocked worktree creation and you're working in the current directory instead. Then run setup and baseline tests in place.",
-      "target": "skills/studio-git/modes/worktree.md#src-using-git-worktrees-create-the-worktree",
-      "status": "covered"
+      "target": null,
+      "status": "dropped",
+      "approved": true,
+      "reason": "Automatic setup and baseline execution after a sandbox fallback is intentionally excluded; the adapted mode falls back in place and requires command-specific authorization."
     },
     {
       "id": "studio.using-git-worktrees.using-git-worktrees.L110",
       "source": "studio.using-git-worktrees/SKILL.md:110",
       "kind": "instruction",
       "text": "Auto-detect and run appropriate setup:",
-      "target": "skills/studio-git/modes/worktree.md#src-using-git-worktrees-step-2-project-setup",
-      "status": "covered"
+      "target": null,
+      "status": "dropped",
+      "approved": true,
+      "reason": "Automatic manifest-triggered setup is intentionally excluded because repository-controlled commands require an effect preview and explicit authorization."
     },
     {
       "id": "studio.using-git-worktrees.using-git-worktrees.L112",
       "source": "studio.using-git-worktrees/SKILL.md:112",
       "kind": "instruction",
       "text": "```bash\n# Node.js\nif [ -f package.json ]; then npm install; fi\n\n# Rust\nif [ -f Cargo.toml ]; then cargo build; fi\n\n# Python\nif [ -f requirements.txt ]; then pip install -r requirements.txt; fi\nif [ -f pyproject.toml ] && grep -q '\\[tool\\.poetry\\]' pyproject.toml; then poetry install\nelif [ -f pyproject.toml ] && [ ! -f requirements.txt ]; then pip install -e .; fi\n\n# Go\nif [ -f go.mod ]; then go mod download; fi\n```",
-      "target": "skills/studio-git/modes/worktree.md#src-using-git-worktrees-step-2-project-setup",
-      "status": "covered"
+      "target": null,
+      "status": "dropped",
+      "approved": true,
+      "reason": "The unconditional install, download, and build command block is intentionally excluded; exact commands are selected only after source inspection and run only after authorization."
     },
     {
       "id": "studio.using-git-worktrees.using-git-worktrees.L130",
       "source": "studio.using-git-worktrees/SKILL.md:130",
       "kind": "instruction",
       "text": "Run tests to ensure workspace starts clean:",
-      "target": "skills/studio-git/modes/worktree.md#src-using-git-worktrees-step-3-verify-clean-baseline",
-      "status": "covered"
+      "target": null,
+      "status": "dropped",
+      "approved": true,
+      "reason": "Unconditional baseline execution is intentionally excluded; the adapted mode inspects and previews the exact test path before requesting authorization."
     },
     {
       "id": "studio.using-git-worktrees.using-git-worktrees.L132",
       "source": "studio.using-git-worktrees/SKILL.md:132",
       "kind": "instruction",
       "text": "```bash\n# Use project-appropriate command\nnpm test / cargo test / pytest / go test ./...\n```",
-      "target": "skills/studio-git/modes/worktree.md#src-using-git-worktrees-step-3-verify-clean-baseline",
-      "status": "covered"
+      "target": null,
+      "status": "dropped",
+      "approved": true,
+      "reason": "The generic test-command execution list is intentionally excluded because repository manifests and language detection cannot authorize a command."
     },
     {
       "id": "studio.using-git-worktrees.using-git-worktrees.L137",
@@ -504,8 +514,10 @@
       "source": "studio.using-git-worktrees/SKILL.md:174",
       "kind": "instruction",
       "text": "| \"The workspace is fresh — baseline tests can wait\" | A dirty baseline makes every later failure ambiguous. Run the tests now; proceeding past failures is the user's call. |",
-      "target": "skills/studio-git/modes/worktree.md#src-using-git-worktrees-common-rationalizations",
-      "status": "covered"
+      "target": null,
+      "status": "dropped",
+      "approved": true,
+      "reason": "The instruction to run tests immediately is intentionally excluded because a fresh workspace does not grant repository-code execution authorization."
     },
     {
       "id": "studio.using-git-worktrees.using-git-worktrees.policy.interface",

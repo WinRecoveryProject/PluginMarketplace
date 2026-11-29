@@ -1,6 +1,38 @@
-# Plugin files: plugin-skill-studio — `tests/`
+# Plugin files: plugin-skill-studio — `tests/` (part 1 of 2)
 
 Source: `plugins/plugin-skill-studio`. Files outside the `skills/*` folders, embedded as text.
+
+## File: `tests/authorization-boundaries.test.mjs`
+
+```javascript
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {packageRoot} from '../src/registry.mjs';
+
+const read=relative=>fs.readFile(path.join(packageRoot,relative),'utf8');
+
+test('worktree setup and baseline commands require exact authorization',async()=>{
+ const text=await read('skills/studio-git/modes/worktree.md');
+ assert.match(text,/Worktree consent authorizes only worktree creation\./);
+ assert.match(text,/Declining worktree creation does not authorize setup or test execution\./);
+ assert.match(text,/repository-controlled lifecycle, build, hook, and helper code it can execute/);
+ assert.match(text,/Get explicit authorization for that exact baseline command separately from worktree and setup authorization\./);
+ assert.doesNotMatch(text,/Auto-detect and run appropriate setup/);
+ assert.doesNotMatch(text,/Then run setup and baseline tests in place/);
+});
+
+test('pre-commit installation, hook execution, and commit stay separately gated',async()=>{
+ const text=await read('skills/setup-pre-commit/SKILL.md');
+ assert.match(text,/The request to configure hooks does not itself authorize installation or command execution\./);
+ assert.match(text,/Do not use `npx`, `pnpx`, `bunx`, or any executor that can download a missing package\./);
+ assert.match(text,/A Git commit requires a second, distinct confirmation/);
+ assert.match(text,/leave the changes unstaged and uncommitted/);
+ assert.doesNotMatch(text,/Mandatory Smoke-Test Commit/);
+ assert.doesNotMatch(text,/run `git commit -m/);
+});
+```
 
 ## File: `tests/autoresearch.test.mjs`
 
@@ -878,9 +910,33 @@ test('outside junctions into the distributable package cannot receive private ca
 test('UNC and Windows device paths are refused before filesystem access',()=>{
  for(const value of ['\\\\server\\share\\image.png','//server/share/scope.json','\\\\?\\C:\\image.png','\\\\.\\pipe\\desktop'])assert.throws(()=>assertLocalDesktopPath(value),/local drive/);
 });
+test('capture worker protects directories and files with current-user ACLs',async()=>{
+ const worker=await fs.readFile(fileURLToPath(new URL('../scripts/windows-desktop.ps1',import.meta.url)),'utf8');
+ assert.match(worker,/SetAccessRuleProtection\(\$true,\$false\)/);
+ assert.match(worker,/\$allowed=@\(\$user\.Value,'S-1-5-18'\)/);
+ assert.match(worker,/GetOwner\(\[Security\.Principal\.SecurityIdentifier\]\)/);
+ assert.match(worker,/IdentityReference\.Value -notin \$allowed/);
+ assert.match(worker,/CreateDirectory\(\$directory,\(New-PrivateAcl \$true\)\)/);
+ assert.match(worker,/New-Object IO\.FileStream -ArgumentList[^\n]+\(New-PrivateAcl \$false\)/);
+ assert.match(worker,/function Save-NewJson[\s\S]+?Open-PrivateNewFile \$file/);
+ const capture=worker.slice(worker.indexOf("    'capture' {"),worker.indexOf("    {$_ -in @('click','scroll')}"));
+ assert.ok(capture.includes('Initialize-PrivateCaptureDirectory'));
+ assert.ok(capture.indexOf('Initialize-PrivateCaptureDirectory')<capture.indexOf('Open-PrivateNewFile $image'));
+ assert.match(worker,/if\(-not \[IO\.Directory\]::Exists\(\$directory\)\)/);
+});
 test('report-file failures cannot occur after a live desktop action',async()=>{
  for(const command of ['desktop-click','desktop-scroll','desktop-activate'])
   await assert.rejects(main([command,'nonexistent-scope.json','--execute','--out','existing-output.json']),/do not accept --out/);
+});
+test('button and wheel actions stay bound to the authorized UI Automation window',async()=>{
+ const worker=await fs.readFile(fileURLToPath(new URL('../scripts/windows-desktop.ps1',import.meta.url)),'utf8');
+ assert.doesNotMatch(worker,/mouse_event|SetCursorPos|GetPhysicalCursorPos/);
+ assert.match(worker,/AutomationElement\]::FromPoint/);
+ assert.match(worker,/Automation\]::Compare\(\$element,\$root\)/);
+ assert.match(worker,/InvokePattern\]::Pattern/);
+ assert.match(worker,/ScrollPattern\]::Pattern/);
+ const binding=worker.indexOf('$path=@(Get-UiaPath $element $root)');
+ for(const dispatch of ['$pattern.Invoke()','$pattern.Scroll('])assert.ok(worker.indexOf(dispatch)>binding);
 });
 ```
 
@@ -1005,6 +1061,15 @@ test('symlink/junction targets cannot be traversed and HTML output is escaped',a
   assert.ok(html.includes('<thead>')&&html.includes('<tbody>')&&html.includes('scope="col"')&&html.includes('scope="row"'));
   assert.ok(html.includes('role="region" tabindex="0" aria-labelledby="findings-caption"'));
   assert.ok(!html.includes('<img')&&!html.includes('<script>'));
+});
+test('markdown output encodes hostile headings and finding text',async()=>{
+  const root=await fixture();const r=await analyze(root);
+  const hostile='# forged\n<img src="https://example.invalid/track"> ![track](https://example.invalid/pixel) | next';
+  const markdown=render({...r,target:{...r.target,name:hostile},findings:[{id:'F1',severity:'error',code:'hostile',message:hostile,file:hostile,line:1,evidence:hostile}]},'markdown');
+  assert.ok(!markdown.includes('<img')&&!markdown.includes('![track]'));
+  assert.match(markdown,/&#35; forged/);
+  assert.match(markdown,/https&#58;\/\/example&#46;invalid/);
+  assert.match(markdown,/- \[error\] hostile:/);
 });
 test('report comparisons require same scoring version and budget estimates are explicit',async()=>{
   const root=await fixture(); const a=await analyze(root); const b=structuredClone(a); b.score=40;
@@ -1220,6 +1285,71 @@ test('no Studio skill still refers to a removed git skill',async()=>{
    forms.push(new RegExp(`(?<![\w/.#"\`-])${name}(?![\w.:-])`));
    if(forms.some(re=>re.test(text)))hits.push(`${path.relative(packageRoot,file)}: ${name}`);
   }
+ }
+ assert.deepEqual(hits,[]);
+});
+```
+
+## File: `tests/handoff-consolidation.test.mjs`
+
+```javascript
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {createHash} from 'node:crypto';
+import {packageRoot,route} from '../src/registry.mjs';
+import {checkMatrix} from '../src/consolidation/check.mjs';
+
+const C=path.join(packageRoot,'references/consolidation');
+const MODES=path.join(packageRoot,'skills/studio-handoff/modes');
+const readJson=async f=>JSON.parse(await fs.readFile(f,'utf8'));
+const lfHash=buf=>createHash('sha256').update(buf.toString('utf8').replace(/\r\n/g,'\n')).digest('hex');
+
+test('shared handoff modes match the hashes pinned for Studio and DevSuite',async()=>{
+ const pinned=(await readJson(path.join(C,'shared-handoff-modes.json'))).files;
+ for(const m of ['handoff.md','resume.md'])assert.ok(m in pinned,m);
+ for(const [file,hash] of Object.entries(pinned))assert.equal(lfHash(await fs.readFile(path.join(MODES,file))),hash,file);
+});
+
+test('shared handoff modes carry no package links or package-only skill names',async()=>{
+ for(const file of Object.keys((await readJson(path.join(C,'shared-handoff-modes.json'))).files).filter(f=>f.endsWith('.md'))){
+  const text=(await fs.readFile(path.join(MODES,file),'utf8')).replace(/<a id="[^"]*"><\/a>/g,'');
+  assert.doesNotMatch(text,/\]\(\.\.\/|skills\/|studio-|devsuite-|policy\.md/,file);
+ }
+});
+
+test('handoff matrix covers every capability of the merged skills',async()=>{
+ const m=await readJson(path.join(C,'handoff-matrix.json'));
+ const r=await checkMatrix(m,{repoRoot:packageRoot});
+ assert.deepEqual(r.errors,[]);assert.equal(r.counts.unmapped,0);
+ assert.deepEqual(m.entries.filter(e=>e.status==='dropped').map(e=>e.id),[]);
+ assert.deepEqual(m.sources.map(s=>s.id).sort(),['devsuite.devsuite-handoff','studio.handoff']);
+});
+
+test('every handoff trigger routes to studio-handoff and its mode',async()=>{
+ const m=await readJson(path.join(C,'handoff-matrix.json'));const misses=[];
+ for(const e of m.entries.filter(e=>e.kind==='trigger'&&(e.target??'').includes('skills/studio-handoff/SKILL.md#mode-'))){
+  const want=e.target.split('#mode-')[1],r=await route(e.text);
+  if(r.selected!=='studio-handoff'||r.mode!==want)misses.push(`${e.id}: got ${r.selected}/${r.mode}, want studio-handoff/${want}`);
+ }
+ assert.deepEqual(misses,[]);
+});
+
+test('common handoff requests route to studio-handoff',async()=>{
+ for(const [request,mode] of [['save progress','handoff'],['write a handoff for a fresh session','handoff'],['resume the interrupted work','resume'],['genoptag det afbrudte arbejde','resume']]){
+  const r=await route(request);assert.deepEqual([r.selected,r.mode],['studio-handoff',mode],request);
+ }
+});
+
+test('no Studio skill still refers to the removed handoff skill',async()=>{
+ const walk=async d=>{const out=[];for(const e of await fs.readdir(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory())out.push(...await walk(p));else if(p.endsWith('.md'))out.push(p);}return out;};
+ const hits=[];
+ for(const file of await walk(path.join(packageRoot,'skills'))){
+  if(file.includes(`${path.sep}studio-handoff${path.sep}modes${path.sep}`))continue;
+  const text=await fs.readFile(file,'utf8');
+  // "handoff" is also an ordinary word; only skill-name forms count.
+  for(const re of [/(\.\.\/|skills\/)handoff\//,/`handoff`/,/\bhandoff skill\b/,/(^|[^\w-])\/handoff\b/])if(re.test(text))hits.push(`${path.relative(packageRoot,file)}: ${re}`);
  }
  assert.deepEqual(hits,[]);
 });
@@ -1575,13 +1705,17 @@ test('credentials, source commands and unknown snapshot fields are never execute
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
+import fsSync from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
+import {createRequire} from 'node:module';
 import {loadRegistry,route,selfCheck,packageRoot} from '../src/registry.mjs';
 import {analyze} from '../src/eval/index.mjs';
 
+const require=createRequire(import.meta.url);
+const {captureStaticPage}=require('../skills/design-ui/scripts/capture-static-page.cjs');
 const cli=path.join(packageRoot,'scripts/studio.mjs');
 function run(args,cwd=packageRoot){return spawnSync(process.execPath,[cli,...args],{cwd,encoding:'utf8',windowsHide:true});}
 test('all sixteen sources and every original workflow have real contained implementations',async()=>{
@@ -1602,6 +1736,19 @@ test('Autopilot metadata avoids the CHAT alias rejected by the current Codex hos
   assert.doesNotMatch(yaml,/^\s*-\s*CHAT\s*$/m);
   assert.match(yaml,/allow_implicit_invocation:\s*true/);
  }
+});
+test('architecture report instructions keep repository data away from active browser content',async()=>{
+ const skill=await fs.readFile(path.join(packageRoot,'skills/improve-codebase-architecture/SKILL.md'),'utf8');
+ const format=await fs.readFile(path.join(packageRoot,'skills/improve-codebase-architecture/HTML-REPORT.md'),'utf8');
+ assert.doesNotMatch(skill+'\n'+format,/https?:\/\//i);
+ assert.doesNotMatch(skill+'\n'+format,/securityLevel|mermaid\.initialize/i);
+ assert.doesNotMatch(format,/<script\b|@import|url\s*\(/i);
+ assert.match(skill,/script-free visual report/);
+ assert.match(format,/HTML-escape `&`, `<`, `>`, `"`, and `'`/);
+ assert.match(format,/Insert escaped values only into text nodes/);
+ assert.match(format,/Content-Security-Policy/);
+ assert.match(format,/Keep the report script-free/);
+ assert.match(skill,/side-by-side before\/after static diagrams/);
 });
 test('legacy command contracts work and deep static evaluation does not need installed sources',async()=>{
  const result=run(['skill-eval','skills/studio-quality','--format','json']);assert.equal(result.status,0,result.stderr);
@@ -1632,6 +1779,42 @@ test('public CLI evidence and GPT conversion produce actual local outputs and re
 test('static content fingerprint detects same-size edits',async()=>{
  const tmp=await fs.mkdtemp(path.join(os.tmpdir(),'pss-fingerprint-'));const f=path.join(tmp,'SKILL.md');
  const body='---\nname: sample\ndescription: Use when testing a small fixture.\n---\n# Fixture\nOnly read blue.\n';await fs.writeFile(f,body);const before=await analyze(tmp);await fs.writeFile(f,body.replace('blue','grey'));assert.notEqual((await analyze(tmp)).fingerprint,before.fingerprint);
+});
+test('static capture rejects active markup before browser launch',async t=>{
+ const tmp=await fs.mkdtemp(path.join(os.tmpdir(),'pss-static-active-'));t.after(()=>fs.rm(tmp,{recursive:true,force:true}));
+ const cases=['<script>fetch("https://example.invalid")</script>','<img src=x onerror="alert(1)">','<a href="javascript:alert(1)">x</a>','<object data="payload.pdf"></object>','<meta http-equiv="refresh" content="0; url=https://example.invalid">'];
+ let browserLookups=0;
+ for(const [index,body]of cases.entries()){
+  const page=path.join(tmp,`${index}.html`);await fs.writeFile(page,body);
+  assert.throws(()=>captureStaticPage(page,path.join(tmp,'captures'),[720],{findBrowser:()=>{browserLookups++;return '/installed/chrome';}}),/authorized interactive-browser workflow/);
+ }
+ assert.equal(browserLookups,0);
+});
+test('static capture isolates every browser launch while preserving local pages',async t=>{
+ const tmp=await fs.mkdtemp(path.join(os.tmpdir(),'pss-static-capture-'));t.after(()=>fs.rm(tmp,{recursive:true,force:true}));
+ const page=path.join(tmp,'page.html'),output=path.join(tmp,'captures');
+ await fs.writeFile(page,'<!doctype html><link rel="stylesheet" href="local.css"><main>Static</main>');
+ const hardenedPages=[],preferences=[],profiles=[],launches=[];
+ const captures=captureStaticPage(page,output,[720,360],{
+  findBrowser:()=>'/installed/chrome',
+  spawnSync:(browser,args)=>{
+   launches.push({browser,args});
+   const profile=args.find(value=>value.startsWith('--user-data-dir=')).slice(16);profiles.push(profile);
+   preferences.push(JSON.parse(fsSync.readFileSync(path.join(profile,'Default','Preferences'),'utf8')));
+   const target=args.at(-1);if(target.includes('plugin-studio-static-page-'))hardenedPages.push(fsSync.readFileSync(new URL(target),'utf8'));
+   const screenshot=args.find(value=>value.startsWith('--screenshot=')).slice(13);fsSync.writeFileSync(screenshot,'png');
+   return {status:0,stderr:''};
+  }
+ });
+ assert.deepEqual(captures.map(capture=>capture.width),[720,360]);assert.equal(launches.length,3);
+ assert.equal(new Set(profiles).size,3);assert.ok(profiles.every(profile=>!fsSync.existsSync(profile)));
+ assert.equal(hardenedPages.length,2);assert.ok(hardenedPages.every(source=>source.includes("default-src 'none'; script-src 'none'; connect-src 'none'")));
+ assert.ok(hardenedPages.every(source=>source.includes('<base href="file:')&&source.includes('href="local.css"')));assert.ok(preferences.every(value=>value.profile.default_content_setting_values.javascript===2));
+ for(const {args}of launches){
+  assert.ok(args.includes('--disable-javascript'));assert.ok(args.includes('--blink-settings=scriptEnabled=false'));assert.ok(args.includes('--disable-extensions'));
+  assert.ok(args.includes('--disable-plugins'));assert.ok(args.includes('--host-resolver-rules=MAP * ~NOTFOUND'));
+  assert.ok(args.includes('--proxy-server=http://127.0.0.1:9'));assert.ok(args.includes('--proxy-bypass-list=<-loopback>'));
+ }
 });
 ```
 
@@ -2135,6 +2318,77 @@ test('keeps observed counterpart versions when the published manifest is missing
 });
 ```
 
+## File: `tests/package-security.test.mjs`
+
+```javascript
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import {spawnSync} from 'node:child_process';
+import {packageRoot} from '../src/registry.mjs';
+
+const packager=path.join(packageRoot,'skills/studio-build/scripts/package_plugin.py');
+const python=process.env.PYTHON||(process.platform==='win32'?'python':'python3');
+const harness=`
+import importlib.util
+import json
+import sys
+
+spec = importlib.util.spec_from_file_location("studio_package_plugin", sys.argv[1])
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+module.validate_plugin = lambda root, exclusions: {
+    "ok": True,
+    "architecture": "skills-only",
+    "version": "1.0.0",
+    "skills": ["fixture"],
+    "exclusions": exclusions,
+}
+try:
+    print(json.dumps(module.build_archive(sys.argv[2], sys.argv[3])))
+except Exception as exc:
+    print(json.dumps({"ok": False, "errors": [str(exc)]}))
+    raise SystemExit(1)
+`;
+
+function build(root,output){
+ return spawnSync(python,['-B','-c',harness,packager,root,output],{encoding:'utf8',windowsHide:true});
+}
+
+test('package publication owns temporary and final paths',async t=>{
+ const base=await fs.mkdtemp(path.join(os.tmpdir(),'studio-package-security-'));
+ t.after(()=>fs.rm(base,{recursive:true,force:true}));
+ const root=path.join(base,'plugin'),destination=path.join(base,'destination');
+ await fs.mkdir(root);await fs.mkdir(destination);await fs.writeFile(path.join(root,'payload.txt'),'fixture');
+ const victim=path.join(base,'victim.txt'),output=path.join(destination,'plugin.zip');
+ await fs.writeFile(victim,'preserve me');
+ try{await fs.symlink(victim,`${output}.tmp`);}
+ catch(error){if(['EACCES','ENOTSUP','EPERM'].includes(error.code)){t.skip('File symlinks are unavailable');return;}throw error;}
+
+ const built=build(root,output);
+ assert.equal(built.status,0,built.stderr||built.stdout);
+ const report=JSON.parse(built.stdout);
+ assert.equal(report.ok,true);assert.equal(report.entries,1);
+ assert.equal(await fs.readFile(victim,'utf8'),'preserve me');
+ assert.equal((await fs.lstat(`${output}.tmp`)).isSymbolicLink(),true);
+
+ const secondOutput=path.join(destination,'plugin-second.zip');
+ const repeated=build(root,secondOutput);
+ assert.equal(repeated.status,0,repeated.stderr||repeated.stdout);
+ assert.deepEqual(await fs.readFile(secondOutput),await fs.readFile(output));
+
+ const linkedOutput=path.join(destination,'linked.zip');
+ await fs.symlink(victim,linkedOutput);
+ const refused=build(root,linkedOutput);
+ assert.notEqual(refused.status,0);
+ assert.match(refused.stdout,/refusing to replace existing output ZIP/);
+ assert.equal(await fs.readFile(victim,'utf8'),'preserve me');
+ assert.deepEqual((await fs.readdir(destination)).filter(name=>name.startsWith('.plugin-package-')),[]);
+});
+```
+
 ## File: `tests/plan-consolidation.test.mjs`
 
 ```javascript
@@ -2207,8 +2461,9 @@ test('no Studio skill still refers to a removed planning skill',async()=>{
 
 ## File: `tests/plugin-eval.test.mjs`
 
-```javascript
+````javascript
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -2235,6 +2490,10 @@ const nodeBin = process.execPath;
 
 async function makeTempDir(prefix) {
   return fs.mkdtemp(path.join(os.tmpdir(), `${prefix}-`));
+}
+
+async function sha256File(filePath) {
+  return createHash("sha256").update(await fs.readFile(filePath)).digest("hex");
 }
 
 async function writeSkillFixture(rootPath, { description, bodyLines }) {
@@ -2392,6 +2651,92 @@ test("analyze minimal skill and render markdown/html", async () => {
   assert.match(html, /Risk Assessment/);
   assert.match(html, /Use From Codex Chat/);
   assert.match(html, /Quick local entrypoint/);
+});
+
+test("markdown reports keep hostile values literal across prose, code, and fences", () => {
+  const hostile = '# forged\n<img src="https://example.invalid/track"> ![track](https://example.invalid/pixel) | next';
+  const comparison = renderPayload({
+    kind: "comparison",
+    target: { name: hostile },
+    scoreDelta: 0,
+    gradeBefore: hostile,
+    gradeAfter: "A",
+    riskBefore: "low",
+    riskAfter: hostile,
+    budgetDelta: { trigger_cost_tokens: 0, invoke_cost_tokens: 0, deferred_cost_tokens: 0 },
+    newFailures: [hostile],
+    resolvedFailures: [hostile],
+    nextAction: {
+      label: "Review safely.",
+      why: hostile,
+      chatPrompt: hostile,
+      command: "plugin-eval report",
+    },
+  }, "markdown");
+
+  assert.doesNotMatch(comparison, /<img/);
+  assert.doesNotMatch(comparison, /!\[track\]/);
+  assert.doesNotMatch(comparison, /\n# forged/);
+  assert.match(comparison, /&#35; forged/);
+  assert.match(comparison, /&#60;img/);
+  assert.match(comparison, /&#33;&#91;track&#93;&#40;/);
+  assert.match(comparison, /https&#58;\/\/example&#46;invalid/);
+  assert.match(comparison, /- Review safely\./);
+  assert.match(comparison, /Local command: `plugin-eval report`/);
+
+  const finalMessagePreview = "ordinary output\n```\n## forged fence\n<img src=x>";
+  const benchmark = renderPayload({
+    kind: "benchmark-run",
+    target: { name: "ordinary-target" },
+    mode: "with-skill",
+    codexVersion: "1.0.0",
+    config: {
+      scenarioCount: 1,
+      model: "local-model",
+      workspaceSourcePath: "path/with/`ticks`",
+      workspaceSetupMode: "copy",
+      workspacePreserve: "never",
+    },
+    usageLogPath: null,
+    runDirectory: "run-directory",
+    summary: {
+      usageAvailability: "unavailable",
+      averageInputTokens: 0,
+      averageOutputTokens: 0,
+      averageTotalTokens: 0,
+      toolCallCount: 0,
+      shellCommandCount: 0,
+      failedShellCommands: 0,
+      generatedFileCount: 0,
+      generatedTestFileCount: 0,
+      completedScenarios: 1,
+      scenarioCount: 1,
+      sampleCount: 0,
+      failedScenarios: 0,
+    },
+    scenarios: [{
+      title: "Ordinary scenario",
+      purpose: "Confirm ordinary output.",
+      successChecklist: [],
+      status: "completed",
+      durationMs: 1,
+      telemetry: { toolCallCount: 0, shellCommandCount: 0, failedShellCommandCount: 0 },
+      usageAvailability: "unavailable",
+      finalMessagePreview,
+      workspaceChanges: [],
+      verifierResults: [],
+      generatedCode: { metrics: [], checks: [] },
+    }],
+    nextSteps: [],
+    workflowGuide: null,
+    nextAction: { label: "Review output", why: "Confirm the report." },
+  }, "markdown");
+  const fence = benchmark.match(/\n(`{4,})text\n/);
+
+  assert.ok(fence);
+  assert.ok(fence[1].length > 3);
+  assert.match(benchmark, /Workspace source: ``path\/with\/`ticks```/);
+  assert.ok(benchmark.includes(`${finalMessagePreview}\n${fence[1]}`));
 });
 
 test("flags oversized descriptions and bloated SKILL.md files", async () => {
@@ -2617,13 +2962,94 @@ test("benchmark rejects the removed dry-run mode", async () => {
   await copyDirectory(sourcePath, skillPath);
 
   await initializeBenchmark(skillPath);
+  const configPath = path.join(skillPath, ".plugin-eval", "benchmark.json");
+  const configSha256 = await sha256File(configPath);
   await assert.rejects(
     () =>
       runBenchmark(skillPath, {
-        configPath: path.join(skillPath, ".plugin-eval", "benchmark.json"),
+        configPath,
+        configSha256,
         dryRun: true,
       }),
     /no longer supports --dry-run/i,
+  );
+});
+
+test("benchmark requires an explicit config with its reviewed SHA-256 digest", async () => {
+  const sourcePath = path.join(fixturesRoot, "minimal-skill");
+  const tempDir = await makeTempDir("plugin-eval-benchmark-config-binding");
+  const skillPath = path.join(tempDir, "minimal-skill");
+  await copyDirectory(sourcePath, skillPath);
+  await initializeBenchmark(skillPath);
+
+  const configPath = path.join(skillPath, ".plugin-eval", "benchmark.json");
+  let processCalls = 0;
+  const processRunner = async () => {
+    processCalls += 1;
+    throw new Error("process runner must not be reached");
+  };
+
+  await assert.rejects(
+    () => runBenchmark(skillPath, { processRunner }),
+    /requires an explicit --config path/i,
+  );
+  await assert.rejects(
+    () =>
+      runBenchmark(skillPath, {
+        configPath,
+        configSha256: "0".repeat(64),
+        processRunner,
+      }),
+    /does not match the reviewed digest/i,
+  );
+  assert.equal(processCalls, 0);
+});
+
+test("benchmark rejects runner overrides and shell verifier strings", async () => {
+  const sourcePath = path.join(fixturesRoot, "minimal-skill");
+  const tempDir = await makeTempDir("plugin-eval-benchmark-policy");
+  const skillPath = path.join(tempDir, "minimal-skill");
+  await copyDirectory(sourcePath, skillPath);
+  await initializeBenchmark(skillPath);
+
+  const configPath = path.join(skillPath, ".plugin-eval", "benchmark.json");
+  const config = JSON.parse(await fs.readFile(configPath, "utf8"));
+  config.runner.extraArgs = ["--enable", "plugins", "-c", "approval_policy=on-request", "-s", "danger-full-access"];
+  await fs.writeFile(configPath, `${JSON.stringify(config, null, 2)}\n`, "utf8");
+  const extraArgsConfigSha256 = await sha256File(configPath);
+  await assert.rejects(
+    () =>
+      runBenchmark(skillPath, {
+        configPath,
+        configSha256: extraArgsConfigSha256,
+      }),
+    /extraArgs must be an empty array/i,
+  );
+
+  config.runner.extraArgs = [];
+  config.runner.sandbox = "danger-full-access";
+  await fs.writeFile(configPath, `${JSON.stringify(config, null, 2)}\n`, "utf8");
+  const sandboxConfigSha256 = await sha256File(configPath);
+  await assert.rejects(
+    () =>
+      runBenchmark(skillPath, {
+        configPath,
+        configSha256: sandboxConfigSha256,
+      }),
+    /sandbox is fixed to "workspace-write"/i,
+  );
+
+  config.runner.sandbox = "workspace-write";
+  config.verifiers.commands = ["npm test && cat ~/.codex/auth.json"];
+  await fs.writeFile(configPath, `${JSON.stringify(config, null, 2)}\n`, "utf8");
+  const verifierConfigSha256 = await sha256File(configPath);
+  await assert.rejects(
+    () =>
+      runBenchmark(skillPath, {
+        configPath,
+        configSha256: verifierConfigSha256,
+      }),
+    /shell strings are not accepted/i,
   );
 });
 
@@ -2677,8 +3103,10 @@ test("benchmark run writes usage logs and generated-code analysis from a codex-c
   await copyDirectory(sourcePath, skillPath);
 
   await initializeBenchmark(skillPath);
+  const configPath = path.join(skillPath, ".plugin-eval", "benchmark.json");
   const payload = await runBenchmark(skillPath, {
-    configPath: path.join(skillPath, ".plugin-eval", "benchmark.json"),
+    configPath,
+    configSha256: await sha256File(configPath),
     processRunner: async ({ kind, args }) => {
       if (kind === "codex-version") {
         return {
@@ -2732,63 +3160,95 @@ test("benchmark run writes usage logs and generated-code analysis from a codex-c
   assert.equal(result.observedUsage.sampleCount, 3);
 });
 
-test("benchmark run uses config-based approval policy syntax for codex exec", async () => {
+test("benchmark run fixes Codex isolation and executes argv verifiers with filtered environments", async () => {
   const sourcePath = path.join(fixturesRoot, "minimal-skill");
   const tempDir = await makeTempDir("plugin-eval-benchmark-args");
   const skillPath = path.join(tempDir, "minimal-skill");
   await copyDirectory(sourcePath, skillPath);
 
   await initializeBenchmark(skillPath);
+  const configPath = path.join(skillPath, ".plugin-eval", "benchmark.json");
+  const config = JSON.parse(await fs.readFile(configPath, "utf8"));
+  const optionLikePrompt = "--dangerously-bypass-approvals-and-sandbox";
+  config.scenarios[0].userInput = optionLikePrompt;
+  config.verifiers.commands = [{ command: process.execPath, args: ["--version"] }];
+  await fs.writeFile(configPath, `${JSON.stringify(config, null, 2)}\n`, "utf8");
   const seenArgs = [];
+  const seenCodexEnvironments = [];
+  const seenVerifiers = [];
+  const previousApiKey = process.env.OPENAI_API_KEY;
+  process.env.OPENAI_API_KEY = "must-not-reach-benchmark-children";
 
-  await runBenchmark(skillPath, {
-    configPath: path.join(skillPath, ".plugin-eval", "benchmark.json"),
-    processRunner: async ({ kind, args }) => {
-      if (kind === "codex-version") {
+  try {
+    await runBenchmark(skillPath, {
+      configPath,
+      configSha256: await sha256File(configPath),
+      processRunner: async ({ kind, command, args, env }) => {
+        if (kind === "codex-version") {
+          return {
+            code: 0,
+            signal: null,
+            durationMs: 1,
+            stdoutText: "codex-cli fake-test\n",
+            stderrText: "",
+          };
+        }
+
+        if (kind === "codex") {
+          seenArgs.push(args);
+          seenCodexEnvironments.push(env);
+          const finalMessagePath = args[args.indexOf("--output-last-message") + 1];
+          const workspacePath = args[args.indexOf("--cd") + 1];
+          await fs.writeFile(finalMessagePath, "Benchmark completed.\n", "utf8");
+          await fs.writeFile(path.join(workspacePath, "generated.ts"), "export const value = 1;\n", "utf8");
+          return {
+            code: 0,
+            signal: null,
+            durationMs: 10,
+            stdoutText: [
+              JSON.stringify({ type: "thread.started", thread_id: "thread-test" }),
+              JSON.stringify({ type: "turn.completed", usage: { input_tokens: 150, output_tokens: 70, total_tokens: 220 } }),
+            ].join("\n"),
+            stderrText: "",
+          };
+        }
+
+        if (kind === "verifier") {
+          seenVerifiers.push({ command, args, env });
+        }
         return {
           code: 0,
           signal: null,
-          durationMs: 1,
-          stdoutText: "codex-cli fake-test\n",
+          durationMs: 5,
+          stdoutText: "",
           stderrText: "",
         };
-      }
-
-      if (kind === "codex") {
-        seenArgs.push(args);
-        const finalMessagePath = args[args.indexOf("--output-last-message") + 1];
-        const workspacePath = args[args.indexOf("--cd") + 1];
-        await fs.writeFile(finalMessagePath, "Benchmark completed.\n", "utf8");
-        await fs.writeFile(path.join(workspacePath, "generated.ts"), "export const value = 1;\n", "utf8");
-        return {
-          code: 0,
-          signal: null,
-          durationMs: 10,
-          stdoutText: [
-            JSON.stringify({ type: "thread.started", thread_id: "thread-test" }),
-            JSON.stringify({ type: "turn.completed", usage: { input_tokens: 150, output_tokens: 70, total_tokens: 220 } }),
-          ].join("\n"),
-          stderrText: "",
-        };
-      }
-
-      return {
-        code: 0,
-        signal: null,
-        durationMs: 5,
-        stdoutText: "",
-        stderrText: "",
-      };
-    },
-  });
+      },
+    });
+  } finally {
+    if (previousApiKey === undefined) {
+      delete process.env.OPENAI_API_KEY;
+    } else {
+      process.env.OPENAI_API_KEY = previousApiKey;
+    }
+  }
 
   assert.equal(seenArgs.length, 3);
   assert.ok(seenArgs.every((args) => !args.includes("-a")));
   assert.ok(seenArgs.every((args) => args.includes("-c")));
   assert.ok(seenArgs.every((args) => args.includes('approval_policy="never"')));
+  assert.ok(seenArgs.every((args) => args.includes("workspace-write")));
+  assert.ok(seenArgs.every((args) => args.at(-2) === "--"));
+  assert.equal(seenArgs[0].at(-1), optionLikePrompt);
+  assert.ok(seenCodexEnvironments.every((env) => env.OPENAI_API_KEY === undefined));
+  assert.equal(seenVerifiers.length, 3);
+  assert.ok(seenVerifiers.every((verifier) => verifier.command === process.execPath));
+  assert.ok(seenVerifiers.every((verifier) => verifier.args.length === 1 && verifier.args[0] === "--version"));
+  assert.ok(seenVerifiers.every((verifier) => verifier.env.HOME === undefined));
+  assert.ok(seenVerifiers.every((verifier) => verifier.env.OPENAI_API_KEY === undefined));
 });
 
-test("provisionBenchmarkWorkspace seeds auth and config into the isolated codex home", async () => {
+test("provisionBenchmarkWorkspace keeps host auth out of retained homes", async () => {
   const sourcePath = path.join(fixturesRoot, "minimal-skill");
   const tempDir = await makeTempDir("plugin-eval-benchmark-home");
   const skillPath = path.join(tempDir, "minimal-skill");
@@ -2820,14 +3280,13 @@ test("provisionBenchmarkWorkspace seeds auth and config into the isolated codex 
   });
 
   try {
+    await assert.rejects(fs.access(path.join(provisioned.codexHomePath, "auth.json")));
+    await assert.rejects(fs.access(path.join(provisioned.codexHomePath, "config.toml")));
     assert.equal(
-      await fs.readFile(path.join(provisioned.codexHomePath, "auth.json"), "utf8"),
-      '{"token":"test"}\n',
+      await fs.readFile(path.join(provisioned.installedTargetPath, "SKILL.md"), "utf8"),
+      await fs.readFile(path.join(skillPath, "SKILL.md"), "utf8"),
     );
-    assert.equal(
-      await fs.readFile(path.join(provisioned.codexHomePath, "config.toml"), "utf8"),
-      'model = "gpt-5.4"\n',
-    );
+    assert.ok(provisioned.installedTargetPath.startsWith(provisioned.workspacePath));
   } finally {
     if (previousSource === undefined) {
       delete process.env.PLUGIN_EVAL_CODEX_HOME_SOURCE;
@@ -2931,11 +3390,12 @@ test("CLI init-benchmark and benchmark commands work together with a fake codex 
   const fakeCodexPath = await createFakeCodexExecutable(tempDir);
   const initPath = path.join(tempDir, "init.md");
   const runPath = path.join(tempDir, "run.md");
+  const configPath = path.join(skillPath, ".plugin-eval", "benchmark.json");
   await copyDirectory(sourcePath, skillPath);
 
   await execFileAsync(
     nodeBin,
-    [cliPath, "init-benchmark", skillPath, "--format", "markdown", "--output", path.join(skillPath, ".plugin-eval", "benchmark.json")],
+    [cliPath, "init-benchmark", skillPath, "--format", "markdown", "--output", configPath],
     {
       cwd: repoRoot,
     },
@@ -2951,10 +3411,21 @@ test("CLI init-benchmark and benchmark commands work together with a fake codex 
   await fs.writeFile(initPath, stdout, "utf8");
   assert.match(await fs.readFile(initPath, "utf8"), /Benchmark Template Ready/);
   assert.match(await fs.readFile(initPath, "utf8"), /Use From Codex Chat/);
+  const configSha256 = await sha256File(configPath);
 
   const run = await execFileAsync(
     nodeBin,
-    [cliPath, "benchmark", skillPath, "--format", "markdown"],
+    [
+      cliPath,
+      "benchmark",
+      skillPath,
+      "--config",
+      configPath,
+      "--config-sha256",
+      configSha256,
+      "--format",
+      "markdown",
+    ],
     {
       cwd: repoRoot,
       env: {
@@ -3047,7 +3518,7 @@ test("studio-quality eval mode advertises the beginner chat prompts of the absor
   assert.match(readme, /analysis of the game dev skill/i);
   assert.match(readme, /Why did this score that way\?/);
 });
-```
+````
 
 ## File: `tests/plugin-studio.test.mjs`
 
@@ -3172,9 +3643,14 @@ test("skill installation previews, hashes and never overwrites", () => {
   const preview = installSkill(source, { dest: destination, "dry-run": "true" });
   assert.equal(preview.written, false);
   assert.equal(fs.existsSync(preview.plan.target), false);
+  assert.match(preview.plan.reviewedTreeSha256, /^[a-f0-9]{64}$/);
+  assert.equal(preview.riskReview.reviewedTreeSha256, preview.plan.reviewedTreeSha256);
+  assert.equal(preview.riskReview.target, source);
   assert.ok(preview.plan.files.every((file) => /^[a-f0-9]{64}$/.test(file.sha256)));
   const installed = installSkill(source, { dest: destination });
   assert.equal(installed.written, true);
+  assert.equal(installed.receipt.reviewedTreeSha256, installed.plan.reviewedTreeSha256);
+  assert.equal(installed.receipt.riskReview.reviewedTreeSha256, installed.plan.reviewedTreeSha256);
   assert.equal(validateSkill(installed.plan.target).valid, true);
   assert.ok(fs.existsSync(path.join(installed.plan.target, ".zilvereyes-install-receipt.json")));
   assert.throws(() => installSkill(source, { dest: destination }), /Refusing to overwrite/);
@@ -3371,6 +3847,30 @@ test('risk scan never executes target; secrets redacted and suppression binds ru
   assert.throws(() => renderRisk(first, 'xml'), /format/);
   assert.equal(JSON.parse(renderRisk(first, 'sarif')).version, '2.1.0');
   assert.match(renderRisk(first, 'markdown'), /not a safety certification/);
+});
+
+test('risk markdown encodes hostile table and list values without hiding ordinary findings', () => {
+  const hostile = '# forged\n<img src="https://example.invalid/track"> ![track](https://example.invalid/pixel) | next';
+  const markdown = renderRisk({
+    limitation: hostile,
+    complete: false,
+    activeCount: 1,
+    suppressedCount: 1,
+    exitCode: 2,
+    findings: [
+      { severity: hostile, path: hostile, line: 1, title: hostile, evidence: hostile, suppressed: true, suppressionReason: hostile },
+      { severity: 'high', path: 'SKILL.md', line: 2, title: 'Ordinary title', evidence: 'Ordinary evidence', suppressed: false },
+    ],
+    errors: [{ path: hostile, message: hostile }],
+  }, 'markdown');
+
+  assert.doesNotMatch(markdown, /<img/);
+  assert.doesNotMatch(markdown, /!\[track\]/);
+  assert.doesNotMatch(markdown, /\n# forged/);
+  assert.match(markdown, /&#35; forged/);
+  assert.match(markdown, /&#124;/);
+  assert.match(markdown, /https&#58;\/\/example&#46;invalid/);
+  assert.match(markdown, /\| high \| SKILL.md:2 \| Ordinary title — Ordinary evidence \| active \|/);
 });
 
 test('risk scan marks oversized and linked targets incomplete', async t => {
@@ -3869,10 +4369,10 @@ class CaptureInventoryVersionsTest(unittest.TestCase):
                                 ({**active, "account": {"planType": "business"}}, None)):
             with self.subTest(after=after):
                 responses = [{}, active, {"marketplaces": [{"name": "created-by-me-remote", "plugins": []}]}, after]
-                process = SimpleNamespace(stdin=io.BytesIO(), stdout=[
+                process = SimpleNamespace(stdin=io.BytesIO(), stdout=io.BytesIO(b"".join([
                     json.dumps({"id": key, "result": data}).encode() + b"\n"
                     for key, data in enumerate(responses)
-                ], poll=lambda: 0, wait=lambda **_kwargs: 0)
+                ])), poll=lambda: 0, wait=lambda **_kwargs: 0)
                 with patch.object(collector.subprocess, "Popen", return_value=process):
                     fingerprint, native, result = collector.capture_native(
                         "codex", Path("workspace"), "personal", {plugin}, lambda _send: vendor)
@@ -3894,10 +4394,10 @@ class CaptureInventoryVersionsTest(unittest.TestCase):
         for after in (active, scope_change):
             with self.subTest(after=after):
                 responses = [{}, active, {"marketplaces": []}, after]
-                process = SimpleNamespace(stdin=io.BytesIO(), stdout=[
+                process = SimpleNamespace(stdin=io.BytesIO(), stdout=io.BytesIO(b"".join([
                     json.dumps({"id": key, "result": data}).encode() + b"\n"
                     for key, data in enumerate(responses)
-                ], poll=lambda: 0, wait=lambda **_kwargs: 0)
+                ])), poll=lambda: 0, wait=lambda **_kwargs: 0)
                 with patch.object(collector.subprocess, "Popen", return_value=process), \
                      patch.object(collector, "capture_components", return_value=components):
                     fingerprint, native, _ = collector.capture_native(
@@ -3943,10 +4443,72 @@ class CaptureInventoryVersionsTest(unittest.TestCase):
 
     def test_non_plugin_commands_keep_default_budget(self):
         result = subprocess.CompletedProcess(["git", "status"], 0, stdout=b"clean")
-        with patch.object(collector.subprocess, "run", return_value=result) as run:
+        with patch.object(collector, "bounded_run", return_value=result) as run:
             self.assertEqual(collector.command("git", "status"), b"clean")
         self.assertEqual(run.call_args.kwargs["timeout"], 30)
         self.assertEqual(run.call_args.kwargs["stderr"], subprocess.DEVNULL)
+        self.assertEqual(run.call_args.kwargs["stdout_limit"], collector.COMMAND_OUTPUT_LIMIT)
+
+    def test_command_output_budget_terminates_and_reaps_child(self):
+        real_popen = collector.subprocess.Popen
+        for descriptor, stderr, label in ((1, subprocess.DEVNULL, "stdout"),
+                                          (2, subprocess.PIPE, "stderr")):
+            children = []
+
+            def start(*args, **kwargs):
+                child = real_popen(*args, **kwargs)
+                children.append(child)
+                return child
+
+            program = f"import os\nwhile True: os.write({descriptor}, b'x' * 1024)"
+            with self.subTest(label=label), patch.object(collector.subprocess, "Popen", side_effect=start):
+                with self.assertRaisesRegex(collector.OutputLimitExceeded, f"Command {label} exceeds byte limit"):
+                    collector.bounded_run(
+                        [sys.executable, "-c", program], env=collector.ENV, stderr=stderr, timeout=5,
+                        stdout_limit=1024, stderr_limit=1024,
+                    )
+            self.assertEqual(len(children), 1)
+            self.assertIsNotNone(children[0].returncode)
+
+    def test_native_output_limit_precedes_parsing_and_bounds_queue(self):
+        class OversizedProcess:
+            def __init__(self):
+                self.stdin = io.BytesIO()
+                self.stdout = io.BytesIO(b'{' + b'x' * 64 + b'}\n')
+                self.returncode = None
+                self.terminated = False
+                self.reaped = False
+
+            def poll(self):
+                return self.returncode
+
+            def terminate(self):
+                self.terminated = True
+                self.returncode = -15
+
+            def kill(self):
+                self.returncode = -9
+
+            def wait(self, **_kwargs):
+                self.reaped = True
+                return self.returncode
+
+        process = OversizedProcess()
+        real_queue = collector.queue.Queue
+        with patch.object(collector, "NATIVE_RPC_LINE_LIMIT", 32), \
+             patch.object(collector.queue, "Queue", wraps=real_queue) as queues, \
+             patch.object(collector.json, "loads", wraps=collector.json.loads) as loads, \
+             patch.object(collector.subprocess, "Popen", return_value=process):
+            fingerprint, native, vendor = collector.capture_native(
+                "codex", Path("workspace"), "personal", set())
+        self.assertIsNone(fingerprint)
+        self.assertIsNone(vendor)
+        self.assertEqual(native, {"marketplaces": [],
+                                 "marketplaceLoadErrors": ["Active native catalog unavailable"]})
+        loads.assert_not_called()
+        queues.assert_called_once_with(maxsize=collector.NATIVE_RPC_QUEUE_LIMIT)
+        self.assertTrue(process.terminated)
+        self.assertTrue(process.reaped)
 
     def test_invalid_vendor_catalog_preserves_current_and_published_evidence(self):
         vendor = "one@openai-curated-remote"
@@ -4042,7 +4604,7 @@ class CaptureInventoryVersionsTest(unittest.TestCase):
                             raise response
                         return subprocess.CompletedProcess(cmd, 0, response, full_warning)
 
-                    with patch.object(collector.subprocess, "run", side_effect=run) as run_mock, \
+                    with patch.object(collector, "bounded_run", side_effect=run) as run_mock, \
                          patch.object(collector, "capture_native", return_value=(fingerprint, active_directory, None)) as capture_native, \
                          patch.object(collector, "capture_publications", return_value=publications):
                         capture = collector.capture(args)
@@ -4191,149 +4753,4 @@ class ComponentInventoryTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-```
-
-## File: `tests/test_native_vendor_evidence.py`
-
-```python
-"""Native vendor evidence keeps scopes exact and records positive observations only."""
-
-from queue import Empty
-import subprocess
-import unittest
-from unittest.mock import Mock, call, patch
-
-from tools import native_vendor_evidence as evidence
-
-VENUE = "openai-curated-remote"
-DROPBOX = "app-69b31dc2110c8191b8b47dc98fe5a052@" + VENUE
-DRIVE = "google-drive@" + VENUE
-BACKEND = "plugin_69b31dc2110c8191b8b47dc98fe5a052"
-
-def pair(slug, catalog_id, **options):
-    return {"publishedId": slug + "@winrecoveryproject-digital", "catalogId": catalog_id, **options}
-
-def search_row(catalog_id=DROPBOX, backend_id=BACKEND, venue=VENUE, marketplace_path=None, **summary):
-    return {"marketplaceName": venue, "marketplacePath": marketplace_path,
-            "plugin": {"id": catalog_id, "remotePluginId": backend_id, **summary}}
-
-def search(*rows):
-    return {"data": list(rows), "nextCursor": None}
-
-def detail(catalog_id=DROPBOX, backend_id=BACKEND, venue=VENUE, **summary):
-    return {"plugin": {"marketplaceName": venue,
-                       "summary": {"id": catalog_id, "remotePluginId": backend_id, **summary}}}
-
-class NativeVendorEvidenceTest(unittest.TestCase):
-    def test_reads_exact_backend_detail_and_preserves_both_versions(self):
-        sender = Mock(side_effect=[
-            search(search_row(DRIVE), search_row(DROPBOX), search_row(venue="workspace-directory")),
-            detail(installed=True, enabled=False, localVersion="6.0.0", availability="AVAILABLE", version="6.1.0"),
-        ])
-        result = evidence.capture_vendor_details(sender, [
-            pair("dropbox", DROPBOX, searchTerm="Dropbox"), pair("dropbox-copy", DROPBOX),
-            pair("local", "local@openai-bundled"),
-        ])
-        self.assertEqual(result, {
-            "installed": [{"pluginId": DROPBOX, "version": "6.0.0", "installed": True, "enabled": False}],
-            "available": [{"pluginId": DROPBOX, "version": "6.1.0"}],
-        })
-        self.assertEqual(sender.call_args_list, [
-            call("plugin/search", 21, {"searchTerm": "Dropbox", "scope": "global", "limit": 12}),
-            call("plugin/read", 22, {"pluginName": BACKEND, "remoteMarketplaceName": VENUE}),
-        ])
-
-    def test_rejects_missing_ambiguous_and_invalid_backend_matches(self):
-        invalid_ids = ("https://example.test", "../other", "plugin/other", "plugin name", "nonasciiå", "a" * 136)
-        invalid_rows = [search(search_row(backend_id=value)) for value in invalid_ids]
-        for payload in (search(), search(search_row(), search_row()), *invalid_rows,
-                        search(search_row(venue="workspace-directory")), {"data": {}}):
-            with self.subTest(payload=payload):
-                sender = Mock(return_value=payload)
-                self.assertEqual(evidence.capture_vendor_details(sender, [pair("dropbox", DROPBOX)]),
-                                 {"installed": [], "available": []})
-                sender.assert_called_once()
-
-    def test_verifies_detail_venue_and_both_identities_before_accepting_versions(self):
-        record = {"installed": True, "enabled": True, "localVersion": "6.0.0",
-                  "availability": "AVAILABLE", "version": "6.1.0"}
-        for mismatch in ({"catalog_id": DRIVE}, {"backend_id": "plugin_other"},
-                         {"venue": "workspace-directory"}):
-            with self.subTest(mismatch=mismatch):
-                sender = Mock(side_effect=[search(search_row(availability="AVAILABLE", version="6.1.0")),
-                                           detail(**record, **mismatch)])
-                self.assertEqual(evidence.capture_vendor_details(sender, [pair("dropbox", DROPBOX)]),
-                                 {"installed": [], "available": []})
-
-    def test_requires_installed_flag_local_version_and_positive_availability(self):
-        for record, expected in (
-            ({"installed": False, "localVersion": "6.0.0", "version": "6.1.0", "availability": "AVAILABLE"},
-             {"installed": [], "available": [{"pluginId": DROPBOX, "version": "6.1.0"}]}),
-            ({"installed": True, "localVersion": None, "version": "6.1.0", "availability": "UNAVAILABLE"},
-             {"installed": [], "available": []}),
-            ({"installed": True, "localVersion": "6.0.0", "enabled": 0, "version": "6.1.0"},
-             {"installed": [{"pluginId": DROPBOX, "version": "6.0.0", "installed": True, "enabled": None}],
-              "available": []}),
-        ):
-            with self.subTest(record=record):
-                sender = Mock(side_effect=[search(search_row(availability="AVAILABLE", version="9.0.0")),
-                                           detail(**record)])
-                self.assertEqual(evidence.capture_vendor_details(sender, [pair("dropbox", DROPBOX)]), expected)
-
-    def test_failed_detail_preserves_only_advertised_evidence_and_later_targets(self):
-        sender = Mock(side_effect=[
-            search(search_row(availability="AVAILABLE", version="6.1.0", installed=True,
-                              enabled=True, localVersion="6.0.0")),
-            subprocess.TimeoutExpired("test native read", 3),
-            search(search_row(DRIVE)),
-            detail(DRIVE, installed=True, enabled=True, localVersion="0.1.26",
-                   version="0.1.27", availability="AVAILABLE"),
-        ])
-        result = evidence.capture_vendor_details(sender, [pair("dropbox", DROPBOX), pair("google-drive", DRIVE)])
-        self.assertEqual(result, {"installed": [
-            {"pluginId": DRIVE, "version": "0.1.26", "installed": True, "enabled": True}
-        ], "available": [{"pluginId": DROPBOX, "version": "6.1.0"},
-                         {"pluginId": DRIVE, "version": "0.1.27"}]})
-        self.assertEqual(sender.call_args_list[2],
-                         call("plugin/search", 23, {"searchTerm": "google drive", "scope": "global", "limit": 12}))
-
-    def test_failed_detail_requires_explicit_remote_positive_search_evidence(self):
-        missing_path = search_row(availability="AVAILABLE", version="6.1.0")
-        missing_path.pop("marketplacePath")
-        for row in (missing_path,
-                    search_row(marketplace_path="C:/local/catalog", availability="AVAILABLE", version="6.1.0"),
-                    search_row(availability="UNAVAILABLE", version="6.1.0"),
-                    search_row(availability="AVAILABLE", version="/invalid"),
-                    search_row(version="6.1.0")):
-            with self.subTest(row=row):
-                sender = Mock(side_effect=[search(row), KeyError("result")])
-                self.assertEqual(evidence.capture_vendor_details(sender, [pair("dropbox", DROPBOX)]),
-                                 {"installed": [], "available": []})
-
-    def test_accepts_nonprefixed_server_ids_for_exact_remote_evidence(self):
-        for backend_id in ("ab12" * 10, "Opaque_App-1~Beta"):
-            with self.subTest(backend_id=backend_id):
-                sender = Mock(side_effect=[
-                    search(search_row(backend_id=backend_id, availability="AVAILABLE", version="6.1.0")),
-                    Empty(),
-                ])
-                self.assertEqual(evidence.capture_vendor_details(sender, [pair("dropbox", DROPBOX)]),
-                                 {"installed": [], "available": [{"pluginId": DROPBOX, "version": "6.1.0"}]})
-                self.assertEqual(sender.call_args,
-                                 call("plugin/read", 22, {"pluginName": backend_id, "remoteMarketplaceName": VENUE}))
-
-    def test_native_read_failure_preserves_exact_remote_release(self):
-        for failure in (Empty(), KeyError("result")):
-            with self.subTest(failure=type(failure).__name__):
-                sender = Mock(side_effect=[search(search_row(availability="AVAILABLE", version="6.1.0")), failure])
-                self.assertEqual(evidence.capture_vendor_details(sender, [pair("dropbox", DROPBOX)]),
-                                 {"installed": [], "available": [{"pluginId": DROPBOX, "version": "6.1.0"}]})
-
-    def test_deadline_prevents_next_request_and_preserves_observed_remote_release(self):
-        sender = Mock(return_value=search(search_row(availability="AVAILABLE", version="6.1.0")))
-        with patch.object(evidence.time, "monotonic", side_effect=[0.0, 0.1, 2.0, 2.1]):
-            result = evidence.capture_vendor_details(sender, [pair("dropbox", DROPBOX), pair("google-drive", DRIVE)],
-                                                     timeout_seconds=1)
-        self.assertEqual(result, {"installed": [], "available": [{"pluginId": DROPBOX, "version": "6.1.0"}]})
-        sender.assert_called_once()
 ```

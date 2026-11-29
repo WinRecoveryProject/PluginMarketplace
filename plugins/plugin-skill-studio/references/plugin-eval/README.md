@@ -92,7 +92,7 @@ plugin-eval analyze <path> --format markdown
 plugin-eval explain-budget <path> --format markdown
 plugin-eval measurement-plan <path> --format markdown
 plugin-eval init-benchmark <path>
-plugin-eval benchmark <path> --format markdown
+plugin-eval benchmark <path> --config <benchmark.json> --config-sha256 REVIEWED_CONFIG_SHA256 --format markdown
 plugin-eval report <result.json> --format markdown
 plugin-eval compare <before.json> <after.json> --format markdown
 ```

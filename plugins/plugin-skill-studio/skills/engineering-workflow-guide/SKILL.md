@@ -54,7 +54,7 @@ Centrally analyze tasks, classify developer intent, and route engineering workfl
 | **Skill Catalog** | Exhaustive index of all 42 packaged skills | [references/catalog.md](references/catalog.md) |
 | **ChatGPT Routing Contract** | Runtime consumption & anti-hallucination protocol | [references/chatgpt-routing-contract.md](references/chatgpt-routing-contract.md) |
 | **Routing Matrix** | 100+ intent patterns, triggers, and exclusions | [references/routing-matrix.md](references/routing-matrix.md) |
-| **Phase Boundaries** | Decision tree for `/clear`, `/compact`, `/handoff`, and subagents | [PHASE-BOUNDARIES.md](PHASE-BOUNDARIES.md) |
+| **Phase Boundaries** | Decision tree for `/clear`, `/compact`, `studio-handoff` (handoff mode), and subagents | [PHASE-BOUNDARIES.md](PHASE-BOUNDARIES.md) |
 
 | Lifecycle Scenario | Canonical Route Pipeline |
 |---|---|

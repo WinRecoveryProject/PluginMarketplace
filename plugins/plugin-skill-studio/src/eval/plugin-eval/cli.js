@@ -18,7 +18,7 @@ Core workflows:
   plugin-eval explain-budget <path> [--format json|markdown] [--output <file>]
   plugin-eval measurement-plan <path> [--format json|markdown] [--observed-usage <file>] [--output <file>]
   plugin-eval init-benchmark <path> [--output <benchmark.json>] [--model <model>] [--format json|markdown]
-  plugin-eval benchmark <path> [--config <benchmark.json>] [--usage-out <usage.jsonl>] [--result-out <result.json>] [--model <model>] [--format json|markdown|html] [--output <file>]
+  plugin-eval benchmark <path> --config <benchmark.json> --config-sha256 <reviewed-digest> [--usage-out <usage.jsonl>] [--result-out <result.json>] [--model <model>] [--format json|markdown|html] [--output <file>]
 
 Reports:
   plugin-eval report <result.json> [--format json|markdown|html] [--output <file>]
@@ -44,6 +44,7 @@ function parseOptions(argv) {
     metricPackManifests: [],
     observedUsagePaths: [],
     configPath: null,
+    configSha256: null,
     usageOutPath: null,
     resultOutPath: null,
     model: null,
@@ -69,6 +70,9 @@ function parseOptions(argv) {
       index += 1;
     } else if (arg === "--config") {
       options.configPath = argv[index + 1];
+      index += 1;
+    } else if (arg === "--config-sha256") {
+      options.configSha256 = argv[index + 1];
       index += 1;
     } else if (arg === "--usage-out") {
       options.usageOutPath = argv[index + 1];
@@ -206,6 +210,7 @@ export async function runCli(argv) {
     }
     const payload = await runBenchmark(positional[0], {
       configPath: options.configPath,
+      configSha256: options.configSha256,
       usageOutPath: options.usageOutPath,
       resultOutPath: options.resultOutPath,
       model: options.model,

@@ -62,6 +62,30 @@ test('risk scan never executes target; secrets redacted and suppression binds ru
   assert.match(renderRisk(first, 'markdown'), /not a safety certification/);
 });
 
+test('risk markdown encodes hostile table and list values without hiding ordinary findings', () => {
+  const hostile = '# forged\n<img src="https://example.invalid/track"> ![track](https://example.invalid/pixel) | next';
+  const markdown = renderRisk({
+    limitation: hostile,
+    complete: false,
+    activeCount: 1,
+    suppressedCount: 1,
+    exitCode: 2,
+    findings: [
+      { severity: hostile, path: hostile, line: 1, title: hostile, evidence: hostile, suppressed: true, suppressionReason: hostile },
+      { severity: 'high', path: 'SKILL.md', line: 2, title: 'Ordinary title', evidence: 'Ordinary evidence', suppressed: false },
+    ],
+    errors: [{ path: hostile, message: hostile }],
+  }, 'markdown');
+
+  assert.doesNotMatch(markdown, /<img/);
+  assert.doesNotMatch(markdown, /!\[track\]/);
+  assert.doesNotMatch(markdown, /\n# forged/);
+  assert.match(markdown, /&#35; forged/);
+  assert.match(markdown, /&#124;/);
+  assert.match(markdown, /https&#58;\/\/example&#46;invalid/);
+  assert.match(markdown, /\| high \| SKILL.md:2 \| Ordinary title — Ordinary evidence \| active \|/);
+});
+
 test('risk scan marks oversized and linked targets incomplete', async t => {
   const root = await fixture(t);
   await fs.writeFile(path.join(root, 'big.md'), 'x'.repeat(100));

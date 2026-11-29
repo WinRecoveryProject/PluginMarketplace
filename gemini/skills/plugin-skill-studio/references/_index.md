@@ -44,6 +44,8 @@ Every file and skill folder of `plugins/plugin-skill-studio` and where its conte
 | `references/consolidation/execute-sources.json` | `references/_plugin-references.md#file-referencesconsolidationexecute-sourcesjson` |
 | `references/consolidation/git-matrix.json` | `references/_plugin-references.md#file-referencesconsolidationgit-matrixjson` |
 | `references/consolidation/git-sources.json` | `references/_plugin-references.md#file-referencesconsolidationgit-sourcesjson` |
+| `references/consolidation/handoff-matrix.json` | `references/_plugin-references.md#file-referencesconsolidationhandoff-matrixjson` |
+| `references/consolidation/handoff-sources.json` | `references/_plugin-references.md#file-referencesconsolidationhandoff-sourcesjson` |
 | `references/consolidation/lifecycle-matrix.json` | `references/_plugin-references.md#file-referencesconsolidationlifecycle-matrixjson` |
 | `references/consolidation/lifecycle-sources.json` | `references/_plugin-references.md#file-referencesconsolidationlifecycle-sourcesjson` |
 | `references/consolidation/plan-matrix.json` | `references/_plugin-references.md#file-referencesconsolidationplan-matrixjson` |
@@ -53,11 +55,13 @@ Every file and skill folder of `plugins/plugin-skill-studio` and where its conte
 | `references/consolidation/shared-debug-modes.json` | `references/_plugin-references.md#file-referencesconsolidationshared-debug-modesjson` |
 | `references/consolidation/shared-execute-modes.json` | `references/_plugin-references.md#file-referencesconsolidationshared-execute-modesjson` |
 | `references/consolidation/shared-git-modes.json` | `references/_plugin-references.md#file-referencesconsolidationshared-git-modesjson` |
+| `references/consolidation/shared-handoff-modes.json` | `references/_plugin-references.md#file-referencesconsolidationshared-handoff-modesjson` |
 | `references/consolidation/shared-plan-modes.json` | `references/_plugin-references.md#file-referencesconsolidationshared-plan-modesjson` |
 | `references/consolidation/shared-review-modes.json` | `references/_plugin-references.md#file-referencesconsolidationshared-review-modesjson` |
 | `references/consolidation/snapshots/auto-research/SKILL.md` | `references/_plugin-references.md#file-referencesconsolidationsnapshotsauto-researchskillmd` |
 | `references/consolidation/snapshots/skill-autoresearch/references/tasks-format.md` | `references/_plugin-references.md#file-referencesconsolidationsnapshotsskill-autoresearchreferencestasks-formatmd` |
 | `references/consolidation/snapshots/skill-autoresearch/SKILL.md` | `references/_plugin-references.md#file-referencesconsolidationsnapshotsskill-autoresearchskillmd` |
+| `references/consolidation/snapshots/sources/devsuite.devsuite-handoff.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesdevsuitedevsuite-handoffjson` |
 | `references/consolidation/snapshots/sources/plugin-eval.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesplugin-evaljson` |
 | `references/consolidation/snapshots/sources/studio.brainstorming.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudiobrainstormingjson` |
 | `references/consolidation/snapshots/sources/studio.catalog.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudiocatalogjson` |
@@ -76,6 +80,7 @@ Every file and skill folder of `plugins/plugin-skill-studio` and where its conte
 | `references/consolidation/snapshots/sources/studio.grill-me.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudiogrill-mejson` |
 | `references/consolidation/snapshots/sources/studio.grill-with-docs.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudiogrill-with-docsjson` |
 | `references/consolidation/snapshots/sources/studio.grilling.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudiogrillingjson` |
+| `references/consolidation/snapshots/sources/studio.handoff.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudiohandoffjson` |
 | `references/consolidation/snapshots/sources/studio.implement-spec.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudioimplement-specjson` |
 | `references/consolidation/snapshots/sources/studio.implement.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudioimplementjson` |
 | `references/consolidation/snapshots/sources/studio.import-gpt.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudioimport-gptjson` |
@@ -209,11 +214,6 @@ Every file and skill folder of `plugins/plugin-skill-studio` and where its conte
 | `skills/handle-host-boundaries/assets/wrp-icon-128.png` | `references/handle-host-boundaries.md#file-assetswrp-icon-128png` |
 | `skills/handle-host-boundaries/assets/wrp-icon-256.png` | `references/handle-host-boundaries.md#file-assetswrp-icon-256png` |
 | `skills/handle-host-boundaries/SKILL.md` | `references/handle-host-boundaries.md` |
-| `skills/handoff` | `references/handoff.md` |
-| `skills/handoff/agents/openai.yaml` | `references/handoff.md#file-agentsopenaiyaml` |
-| `skills/handoff/assets/wrp-icon-128.png` | `references/handoff.md#file-assetswrp-icon-128png` |
-| `skills/handoff/assets/wrp-icon-256.png` | `references/handoff.md#file-assetswrp-icon-256png` |
-| `skills/handoff/SKILL.md` | `references/handoff.md` |
 | `skills/improve-codebase-architecture` | `references/improve-codebase-architecture.md` |
 | `skills/improve-codebase-architecture/agents/openai.yaml` | `references/improve-codebase-architecture.md#file-agentsopenaiyaml` |
 | `skills/improve-codebase-architecture/assets/wrp-icon-128.png` | `references/improve-codebase-architecture.md#file-assetswrp-icon-128png` |
@@ -412,6 +412,14 @@ Every file and skill folder of `plugins/plugin-skill-studio` and where its conte
 | `skills/studio-git/modes/safety/scripts/classify_git_command.py` | `references/studio-git.md#file-modessafetyscriptsclassify_git_commandpy` |
 | `skills/studio-git/modes/worktree.md` | `references/studio-git.md#file-modesworktreemd` |
 | `skills/studio-git/SKILL.md` | `references/studio-git.md` |
+| `skills/studio-handoff` | `references/studio-handoff.md` |
+| `skills/studio-handoff/agents/openai.yaml` | `references/studio-handoff.md#file-agentsopenaiyaml` |
+| `skills/studio-handoff/assets/devsuite-handoff-icon.png` | `references/studio-handoff.md#file-assetsdevsuite-handoff-iconpng` |
+| `skills/studio-handoff/assets/wrp-icon-128.png` | `references/studio-handoff.md#file-assetswrp-icon-128png` |
+| `skills/studio-handoff/assets/wrp-icon-256.png` | `references/studio-handoff.md#file-assetswrp-icon-256png` |
+| `skills/studio-handoff/modes/handoff.md` | `references/studio-handoff.md#file-modeshandoffmd` |
+| `skills/studio-handoff/modes/resume.md` | `references/studio-handoff.md#file-modesresumemd` |
+| `skills/studio-handoff/SKILL.md` | `references/studio-handoff.md` |
 | `skills/studio-plan` | `references/studio-plan.md` |
 | `skills/studio-plan/agents/openai.yaml` | `references/studio-plan.md#file-agentsopenaiyaml` |
 | `skills/studio-plan/assets/wayfinder-wrp-icon-128.png` | `references/studio-plan.md#file-assetswayfinder-wrp-icon-128png` |
@@ -570,12 +578,13 @@ Every file and skill folder of `plugins/plugin-skill-studio` and where its conte
 | `src/eval/plugin-eval/evaluators/typescript.js` | companion `plugin-skill-studio-source`: `references/_plugin-src-part01.md#file-srcevalplugin-evalevaluatorstypescriptjs` |
 | `src/eval/plugin-eval/index.js` | companion `plugin-skill-studio-source`: `references/_plugin-src-part01.md#file-srcevalplugin-evalindexjs` |
 | `src/eval/plugin-eval/lib/files.js` | companion `plugin-skill-studio-source`: `references/_plugin-src-part01.md#file-srcevalplugin-evallibfilesjs` |
-| `src/eval/plugin-eval/lib/frontmatter.js` | companion `plugin-skill-studio-source`: `references/_plugin-src-part01.md#file-srcevalplugin-evallibfrontmatterjs` |
-| `src/eval/plugin-eval/lib/tokens.js` | companion `plugin-skill-studio-source`: `references/_plugin-src-part01.md#file-srcevalplugin-evallibtokensjs` |
+| `src/eval/plugin-eval/lib/frontmatter.js` | `references/_plugin-src-part02.md#file-srcevalplugin-evallibfrontmatterjs` |
+| `src/eval/plugin-eval/lib/tokens.js` | `references/_plugin-src-part02.md#file-srcevalplugin-evallibtokensjs` |
 | `src/eval/plugin-eval/renderers/html.js` | `references/_plugin-src-part02.md#file-srcevalplugin-evalrenderershtmljs` |
 | `src/eval/plugin-eval/renderers/index.js` | `references/_plugin-src-part02.md#file-srcevalplugin-evalrenderersindexjs` |
 | `src/eval/plugin-eval/renderers/markdown.js` | `references/_plugin-src-part02.md#file-srcevalplugin-evalrenderersmarkdownjs` |
 | `src/eval/static.mjs` | `references/_plugin-src-part02.md#file-srcevalstaticmjs` |
+| `src/markdown.mjs` | `references/_plugin-src-part02.md#file-srcmarkdownmjs` |
 | `src/registry.mjs` | `references/_plugin-src-part02.md#file-srcregistrymjs` |
 | `src/services/catalog.mjs` | `references/_plugin-src-part02.md#file-srcservicescatalogmjs` |
 | `src/services/evidence.mjs` | `references/_plugin-src-part02.md#file-srcservicesevidencemjs` |
@@ -589,37 +598,42 @@ Every file and skill folder of `plugins/plugin-skill-studio` and where its conte
 | `src/services/risk.mjs` | `references/_plugin-src-part02.md#file-srcservicesriskmjs` |
 | `SUPPORT.md` | `references/_plugin.md#file-supportmd` |
 | `TERMS.md` | `references/_plugin.md#file-termsmd` |
-| `tests/autoresearch.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsautoresearchtestmjs` |
-| `tests/boundary-language.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsboundary-languagetestmjs` |
-| `tests/build-text-members.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsbuild-text-memberstestmjs` |
-| `tests/claude-eval.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsclaude-evaltestmjs` |
-| `tests/consolidation-triggers.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsconsolidation-triggerstestmjs` |
-| `tests/consolidation.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsconsolidationtestmjs` |
-| `tests/conversion.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsconversiontestmjs` |
-| `tests/debug-consolidation.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsdebug-consolidationtestmjs` |
-| `tests/desktop-routing.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsdesktop-routingtestmjs` |
-| `tests/desktop.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsdesktoptestmjs` |
-| `tests/eval-context.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testseval-contexttestmjs` |
-| `tests/eval.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsevaltestmjs` |
-| `tests/evaluation-limits.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsevaluation-limitstestmjs` |
-| `tests/execute-consolidation.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsexecute-consolidationtestmjs` |
-| `tests/git-consolidation.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsgit-consolidationtestmjs` |
-| `tests/install-review.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsinstall-reviewtestmjs` |
-| `tests/installed-inventory.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsinstalled-inventorytestmjs` |
-| `tests/installed-release.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsinstalled-releasetestmjs` |
-| `tests/installed-resolver.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsinstalled-resolvertestmjs` |
-| `tests/integration.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsintegrationtestmjs` |
-| `tests/inventory-versions.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsinventory-versionstestmjs` |
-| `tests/plan-consolidation.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsplan-consolidationtestmjs` |
-| `tests/plugin-eval.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsplugin-evaltestmjs` |
-| `tests/plugin-studio.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsplugin-studiotestmjs` |
-| `tests/powershell-download-review.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testspowershell-download-reviewtestmjs` |
-| `tests/registry-line-endings.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsregistry-line-endingstestmjs` |
-| `tests/review-consolidation.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsreview-consolidationtestmjs` |
-| `tests/services.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsservicestestmjs` |
-| `tests/test_capture_inventory_versions.py` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-teststest_capture_inventory_versionspy` |
-| `tests/test_native_component_inventory.py` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-teststest_native_component_inventorypy` |
-| `tests/test_native_vendor_evidence.py` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-teststest_native_vendor_evidencepy` |
+| `tests/authorization-boundaries.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testsauthorization-boundariestestmjs` |
+| `tests/autoresearch.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testsautoresearchtestmjs` |
+| `tests/boundary-language.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testsboundary-languagetestmjs` |
+| `tests/build-text-members.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testsbuild-text-memberstestmjs` |
+| `tests/claude-eval.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testsclaude-evaltestmjs` |
+| `tests/consolidation-triggers.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testsconsolidation-triggerstestmjs` |
+| `tests/consolidation.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testsconsolidationtestmjs` |
+| `tests/conversion.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testsconversiontestmjs` |
+| `tests/debug-consolidation.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testsdebug-consolidationtestmjs` |
+| `tests/desktop-routing.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testsdesktop-routingtestmjs` |
+| `tests/desktop.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testsdesktoptestmjs` |
+| `tests/eval-context.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testseval-contexttestmjs` |
+| `tests/eval.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testsevaltestmjs` |
+| `tests/evaluation-limits.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testsevaluation-limitstestmjs` |
+| `tests/execute-consolidation.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testsexecute-consolidationtestmjs` |
+| `tests/git-consolidation.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testsgit-consolidationtestmjs` |
+| `tests/handoff-consolidation.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testshandoff-consolidationtestmjs` |
+| `tests/install-review.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testsinstall-reviewtestmjs` |
+| `tests/installed-inventory.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testsinstalled-inventorytestmjs` |
+| `tests/installed-release.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testsinstalled-releasetestmjs` |
+| `tests/installed-resolver.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testsinstalled-resolvertestmjs` |
+| `tests/integration.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testsintegrationtestmjs` |
+| `tests/inventory-versions.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testsinventory-versionstestmjs` |
+| `tests/package-security.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testspackage-securitytestmjs` |
+| `tests/plan-consolidation.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testsplan-consolidationtestmjs` |
+| `tests/plugin-eval.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testsplugin-evaltestmjs` |
+| `tests/plugin-studio.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testsplugin-studiotestmjs` |
+| `tests/powershell-download-review.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testspowershell-download-reviewtestmjs` |
+| `tests/registry-line-endings.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testsregistry-line-endingstestmjs` |
+| `tests/review-consolidation.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testsreview-consolidationtestmjs` |
+| `tests/services.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testsservicestestmjs` |
+| `tests/test_capture_inventory_versions.py` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-teststest_capture_inventory_versionspy` |
+| `tests/test_native_component_inventory.py` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-teststest_native_component_inventorypy` |
+| `tests/test_native_vendor_evidence.py` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part02.md#file-teststest_native_vendor_evidencepy` |
+| `tests/test_package.py` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part02.md#file-teststest_packagepy` |
+| `tests/workspace-skill-installer.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part02.md#file-testsworkspace-skill-installertestmjs` |
 | `THIRD_PARTY_NOTICES.md` | `references/_plugin.md#file-third_party_noticesmd` |
 | `tools/capture-inventory-versions.py` | companion `plugin-skill-studio-source`: `references/_plugin-tools.md#file-toolscapture-inventory-versionspy` |
 | `tools/matt/package_plugin.py` | companion `plugin-skill-studio-source`: `references/_plugin-tools.md#file-toolsmattpackage_pluginpy` |

@@ -50,7 +50,7 @@ class ContractTests(unittest.TestCase):
     def test_native_manifest_apps_and_no_duplicate_runtime(self):
         manifest = json.loads((ROOT / ".codex-plugin/plugin.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["name"], "winrecoveryproject-devsuite")
-        self.assertEqual(manifest["version"], "0.7.0")
+        self.assertEqual(manifest["version"], "0.8.0")
         self.assertEqual(manifest["interface"]["developerName"], "Zilvereyes")
         self.assertLessEqual(len(manifest["interface"]["shortDescription"]), 30)
         self.assertLessEqual(len(manifest["interface"]["defaultPrompt"]), 3)
@@ -135,11 +135,13 @@ class ContractTests(unittest.TestCase):
 import argparse
 import json
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -241,6 +243,7 @@ class CoordinatorTests(unittest.TestCase):
             root = Path(directory)
             subprocess.run(["git", "init", "--quiet", str(root)], check=True, capture_output=True)
             (root / "AGENTS.md").write_text("# Existing project instructions\n", encoding="utf-8")
+            (root / ".gitignore").write_text("build/\n", encoding="utf-8")
             def operation(action, apply=False):
                 return project.project_operation(argparse.Namespace(action=action, apply=apply,
                     project_root=str(root), project_id="fixture", project_name="Fixture", task_prefix="FX",
@@ -251,12 +254,125 @@ class CoordinatorTests(unittest.TestCase):
             operation("init", True)
             self.assertEqual(state.list_board(root)["activeCount"], 0)
             self.assertIn("devsuite-planning", (root / "AGENTS.md").read_text(encoding="utf-8"))
+            self.assertIn("build/", (root / ".gitignore").read_text(encoding="utf-8"))
             operation("deactivate", True)
             with self.assertRaises(state.BoardError):
                 state.list_board(root)
             self.assertIn("Existing project instructions", (root / "AGENTS.md").read_text(encoding="utf-8"))
+            self.assertIn("build/", (root / ".gitignore").read_text(encoding="utf-8"))
             operation("reactivate", True)
             self.assertEqual(state.list_board(root)["activeCount"], 0)
+            self.assertIn("build/", (root / ".gitignore").read_text(encoding="utf-8"))
+
+    @unittest.skipUnless(shutil.which("git"), "Git is needed for the project lifecycle boundary")
+    def test_lifecycle_rejects_linked_repository_documents(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            root = base / "repo"
+            root.mkdir()
+            subprocess.run(["git", "init", "--quiet", str(root)], check=True, capture_output=True)
+            external = base / "outside.txt"
+            external.write_text("host-only bytes\n", encoding="utf-8")
+            expected = external.read_bytes()
+            args = argparse.Namespace(
+                action="init",
+                apply=False,
+                project_root=str(root),
+                project_id="fixture",
+                project_name="Fixture",
+                task_prefix="FX",
+                confirm_project_id="fixture",
+                confirm_legacy_runtime_stopped=False,
+            )
+
+            for name in ("AGENTS.md", ".gitignore"):
+                linked = root / name
+                try:
+                    linked.symlink_to(external)
+                except (NotImplementedError, OSError) as error:
+                    self.skipTest(f"file symlinks are unavailable: {error}")
+                for apply in (False, True):
+                    with self.subTest(name=name, apply=apply):
+                        args.apply = apply
+                        with self.assertRaisesRegex(
+                            project.LifecycleError, "symlink, junction, or reparse point"
+                        ):
+                            project.project_operation(args)
+                        self.assertTrue(linked.is_symlink())
+                        self.assertEqual(external.read_bytes(), expected)
+                        self.assertFalse((root / ".codex").exists())
+                linked.unlink()
+
+    @unittest.skipUnless(shutil.which("git"), "Git is needed for the project lifecycle boundary")
+    def test_every_lifecycle_action_rejects_linked_documents(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            root = base / "repo"
+            root.mkdir()
+            subprocess.run(["git", "init", "--quiet", str(root)], check=True, capture_output=True)
+            board = root / ".codex/coordination"
+            board.mkdir(parents=True)
+            (board / "project.yaml").write_text(MARKER, encoding="utf-8")
+            external = base / "outside.txt"
+            external.write_text("host-only bytes\n", encoding="utf-8")
+            expected = external.read_bytes()
+
+            for action in ("deactivate", "migrate", "reactivate", "purge"):
+                for name in ("AGENTS.md", ".gitignore"):
+                    linked = root / name
+                    try:
+                        linked.symlink_to(external)
+                    except (NotImplementedError, OSError) as error:
+                        self.skipTest(f"file symlinks are unavailable: {error}")
+                    with self.subTest(action=action, name=name):
+                        args = argparse.Namespace(
+                            action=action,
+                            apply=False,
+                            project_root=str(root),
+                            project_id=None,
+                            project_name=None,
+                            task_prefix=None,
+                            confirm_project_id="fixture",
+                            confirm_legacy_runtime_stopped=False,
+                        )
+                        with self.assertRaisesRegex(
+                            project.LifecycleError, "symlink, junction, or reparse point"
+                        ):
+                            project.project_operation(args)
+                        self.assertTrue(linked.is_symlink())
+                        self.assertEqual(external.read_bytes(), expected)
+                    linked.unlink()
+
+    def test_document_reader_rejects_linked_ancestor(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            root = base / "repo"
+            external = base / "outside"
+            root.mkdir()
+            external.mkdir()
+            (external / "AGENTS.md").write_text("host-only bytes\n", encoding="utf-8")
+            linked = root / "linked"
+            try:
+                linked.symlink_to(external, target_is_directory=True)
+            except (NotImplementedError, OSError) as error:
+                self.skipTest(f"directory symlinks are unavailable: {error}")
+
+            with self.assertRaisesRegex(project.LifecycleError, "document ancestor"):
+                project._read_document(
+                    linked / "AGENTS.md", project_root=root, required=False
+                )
+            self.assertTrue(linked.is_symlink())
+            self.assertEqual(
+                (external / "AGENTS.md").read_text(encoding="utf-8"),
+                "host-only bytes\n",
+            )
+
+    def test_windows_reparse_metadata_is_linklike(self):
+        metadata = SimpleNamespace(
+            st_mode=stat.S_IFREG,
+            st_file_attributes=project.FILE_ATTRIBUTE_REPARSE_POINT,
+        )
+        self.assertTrue(project._metadata_is_linklike(metadata))
 
     @unittest.skipUnless(shutil.which("git"), "Git is needed for the migration boundary")
     def test_legacy_migration_preserves_history_and_disables(self):
@@ -401,7 +517,7 @@ if __name__ == "__main__":
 ## File: `tests/test_execute_consolidation.py`
 
 ```python
-"""Union guarantee for the consolidated devsuite-implement skill (shared with Plugin-Skill-Studio studio-execute)."""
+"""Union and pinned-source guarantees for the consolidated devsuite-implement skill."""
 from __future__ import annotations
 
 import hashlib
@@ -418,10 +534,11 @@ from tests.test_review_consolidation import check_matrix, read_json  # noqa: E40
 CONSOLIDATION = ROOT / "references" / "consolidation"
 MODES = ROOT / "skills" / "devsuite-implement" / "modes"
 SHARED = ("execute.md", "subagent.md", "implement.md", "spec-run.md", "parallel.md", "durable.md",
-          "subagent/scripts/review-package", "subagent/scripts/sdd-workspace", "subagent/scripts/task-brief")
+          "subagent/scripts/review-package", "subagent/scripts/sdd-artifact",
+          "subagent/scripts/sdd-workspace", "subagent/scripts/task-brief")
 
 class ExecuteConsolidationTests(unittest.TestCase):
-    def test_shared_execute_modes_match_hashes(self):
+    def test_shared_execute_modes_match_pinned_hashes(self):
         pinned = read_json(CONSOLIDATION / "shared-execute-modes.json")["files"]
         for name in SHARED:
             self.assertIn(name, pinned)
@@ -689,6 +806,237 @@ class GitConsolidationTests(unittest.TestCase):
         for request, mode in (("fix this merge conflict", "conflicts"), ("block a force push to main", "safety")):
             result = route(request)
             self.assertEqual((result["skill"], result["mode"]), ("devsuite-git", mode), request)
+
+if __name__ == "__main__":
+    unittest.main()
+```
+
+## File: `tests/test_git_safety.py`
+
+```python
+"""Regression contract for the installed destructive-Git safety hook."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPTS = ROOT / "skills" / "devsuite-git" / "modes" / "safety" / "scripts"
+HOOK = SCRIPTS / "block-dangerous-git.sh"
+CLASSIFIER = SCRIPTS / "classify_git_command.py"
+
+spec = importlib.util.spec_from_file_location("git_safety_classifier", CLASSIFIER)
+classifier = importlib.util.module_from_spec(spec)
+assert spec.loader is not None
+spec.loader.exec_module(classifier)
+
+class GitSafetyClassifierTests(unittest.TestCase):
+    def test_equivalent_destructive_forms_require_review(self):
+        commands = [
+            "git clean --force -d",
+            "git -C repo --no-pager clean -df",
+            "git branch --delete --force old-topic",
+            "git branch -df old-topic",
+            "git checkout -- .",
+            "git checkout --pathspec-from-file=paths.txt",
+            "git restore --worktree :/",
+            "git restore --pathspec-from-file=paths.txt",
+            "git --git-dir=.git reset HEAD --hard",
+            "git push origin +main:main",
+            "git push origin main --force-with-lease",
+            "git push origin --delete obsolete",
+            "git -c alias.nuke='reset --hard' nuke",
+            "git -c alias.first=second -c alias.second='clean -f' first",
+            "git -c core.pager='git clean -f' log",
+            "git unknown-user-alias",
+            "git status && git clean -f",
+            "git status\ngit clean --for -d",
+            "env LC_ALL=C git -C repo push -f origin main",
+            "env GIT_PAGER='git clean -f' git log",
+            "GIT_PAGER='git clean -f' git log",
+            "bash -c 'git branch -D old-topic'",
+            "/usr/lib/git-core/git-clean --force -d",
+            "git submodule foreach 'git clean -f'",
+        ]
+        for command in commands:
+            with self.subTest(command=command):
+                decision, reason = classifier.classify_command(command)
+                self.assertEqual(decision, classifier.REVIEW)
+                self.assertTrue(reason)
+
+    def test_ordinary_commands_remain_allowed(self):
+        commands = [
+            "git status",
+            "git -C repo --no-pager diff --cached",
+            "git push origin feature",
+            "git branch --delete merged-topic",
+            "git checkout feature",
+            "git restore --staged README.md",
+            "git -c color.ui=false log -1",
+            "git -c core.filemode=false status",
+            "git -c alias.st=status st",
+            "git status && git diff",
+            "echo 'git clean -f'",
+        ]
+        for command in commands:
+            with self.subTest(command=command):
+                decision, reason = classifier.classify_command(command)
+                self.assertEqual(decision, classifier.ALLOW)
+                self.assertIsNone(reason)
+
+    def test_payload_validation_rejects_unsafe_state(self):
+        malformed = [
+            "",
+            "not-json",
+            "[]",
+            "{}",
+            '{"tool_input":null}',
+            '{"tool_input":{}}',
+            '{"tool_input":{"command":17}}',
+            '{"tool_input":{"command":""}}',
+        ]
+        for payload in malformed:
+            with self.subTest(payload=payload):
+                with self.assertRaises(classifier.ClassificationError):
+                    classifier.command_from_hook_payload(payload)
+
+    def test_dynamic_or_unparsed_commands_require_review(self):
+        commands = [
+            "git clean \"$FLAGS\"",
+            "$(printf git) clean -f",
+            "eval 'git clean -f'",
+            "if git clean -f; then echo removed; fi",
+            "git status 'unterminated",
+        ]
+        for command in commands:
+            with self.subTest(command=command):
+                self.assertEqual(classifier.classify_command(command)[0], classifier.REVIEW)
+
+class InstalledGitSafetyHookTests(unittest.TestCase):
+    @staticmethod
+    def invoke(payload: object) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            ["bash", str(HOOK)],
+            input=json.dumps(payload),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+
+    def test_hook_blocks_destructive_and_malformed_payloads(self):
+        destructive = self.invoke({"tool_input": {"command": "git clean --force -d"}})
+        self.assertEqual(destructive.returncode, 2)
+        self.assertIn("BLOCKED", destructive.stderr)
+
+        malformed = subprocess.run(
+            ["bash", str(HOOK)],
+            input="not-json",
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+        self.assertEqual(malformed.returncode, 2)
+        self.assertIn("BLOCKED", malformed.stderr)
+
+    def test_hook_allows_safe_git_command(self):
+        safe = self.invoke({"tool_input": {"command": "git status"}})
+        self.assertEqual(safe.returncode, 0)
+
+    def test_missing_classifier_blocks(self):
+        with tempfile.TemporaryDirectory() as directory:
+            isolated_hook = Path(directory) / HOOK.name
+            shutil.copyfile(HOOK, isolated_hook)
+            result = subprocess.run(
+                ["bash", str(isolated_hook)],
+                input=json.dumps({"tool_input": {"command": "git status"}}),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=False,
+            )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("missing or unreadable", result.stderr)
+
+if __name__ == "__main__":
+    unittest.main()
+```
+
+## File: `tests/test_handoff_consolidation.py`
+
+```python
+"""Union guarantee for devsuite-handoff and its modes shared with Plugin-Skill-Studio studio-handoff."""
+from __future__ import annotations
+
+import hashlib
+import re
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from runtime.routing import route  # noqa: E402
+from tests.test_review_consolidation import check_matrix, read_json  # noqa: E402
+
+CONSOLIDATION = ROOT / "references" / "consolidation"
+SKILL = ROOT / "skills" / "devsuite-handoff"
+MODES = SKILL / "modes"
+
+class HandoffConsolidationTests(unittest.TestCase):
+    def test_shared_handoff_modes_match_hashes(self):
+        pinned = read_json(CONSOLIDATION / "shared-handoff-modes.json")["files"]
+        self.assertEqual(set(pinned), {"handoff.md", "resume.md"})
+        for name, digest in pinned.items():
+            data = (MODES / name).read_text(encoding="utf-8").replace("\r\n", "\n").encode("utf-8")
+            self.assertEqual(hashlib.sha256(data).hexdigest(), digest, name)
+
+    def test_shared_handoff_modes_have_no_package_links(self):
+        for name in read_json(CONSOLIDATION / "shared-handoff-modes.json")["files"]:
+            text = re.sub(r'<a id="[^"]*"></a>', "", (MODES / name).read_text(encoding="utf-8"))
+            self.assertNotRegex(text, r"\]\(\.\./|skills/|studio-|devsuite-|policy\.md", name)
+
+    def test_handoff_matrix_union(self):
+        matrix = read_json(CONSOLIDATION / "handoff-matrix.json")
+        self.assertEqual(check_matrix(matrix), [])
+        self.assertFalse([e["id"] for e in matrix["entries"] if e.get("status") == "dropped"])
+        self.assertEqual({s["id"] for s in matrix["sources"]},
+                         {"studio.handoff", "devsuite.devsuite-handoff",
+                          "codex-dev-workflows.session-handoff", "codex-dev-workflows.resume-interrupted-task"})
+
+    def test_handoff_triggers_route_to_their_mode(self):
+        matrix = read_json(CONSOLIDATION / "handoff-matrix.json")
+        misses = []
+        for entry in matrix["entries"]:
+            target = entry.get("target") or ""
+            if entry["kind"] != "trigger" or "skills/devsuite-handoff/SKILL.md#mode-" not in target:
+                continue
+            want = target.split("#mode-", 1)[1]
+            result = route(entry["text"])
+            if (result["skill"], result["mode"]) != ("devsuite-handoff", want):
+                misses.append(f"{entry['id']}: got {result['skill']}/{result['mode']}, want devsuite-handoff/{want}")
+        self.assertEqual(misses, [])
+
+    def test_handoff_requests_route_to_devsuite_handoff(self):
+        for request, mode in (("save progress", "handoff"), ("write a portable markdown handoff", "handoff"),
+                              ("resume the interrupted work", "resume"), ("genoptag det afbrudte arbejde", "resume")):
+            result = route(request)
+            self.assertEqual((result["skill"], result["mode"]), ("devsuite-handoff", mode), request)
+
+    def test_guide_keeps_package_specific_contract(self):
+        text = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+        for phrase in ("[process jobs](../devsuite-jobs/SKILL.md)", "[Codex Tasks](../devsuite-tasks/SKILL.md)",
+                       "never restart from a missing receipt alone", "Zilvereyes Context Handoff"):
+            self.assertIn(phrase, text)
+        for mode in ("handoff", "resume"):
+            self.assertIn(f'<a id="mode-{mode}"></a>', text)
 
 if __name__ == "__main__":
     unittest.main()
@@ -1105,4 +1453,233 @@ class RuntimeTests(unittest.TestCase):
             self.assertEqual(route.returncode, 0)
             self.assertFalse((Path(directory) / "should-not-run").exists())
             self.assertFalse(json.loads(route.stdout)["executionAuthorized"])
+```
+
+## File: `tests/test_sdd_artifacts.py`
+
+```python
+"""Security regressions for private, link-safe SDD artifacts."""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+import subprocess
+import stat
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPTS = ROOT / "skills" / "devsuite-implement" / "modes" / "subagent" / "scripts"
+WORKSPACE = SCRIPTS / "sdd-workspace"
+TASK_BRIEF = SCRIPTS / "task-brief"
+REVIEW_PACKAGE = SCRIPTS / "review-package"
+ARTIFACT = SCRIPTS / "sdd-artifact"
+
+class SddArtifactTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory(prefix="devsuite-sdd-")
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.repo = self.root / "repo"
+        self.repo.mkdir()
+        self.host_temp = self.root / "host-temp"
+        self.host_temp.mkdir()
+        self.environment = os.environ.copy()
+        self.environment.update({
+            "TMPDIR": str(self.host_temp),
+            "TMP": str(self.host_temp),
+            "TEMP": str(self.host_temp),
+        })
+        self.git("init", "-q")
+        self.git("config", "user.name", "DevSuite Tests")
+        self.git("config", "user.email", "devsuite@example.invalid")
+        self.plan = self.repo / "plan.md"
+        self.plan.write_text(
+            "# Plan\n\n## Task 1\nFirst requirement.\n\n## Task 2\nSecond requirement.\n",
+            encoding="utf-8",
+        )
+
+    def git(self, *arguments: str) -> str:
+        result = subprocess.run(
+            ["git", *arguments], cwd=self.repo, check=True, capture_output=True, text=True
+        )
+        return result.stdout.strip()
+
+    def run_script(self, script: Path, *arguments: object) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            ["bash", str(script), *(str(value) for value in arguments)],
+            cwd=self.repo,
+            env=self.environment,
+            capture_output=True,
+            text=True,
+        )
+
+    def workspace(self) -> Path:
+        result = self.run_script(WORKSPACE, self.plan)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return Path(result.stdout.strip())
+
+    def commit_range(self) -> tuple[str, str]:
+        self.git("add", "plan.md")
+        self.git("commit", "-q", "-m", "base")
+        base = self.git("rev-parse", "HEAD")
+        (self.repo / "change.txt").write_text("reviewed change\n", encoding="utf-8")
+        self.git("add", "change.txt")
+        self.git("commit", "-q", "-m", "change")
+        return base, self.git("rev-parse", "HEAD")
+
+    def test_workspace_is_stable_private_and_repository_scoped(self):
+        first = self.workspace()
+        second = self.workspace()
+        self.assertEqual(first, second)
+        self.assertTrue(first.is_dir())
+        self.assertEqual(os.path.commonpath((first, self.host_temp)), str(self.host_temp))
+        self.assertNotEqual(os.path.commonpath((first, self.repo)), str(self.repo))
+        self.assertFalse((self.repo / ".skillquiver").exists())
+        if os.name == "posix":
+            self.assertEqual(stat.S_IMODE(first.stat().st_mode) & 0o077, 0)
+
+    def test_repository_local_temporary_root_is_rejected(self):
+        unsafe_temp = self.repo / "attacker-temp"
+        unsafe_temp.mkdir()
+        environment = self.environment.copy()
+        environment.update({
+            "TMPDIR": str(unsafe_temp),
+            "TMP": str(unsafe_temp),
+            "TEMP": str(unsafe_temp),
+        })
+        result = subprocess.run(
+            [sys.executable, str(ARTIFACT), "workspace", str(self.repo.resolve()), "plan-abc"],
+            env=environment,
+            capture_output=True,
+            text=True,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("must be outside the repository", result.stderr)
+
+    @unittest.skipIf(os.name == "nt", "Windows reparse coverage uses a junction below")
+    def test_repository_symlink_cannot_alias_the_temporary_root(self):
+        outside_temp = self.root / "outside-temp"
+        outside_temp.mkdir()
+        unsafe_alias = self.repo / "attacker-temp"
+        unsafe_alias.symlink_to(outside_temp, target_is_directory=True)
+        environment = self.environment.copy()
+        environment["TMPDIR"] = str(unsafe_alias)
+        result = subprocess.run(
+            [sys.executable, str(ARTIFACT), "workspace", str(self.repo.resolve()), "plan-abc"],
+            env=environment,
+            capture_output=True,
+            text=True,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("must be outside the repository", result.stderr)
+
+    @unittest.skipIf(os.name == "nt", "Windows reparse coverage uses a junction below")
+    def test_linked_repository_parent_is_rejected_without_touching_target(self):
+        target = self.root / "outside"
+        target.mkdir()
+        marker = target / "marker.txt"
+        marker.write_text("unchanged\n", encoding="utf-8")
+        (self.repo / ".skillquiver").symlink_to(target, target_is_directory=True)
+        result = self.run_script(WORKSPACE, self.plan)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(marker.read_text(encoding="utf-8"), "unchanged\n")
+        self.assertFalse((target / "sdd").exists())
+
+    @unittest.skipIf(os.name == "nt", "Windows reparse coverage uses a junction below")
+    def test_linked_legacy_gitignore_is_rejected_without_truncation(self):
+        legacy = self.repo / ".skillquiver" / "sdd"
+        legacy.mkdir(parents=True)
+        target = self.root / "outside-gitignore"
+        target.write_text("keep me\n", encoding="utf-8")
+        (legacy / ".gitignore").symlink_to(target)
+        result = self.run_script(WORKSPACE, self.plan)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(target.read_text(encoding="utf-8"), "keep me\n")
+
+    @unittest.skipIf(os.name == "nt", "Windows reparse coverage uses a junction below")
+    def test_linked_task_leaf_and_explicit_output_are_rejected(self):
+        workspace = self.workspace()
+        target = self.root / "outside-brief"
+        target.write_text("keep me\n", encoding="utf-8")
+        linked_default = workspace / "task-1-brief.md"
+        linked_default.symlink_to(target)
+        default_result = self.run_script(TASK_BRIEF, self.plan, 1)
+        self.assertNotEqual(default_result.returncode, 0)
+        self.assertEqual(target.read_text(encoding="utf-8"), "keep me\n")
+
+        linked_default.unlink()
+        explicit = self.root / "explicit-brief.md"
+        explicit.symlink_to(target)
+        explicit_result = self.run_script(TASK_BRIEF, self.plan, 1, explicit)
+        self.assertNotEqual(explicit_result.returncode, 0)
+        self.assertEqual(target.read_text(encoding="utf-8"), "keep me\n")
+
+        outside_directory = self.root / "outside-directory"
+        outside_directory.mkdir()
+        linked_parent = self.root / "linked-parent"
+        linked_parent.symlink_to(outside_directory, target_is_directory=True)
+        parent_result = self.run_script(
+            TASK_BRIEF, self.plan, 1, linked_parent / "brief.md"
+        )
+        self.assertNotEqual(parent_result.returncode, 0)
+        self.assertFalse((outside_directory / "brief.md").exists())
+
+    def test_non_numeric_task_number_cannot_change_the_output_path(self):
+        result = self.run_script(TASK_BRIEF, self.plan, "../outside")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("TASK_NUMBER must contain only decimal digits", result.stderr)
+        self.assertFalse(list(self.host_temp.rglob("task-*")))
+
+    @unittest.skipIf(os.name == "nt", "Windows reparse coverage uses a junction below")
+    def test_linked_review_leaf_is_rejected_without_truncation(self):
+        base, head = self.commit_range()
+        workspace = self.workspace()
+        target = self.root / "outside-review"
+        target.write_text("keep me\n", encoding="utf-8")
+        output = workspace / f"review-{base[:7]}..{head[:7]}.diff"
+        output.symlink_to(target)
+        result = self.run_script(REVIEW_PACKAGE, self.plan, base, head)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(target.read_text(encoding="utf-8"), "keep me\n")
+
+    def test_legitimate_brief_and_review_outputs_remain_available(self):
+        brief_result = self.run_script(TASK_BRIEF, self.plan, 2)
+        self.assertEqual(brief_result.returncode, 0, brief_result.stderr)
+        brief = self.workspace() / "task-2-brief.md"
+        self.assertEqual(brief.read_text(encoding="utf-8"), "## Task 2\nSecond requirement.\n")
+
+        base, head = self.commit_range()
+        review_result = self.run_script(REVIEW_PACKAGE, self.plan, base, head)
+        self.assertEqual(review_result.returncode, 0, review_result.stderr)
+        review = self.workspace() / f"review-{base[:7]}..{head[:7]}.diff"
+        content = review.read_text(encoding="utf-8")
+        self.assertIn(f"# Review package: {base}..{head}", content)
+        self.assertIn("change.txt", content)
+        self.assertIn("reviewed change", content)
+
+    @unittest.skipUnless(os.name == "nt", "Windows-only junction regression")
+    def test_windows_repository_junction_is_rejected(self):
+        target = self.root / "outside-junction"
+        target.mkdir()
+        junction = self.repo / ".skillquiver"
+        created = subprocess.run(
+            ["cmd", "/c", "mklink", "/J", str(junction), str(target)],
+            capture_output=True,
+            text=True,
+        )
+        if created.returncode:
+            self.skipTest(f"junction creation unavailable: {created.stderr or created.stdout}")
+        result = subprocess.run(
+            [sys.executable, str(ARTIFACT), "workspace", str(self.repo.resolve()), "plan-abc"],
+            env=self.environment,
+            capture_output=True,
+            text=True,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(list(target.iterdir()), [])
+
+if __name__ == "__main__":
+    unittest.main()
 ```

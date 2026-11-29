@@ -19,6 +19,55 @@ try {
       if(($attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0){throw 'Reparse-point paths are refused; use a physical local directory'}
     }
   }
+  function New-PrivateAcl([bool]$container){
+    $user=[Security.Principal.WindowsIdentity]::GetCurrent().User
+    $system=New-Object Security.Principal.SecurityIdentifier('S-1-5-18')
+    if($container){$security=New-Object Security.AccessControl.DirectorySecurity}else{$security=New-Object Security.AccessControl.FileSecurity}
+    $security.SetOwner($user);$security.SetAccessRuleProtection($true,$false)
+    foreach($sid in @($user,$system)){
+      if($container){
+        $inheritance=[Security.AccessControl.InheritanceFlags]::ContainerInherit -bor [Security.AccessControl.InheritanceFlags]::ObjectInherit
+        $rule=New-Object Security.AccessControl.FileSystemAccessRule($sid,[Security.AccessControl.FileSystemRights]::FullControl,$inheritance,[Security.AccessControl.PropagationFlags]::None,[Security.AccessControl.AccessControlType]::Allow)
+      }else{
+        $rule=New-Object Security.AccessControl.FileSystemAccessRule($sid,[Security.AccessControl.FileSystemRights]::FullControl,[Security.AccessControl.AccessControlType]::Allow)
+      }
+      $null=$security.AddAccessRule($rule)
+    }
+    return $security
+  }
+  function Assert-PrivateAcl([Security.AccessControl.FileSystemSecurity]$security,[bool]$container){
+    $user=[Security.Principal.WindowsIdentity]::GetCurrent().User
+    if(-not $security.AreAccessRulesProtected){throw 'Capture output must use a protected private DACL'}
+    if(($security.GetOwner([Security.Principal.SecurityIdentifier])).Value -ne $user.Value){throw 'Capture output must be owned by the current user'}
+    $allowed=@($user.Value,'S-1-5-18');$userFullControl=$false
+    foreach($rule in $security.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier])){
+      if($rule.IdentityReference.Value -notin $allowed -or $rule.AccessControlType -ne [Security.AccessControl.AccessControlType]::Allow){throw 'Capture output DACL grants access to an unsupported principal'}
+      $fullControl=($rule.FileSystemRights -band [Security.AccessControl.FileSystemRights]::FullControl) -eq [Security.AccessControl.FileSystemRights]::FullControl
+      $inheritsFiles=($rule.InheritanceFlags -band [Security.AccessControl.InheritanceFlags]::ObjectInherit) -ne 0
+      $inheritsDirectories=($rule.InheritanceFlags -band [Security.AccessControl.InheritanceFlags]::ContainerInherit) -ne 0
+      if($rule.IdentityReference.Value -eq $user.Value -and $fullControl -and (-not $container -or ($inheritsFiles -and $inheritsDirectories))){$userFullControl=$true}
+    }
+    if(-not $userFullControl){throw 'Capture output DACL must grant the current user required full control'}
+  }
+  function Initialize-PrivateCaptureDirectory([string]$directory){
+    Assert-LocalPath $directory
+    $directory=[IO.Path]::GetFullPath($directory)
+    if(-not [IO.Directory]::Exists($directory)){
+      $parent=[IO.Path]::GetDirectoryName($directory)
+      if(-not $parent){throw 'Capture directory must have a local parent'}
+      $null=[IO.Directory]::CreateDirectory($parent)
+      Assert-LocalPath $directory
+      $null=[IO.Directory]::CreateDirectory($directory,(New-PrivateAcl $true))
+    }
+    Assert-LocalPath $directory
+    $sections=[Security.AccessControl.AccessControlSections]::Access -bor [Security.AccessControl.AccessControlSections]::Owner
+    Assert-PrivateAcl ([IO.Directory]::GetAccessControl($directory,$sections)) $true
+    return $directory
+  }
+  function Open-PrivateNewFile([string]$file){
+    Assert-LocalPath $file
+    return New-Object IO.FileStream -ArgumentList @($file,[IO.FileMode]::CreateNew,[Security.AccessControl.FileSystemRights]::Write,[IO.FileShare]::None,4096,[IO.FileOptions]::None,(New-PrivateAcl $false))
+  }
   function Get-Sha([string]$file){
     Assert-LocalPath $file
     $sha=[Security.Cryptography.SHA256]::Create();$stream=[IO.File]::OpenRead($file)
@@ -52,9 +101,6 @@ public static class StudioDesktop {
  [DllImport("user32.dll")] public static extern IntPtr GetAncestor(IntPtr h,uint flags);
  [DllImport("user32.dll")] public static extern IntPtr WindowFromPoint(POINT point);
  [DllImport("user32.dll")] public static extern bool GetLastInputInfo(ref LASTINPUTINFO info);
- [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y);
- [DllImport("user32.dll")] public static extern bool GetPhysicalCursorPos(out POINT point);
- [DllImport("user32.dll")] public static extern void mouse_event(uint flags,uint x,uint y,uint data,UIntPtr extra);
  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h,int mode);
  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
  [DllImport("user32.dll")] public static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
@@ -94,7 +140,7 @@ public static class StudioDesktop {
   }
   function Save-NewJson($value,[string]$file){
     $bytes=[Text.Encoding]::UTF8.GetBytes(($value|ConvertTo-Json -Depth 10))
-    $stream=[IO.File]::Open($file,[IO.FileMode]::CreateNew)
+    $stream=Open-PrivateNewFile $file
     try{$stream.Write($bytes,0,$bytes.Length)}finally{$stream.Dispose()}
   }
   $result=[ordered]@{ok=$true;action=$request.action;backend='local-windows-gdi-user32';inputSent=$false}
@@ -143,16 +189,15 @@ public static class StudioDesktop {
     }
     'capture' {
       $bounds=Get-Bounds;$tick=Get-Tick
-      Assert-LocalPath $request.directory
-      $null=[IO.Directory]::CreateDirectory($request.directory)
+      $directory=Initialize-PrivateCaptureDirectory ([string]$request.directory)
       $stem='studio-desktop-'+[Guid]::NewGuid().ToString('N')
-      $image=Join-Path $request.directory ($stem+'.png');$receipt=$image+'.json'
+      $image=Join-Path $directory ($stem+'.png');$receipt=$image+'.json'
       $bitmap=New-Object Drawing.Bitmap($bounds.width,$bounds.height);$graphics=[Drawing.Graphics]::FromImage($bitmap)
       try{
         $graphics.CopyFromScreen($bounds.left,$bounds.top,0,0,$bitmap.Size,[Drawing.CopyPixelOperation]::SourceCopy)
         $after=Get-Bounds
         if(($bounds|ConvertTo-Json -Compress) -ne ($after|ConvertTo-Json -Compress) -or (Get-Tick) -ne $tick){throw 'Target or input changed during capture; retry observation'}
-        $stream=[IO.File]::Open($image,[IO.FileMode]::CreateNew)
+        $stream=Open-PrivateNewFile $image
         try{$bitmap.Save($stream,[Drawing.Imaging.ImageFormat]::Png)}finally{$stream.Dispose()}
       }finally{$graphics.Dispose();$bitmap.Dispose()}
       $snapshot=[ordered]@{kind='studio-desktop-snapshot';at=[DateTimeOffset]::UtcNow.ToString('o');scope=$request.scope;bounds=$bounds;lastInputTick=$tick;imagePath=$image;imageSha256=(Get-Sha $image);receiptPath=$receipt}
@@ -184,22 +229,62 @@ public static class StudioDesktop {
       }finally{$g.Dispose();$current.Dispose();$old.Dispose()}
       $point=New-Object StudioDesktop+POINT;$point.X=$bounds.left+$x;$point.Y=$bounds.top+$y
       if([StudioDesktop]::GetAncestor([StudioDesktop]::WindowFromPoint($point),2) -ne [IntPtr]([long]$request.scope.windowHandle)){throw 'Point is occluded by another window'}
-      if((Get-Tick) -ne $snapshot.lastInputTick){throw 'Input occurred before cursor movement; reobserve'}
-      if(-not [StudioDesktop]::SetCursorPos($point.X,$point.Y)){throw 'Cursor positioning failed'}
-      $cursorMoved=$true
-      $physical=New-Object StudioDesktop+POINT
-      if(-not [StudioDesktop]::GetPhysicalCursorPos([ref]$physical) -or $physical.X -ne $point.X -or $physical.Y -ne $point.Y){throw 'Physical cursor does not match target pixels'}
+      if((Get-Tick) -ne $snapshot.lastInputTick){throw 'Input occurred before target binding; reobserve'}
+      Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes,WindowsBase
+      function Get-UiaPath($element,$root){
+        $path=New-Object Collections.Generic.List[object]
+        for($depth=0;$depth -lt 128 -and $null -ne $element;$depth++){
+          $path.Add($element)
+          if([Windows.Automation.Automation]::Compare($element,$root)){return @($path.ToArray())}
+          try{$element=[Windows.Automation.TreeWalker]::RawViewWalker.GetParent($element)}
+          catch{throw 'UI Automation target became unavailable; no input sent'}
+        }
+        throw 'Point is not bound to the authorized window; no input sent'
+      }
+      $hwnd=[IntPtr]([long]$request.scope.windowHandle)
+      $root=[Windows.Automation.AutomationElement]::FromHandle($hwnd)
+      $uiaPoint=[System.Windows.Point]::new([double]$point.X,[double]$point.Y)
+      $element=[Windows.Automation.AutomationElement]::FromPoint($uiaPoint)
+      $path=@(Get-UiaPath $element $root)
+      $operation=$null;$pattern=$null
+      if($request.action -eq 'click'){
+        foreach($candidate in $path){
+          if(-not $candidate.Current.IsEnabled){continue}
+          $candidatePattern=$null
+          if($candidate.TryGetCurrentPattern([Windows.Automation.InvokePattern]::Pattern,[ref]$candidatePattern)){$operation='invoke';$pattern=$candidatePattern;break}
+          if($candidate.TryGetCurrentPattern([Windows.Automation.TogglePattern]::Pattern,[ref]$candidatePattern)){$operation='toggle';$pattern=$candidatePattern;break}
+          if($candidate.TryGetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern,[ref]$candidatePattern)){$operation='select';$pattern=$candidatePattern;break}
+          if($candidate.TryGetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern,[ref]$candidatePattern)){
+            $pattern=$candidatePattern
+            if($pattern.Current.ExpandCollapseState -eq [Windows.Automation.ExpandCollapseState]::Expanded){$operation='collapse'}else{$operation='expand'}
+            break
+          }
+          if($candidate.TryGetCurrentPattern([Windows.Automation.LegacyIAccessiblePattern]::Pattern,[ref]$candidatePattern)){$operation='default';$pattern=$candidatePattern;break}
+        }
+        if($null -eq $operation){throw 'Point has no supported UI Automation click action; no input sent'}
+      }else{
+        $delta=[int]$request.delta;if($delta -eq 0 -or [Math]::Abs($delta) -gt 720){throw 'Invalid scroll amount'}
+        foreach($candidate in $path){
+          $candidatePattern=$null
+          if($candidate.TryGetCurrentPattern([Windows.Automation.ScrollPattern]::Pattern,[ref]$candidatePattern) -and $candidatePattern.Current.VerticallyScrollable){$pattern=$candidatePattern;break}
+        }
+        if($null -eq $pattern){throw 'Point has no vertically scrollable UI Automation ancestor; no input sent'}
+        $operation='scroll';$scrollSteps=[int][Math]::Ceiling([Math]::Abs($delta)/120.0)
+        if($delta -gt 0){$scrollAmount=[Windows.Automation.ScrollAmount]::SmallDecrement}else{$scrollAmount=[Windows.Automation.ScrollAmount]::SmallIncrement}
+      }
       $after=Get-Bounds
       if(($bounds|ConvertTo-Json -Compress) -ne ($after|ConvertTo-Json -Compress)){throw 'Window moved before input'}
       if((Get-Tick) -ne $snapshot.lastInputTick){throw 'Input occurred before mouse button/wheel input; reobserve'}
-      if([StudioDesktop]::GetAncestor([StudioDesktop]::WindowFromPoint($point),2) -ne [IntPtr]([long]$request.scope.windowHandle)){throw 'Point became occluded before input'}
-      if($request.action -eq 'click'){
-        [StudioDesktop]::mouse_event(2,0,0,0,[UIntPtr]::Zero);$inputSent=$true
-        [StudioDesktop]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
-      }else{
-        $delta=[int]$request.delta;if($delta -eq 0 -or [Math]::Abs($delta) -gt 720){throw 'Invalid scroll amount'}
-        $data=[BitConverter]::ToUInt32([BitConverter]::GetBytes($delta),0)
-        [StudioDesktop]::mouse_event(0x0800,0,0,$data,[UIntPtr]::Zero);$inputSent=$true
+      if([StudioDesktop]::GetAncestor([StudioDesktop]::WindowFromPoint($point),2) -ne $hwnd){throw 'Point became occluded before input'}
+      $inputSent=$true
+      switch($operation){
+        'invoke' {$pattern.Invoke()}
+        'toggle' {$pattern.Toggle()}
+        'select' {$pattern.Select()}
+        'expand' {$pattern.Expand()}
+        'collapse' {$pattern.Collapse()}
+        'default' {$pattern.DoDefaultAction()}
+        'scroll' {for($step=0;$step -lt $scrollSteps;$step++){$pattern.Scroll([Windows.Automation.ScrollAmount]::NoAmount,$scrollAmount)}}
       }
       $result.inputSent=$true;$result.cursorMoved=$cursorMoved;$result.refreshRequired=$true;$result.point=@($x,$y)
     }

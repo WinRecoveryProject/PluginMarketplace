@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 import os
+import secrets
 import stat
 import sys
 import zipfile
@@ -22,10 +23,53 @@ from validate_plugin import (  # noqa: E402
 
 FIXED_TIME = (1980, 1, 1, 0, 0, 0)
 MAX_ARCHIVE = 100 * 1000 * 1000
+TEMPORARY_ATTEMPTS = 128
 
 
 def archive_size_within_limit(size: int) -> bool:
     return 0 <= size <= MAX_ARCHIVE
+
+
+def _create_temporary_archive(parent: Path) -> tuple[int, Path]:
+    flags = os.O_RDWR | os.O_CREAT | os.O_EXCL
+    for optional_flag in ("O_CLOEXEC", "O_NOFOLLOW", "O_BINARY"):
+        flags |= getattr(os, optional_flag, 0)
+    for _ in range(TEMPORARY_ATTEMPTS):
+        temporary = parent / f".plugin-package-{secrets.token_hex(16)}.tmp"
+        try:
+            return os.open(temporary, flags, 0o600), temporary
+        except FileExistsError:
+            continue
+    raise FileExistsError("could not claim a unique temporary archive path")
+
+
+def _same_file(left: os.stat_result, right: os.stat_result) -> bool:
+    return left.st_dev == right.st_dev and left.st_ino == right.st_ino
+
+
+def _unlink_owned_temporary(temporary: Path, owned: os.stat_result) -> None:
+    try:
+        current = os.lstat(temporary)
+    except FileNotFoundError:
+        return
+    if _same_file(current, owned):
+        temporary.unlink()
+
+
+def _publish_new_archive(temporary: Path, output: Path, owned: os.stat_result) -> None:
+    try:
+        current = os.lstat(temporary)
+    except FileNotFoundError as exc:
+        raise RuntimeError("temporary archive disappeared before publication") from exc
+    if not stat.S_ISREG(current.st_mode) or not _same_file(current, owned):
+        raise RuntimeError("temporary archive ownership changed before publication")
+    try:
+        os.link(temporary, output, follow_symlinks=False)
+    except FileExistsError as exc:
+        raise FileExistsError(f"refusing to replace existing output ZIP: {output}") from exc
+    published = os.lstat(output)
+    if not stat.S_ISREG(published.st_mode) or not _same_file(published, owned):
+        raise RuntimeError("published archive identity does not match the owned temporary file")
 
 
 def _collect(root: Path) -> tuple[list[str], list[str]]:
@@ -61,7 +105,8 @@ def _collect(root: Path) -> tuple[list[str], list[str]]:
 
 def build_archive(plugin_root: str, output_path: str, exclusions: list[str] | None = None) -> dict:
     root = Path(plugin_root).expanduser().resolve()
-    output = Path(output_path).expanduser().resolve()
+    requested_output = Path(output_path).expanduser()
+    output = requested_output.parent.resolve() / requested_output.name
     try:
         output.relative_to(root)
     except ValueError:
@@ -79,39 +124,53 @@ def build_archive(plugin_root: str, output_path: str, exclusions: list[str] | No
                 code = "mcp_configuration_excluded" if excluded == ".mcp.json" else "app_configuration_excluded"
                 raise ValueError(f"{code}: Skills-only ZIP must not include {excluded}")
     output.parent.mkdir(parents=True, exist_ok=True)
-    temporary = output.with_name(output.name + ".tmp")
+    descriptor, temporary = _create_temporary_archive(output.parent)
+    owned = os.fstat(descriptor)
     try:
-        with zipfile.ZipFile(temporary, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
-            for rel in directories:
-                info = zipfile.ZipInfo(rel, FIXED_TIME)
-                info.create_system = 3
-                info.external_attr = (stat.S_IFDIR | 0o755) << 16
-                archive.writestr(info, b"")
-            for rel in files:
-                path = root.joinpath(*rel.split("/"))
-                info = zipfile.ZipInfo(rel, FIXED_TIME)
-                info.create_system = 3
-                info.compress_type = zipfile.ZIP_DEFLATED
-                executable = bool(path.stat().st_mode & stat.S_IXUSR)
-                mode = 0o755 if executable else 0o644
-                info.external_attr = (stat.S_IFREG | mode) << 16
-                archive.writestr(info, path.read_bytes(), compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
-        if not archive_size_within_limit(temporary.stat().st_size):
-            raise ValueError(f"compressed ZIP exceeds 100 MB: {temporary.stat().st_size}")
-        temporary.replace(output)
+        with os.fdopen(descriptor, "w+b") as destination:
+            descriptor = -1
+            with zipfile.ZipFile(destination, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+                for rel in directories:
+                    info = zipfile.ZipInfo(rel, FIXED_TIME)
+                    info.create_system = 3
+                    info.external_attr = (stat.S_IFDIR | 0o755) << 16
+                    archive.writestr(info, b"")
+                for rel in files:
+                    path = root.joinpath(*rel.split("/"))
+                    info = zipfile.ZipInfo(rel, FIXED_TIME)
+                    info.create_system = 3
+                    info.compress_type = zipfile.ZIP_DEFLATED
+                    executable = bool(path.stat().st_mode & stat.S_IXUSR)
+                    mode = 0o755 if executable else 0o644
+                    info.external_attr = (stat.S_IFREG | mode) << 16
+                    archive.writestr(info, path.read_bytes(), compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+            destination.flush()
+            os.fsync(destination.fileno())
+            completed = os.fstat(destination.fileno())
+            if not _same_file(completed, owned):
+                raise RuntimeError("temporary archive descriptor identity changed while writing")
+            owned = completed
+            archive_size = owned.st_size
+            if not archive_size_within_limit(archive_size):
+                raise ValueError(f"compressed ZIP exceeds 100 MB: {archive_size}")
+            destination.seek(0)
+            digest = hashlib.sha256()
+            for chunk in iter(lambda: destination.read(1024 * 1024), b""):
+                digest.update(chunk)
+            _publish_new_archive(temporary, output, owned)
     finally:
-        if temporary.exists():
-            temporary.unlink()
-    digest = hashlib.sha256(output.read_bytes()).hexdigest()
+        if descriptor >= 0:
+            os.close(descriptor)
+        _unlink_owned_temporary(temporary, owned)
     return {
         "ok": True,
         "outputPath": str(output),
-        "sha256": digest,
+        "sha256": digest.hexdigest(),
         "version": report["version"],
         "architecture": report["architecture"],
         "skills": len(report["skills"]),
         "entries": len(directories) + len(files),
-        "bytes": output.stat().st_size,
+        "bytes": archive_size,
         "exclusions": report["exclusions"],
     }
 
