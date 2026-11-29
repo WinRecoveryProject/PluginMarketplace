@@ -13,14 +13,14 @@
     },
     {
       "name": "plugin-skill-studio",
-      "version": "0.3.33",
+      "version": "0.9.0",
       "description": "Self-contained local plugin and skill creation, discovery, evidence, evaluation, risk review, conversion and deterministic packaging. Host execution capabilities and explicit public lookups remain separate.",
       "source": "./plugins/plugin-skill-studio",
       "strict": false
     },
     {
       "name": "powershell-workbench",
-      "version": "0.9.0-beta.6",
+      "version": "0.9.0-beta.7",
       "description": "Portable PowerShell and mixed-language scaffolding, refactoring, discovery, agent harnesses, game tooling, and opt-in quality workflows.",
       "source": "./plugins/powershell-workbench",
       "strict": false
@@ -41,28 +41,28 @@
     },
     {
       "name": "codex-dev-workflows",
-      "version": "0.4.2",
-      "description": "Reusable software-development workflows and platform guidance for Codex.",
+      "version": "0.4.2-wrp.2",
+      "description": "Standalone software-development workflows and platform guidance for coding agents. For WinRecoveryProject work, prefer winrecoveryproject-devsuite.",
       "source": "./plugins/codex-dev-workflows",
       "strict": false
     },
     {
       "name": "codex-engineering-guardrails",
       "version": "1.1.1",
-      "description": "Skills-only bundle for scoped software implementation and independent code verification in Codex.",
+      "description": "Skills-only bundle for scoped software implementation and independent code verification.",
       "source": "./plugins/codex-engineering-guardrails",
       "strict": false
     },
     {
       "name": "coderabbit",
       "version": "1.1.7-wrp.1",
-      "description": "AI-powered code review in Codex, powered by CodeRabbit.",
+      "description": "AI-powered code review, powered by CodeRabbit.",
       "source": "./plugins/coderabbit",
       "strict": false
     },
     {
       "name": "winrecoveryproject-devsuite",
-      "version": "0.2.7",
+      "version": "0.7.0",
       "description": "Local workflows for planning, implementation, debugging, review, tests, quality and handoff in Claude Code.",
       "source": "./claude-plugins/winrecoveryproject-devsuite"
     },
@@ -77,6 +77,12 @@
       "version": "1.2.3",
       "description": "Connect Claude Code on a local desktop to the existing WinRecoveryProject OneDrive MCP server.",
       "source": "./claude-plugins/onedrive"
+    },
+    {
+      "name": "cloudstorage-portal",
+      "version": "0.9.15",
+      "description": "Coordinate Dropbox, Google Drive and OneDrive in Claude through the connectors you have already authorized, with one skill layer for search, reading, organizing, sharing and transfers.",
+      "source": "./claude-plugins/cloudstorage-portal"
     },
     {
       "name": "vercel-plugin",

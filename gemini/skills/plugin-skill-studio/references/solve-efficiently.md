@@ -1,6 +1,6 @@
 # Skill: solve-efficiently
 
-- Plugin: `plugin-skill-studio` (0.3.33)
+- Plugin: `plugin-skill-studio` (0.9.0)
 - Source: `plugins/plugin-skill-studio/skills/solve-efficiently/SKILL.md`
 
 > Routes multi-module work with progressive discovery, matched effort, and context economy. Use when boundaries are unclear, context must stay small, or a durable project map is needed.
@@ -18,7 +18,7 @@ Optimize for a correct, verified outcome per unit of context. Never reduce token
 Before acting, name four things in one compact checkpoint: required outcome; request mode (answer, diagnose, change, or monitor); constraints and state that must be preserved; evidence that would prove completion. Mode rules:
 
 - **Answer**: inspect enough evidence to respond; mutate nothing.
-- **Diagnose**: isolate the cause; invoke diagnose-systematically when reproduction or causality is non-trivial. Do not implement unless asked — diagnosis stays investigation-only at every intensity.
+- **Diagnose**: isolate the cause; invoke `studio-debug` (diagnose mode) when reproduction or causality is non-trivial. Do not implement unless asked — diagnosis stays investigation-only at every intensity.
 - **Change**: implement, verify, hand off.
 - **Monitor**: observe until the terminal condition or a real blocker.
 - Mixed modes keep their order: diagnose before changing, then verify.
@@ -55,7 +55,7 @@ Bound trust: every graph result is a navigation candidate, never behavioral proo
 - **Direct**: one obvious low-risk action with a clear check. No plan, no delegation.
 - **Focused**: one component and its nearest tests. Inspect, change, verify — no durable state or coordination overhead.
 - **Cross-cutting**: behavior crosses modules, tools, or external state. Keep a short plan, one observable outcome per step; re-evaluate when evidence changes the path.
-- **Durable**: work spans turns, risks context compaction, must be resumable, or needs independently reviewable evidence — invoke execute-durably before starting. Do not create durable state for work checkable in one pass.
+- **Durable**: work spans turns, risks context compaction, must be resumable, or needs independently reviewable evidence — invoke studio-execute durable mode before starting. Do not create durable state for work checkable in one pass.
 
 ##### Focused fast path
 
@@ -66,13 +66,13 @@ When the request names a bounded behavior, the module is easy to locate, and nea
 - For defects, read root `REPRODUCTION*`, `ISSUE*`, `BUG*` files first; then read only referenced or identifier-matched files while reproducing. Prefer a direct language-level reproduction over dynamically quoted shell scripts; a shell-quoting mistake is not architectural ambiguity — retry the narrow command.
 - Do not repeat unchanged searches, re-read unchanged files, rerun green commands for reassurance, run unrelated test frameworks because the repo is small, or clean caches unless a failing check makes it material.
 
-Route by domain: UI creation, redesign, or design-quality claims → design-ui before implementing; browser behavior evidence → automate-ui; non-trivial defect or performance regression with undemonstrated cause → diagnose-systematically first. When any specialized installed skill directly matches the task, use it rather than reproducing its domain guidance here.
+Route by domain: UI creation, redesign, or design-quality claims → design-ui before implementing; browser behavior evidence → automate-ui; non-trivial defect or performance regression with undemonstrated cause → `studio-debug` (diagnose mode) first. When any specialized installed skill directly matches the task, use it rather than reproducing its domain guidance here.
 
 ##### Delegation
 
-Delegate only when two or more genuinely independent units exist, boundaries are clear, and the independent outputs plausibly repay coordination cost — otherwise work solo and say why. Cap workers at min(available capacity − 1, 3, independent ready units); parallel writes only for disjoint owned paths, coupled edits stay under one owner. Delegation contract and worker report requirements: see execute-durably section 4.
+Delegate only when two or more genuinely independent units exist, boundaries are clear, and the independent outputs plausibly repay coordination cost — otherwise work solo and say why. Cap workers at min(available capacity − 1, 3, independent ready units); parallel writes only for disjoint owned paths, coupled edits stay under one owner. Delegation contract and worker report requirements: see studio-execute durable mode section 4.
 
-Route by shape: parallel dispatch across independent problem domains → dispatching-parallel-agents; serial, review-gated execution of a written implementation plan → subagent-driven-development.
+Route by shape: parallel dispatch across independent problem domains → studio-execute parallel mode; serial, review-gated execution of a written implementation plan → subagent-driven-development.
 
 #### 4. Execute the smallest coherent change
 
@@ -82,7 +82,7 @@ Design before code: default to the design that keeps the next change cheap; take
 
 #### 5. Verify before claiming
 
-Run the smallest meaningful check first, then broader checks in proportion to risk. Inspection, static checks, build success, behavioral tests, and runtime validation are distinct; none proves the others. Never say a command passed unless it ran in the current work — record the exact command, exit code, and decisive output lines. Report missing dependencies, skips, timeouts, and untested surfaces as unverified. For a separate completion audit, invoke verify-work.
+Run the smallest meaningful check first, then broader checks in proportion to risk. Inspection, static checks, build success, behavioral tests, and runtime validation are distinct; none proves the others. Never say a command passed unless it ran in the current work — record the exact command, exit code, and decisive output lines. Report missing dependencies, skips, timeouts, and untested surfaces as unverified. For a separate completion audit, invoke studio-review verify mode.
 
 #### 6. Hand off compactly
 

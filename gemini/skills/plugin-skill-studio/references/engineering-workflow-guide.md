@@ -1,6 +1,6 @@
 # Skill: engineering-workflow-guide
 
-- Plugin: `plugin-skill-studio` (0.3.33)
+- Plugin: `plugin-skill-studio` (0.9.0)
 - Source: `plugins/plugin-skill-studio/skills/engineering-workflow-guide/SKILL.md`
 
 > Route engineering, AI/ML, cognitive, or productivity tasks to the narrowest effective specialist skill. Use when a task spans planning, implementation, debugging, review, architecture, research, setup, AI modeling, data remediation, or autonomous goals, when the user asks what to do next, or when unsure which workflow fits — even if they don't explicitly name a skill. Do NOT use when the specific specialist skill is already obvious and unambiguous.
@@ -39,11 +39,11 @@ Centrally analyze tasks, classify developer intent, and route engineering workfl
     ┌──────────────────────┼──────────────────────┐
     ▼                      ▼                      ▼
 [ Discovery & Plan ]   [ Code & Architecture ]   [ AI, ML & Automation ]
-- `grill-with-docs`    - `implement`             - `ai-engineering`
-- `to-spec`            - `code-review`           - `ai-data-remediation`
-- `to-tickets`         - `diagnosing-bugs`       - `ml-best-practices`
-- `wayfinder`          - `domain-modeling`       - `j-space`
-- `prototype`          - `setup-ts-deep-modules` - `goal`
+- `studio-plan` (interview mode)    - `studio-execute` (implement mode)             - `ai-engineering`
+- `studio-plan` (spec mode)            - `studio-review` (code mode)           - `ai-data-remediation`
+- `studio-plan` (tickets mode)         - `studio-debug` (loop mode) - `ml-best-practices`
+- `studio-plan` (map mode)          - `domain-modeling`       - `j-space`
+- `prototype`          - `setup-ts-deep-modules` - `studio-plan` (goal mode)
                            │
                            ▼
 ┌────────────────────────────────────────────────────────┐
@@ -61,13 +61,13 @@ Centrally analyze tasks, classify developer intent, and route engineering workfl
 
 | Lifecycle Scenario | Canonical Route Pipeline |
 |---|---|
-| **Fuzzy Greenfield Feature** | `grill-with-docs` $\rightarrow$ `to-spec` $\rightarrow$ `to-tickets` $\rightarrow$ `implement` |
-| **Hard Bug or Regression** | `diagnosing-bugs` $\rightarrow$ `tdd` |
-| **Pull Request Review** | `code-review` (Two-axis: Standards & Spec) |
+| **Fuzzy Greenfield Feature** | `studio-plan` (interview mode) $\rightarrow$ `studio-plan` (spec mode) $\rightarrow$ `studio-plan` (tickets mode) $\rightarrow$ `studio-execute` (implement mode) |
+| **Hard Bug or Regression** | `studio-debug` (loop mode) $\rightarrow$ `tdd` |
+| **Pull Request Review** | `studio-review` (code mode) (Two-axis: Standards & Spec) |
 | **Deep Module Restructuring** | `improve-codebase-architecture` $\rightarrow$ `setup-ts-deep-modules` |
-| **Large Multi-Session Map** | `wayfinder` $\rightarrow$ `to-spec` $\rightarrow$ `to-tickets` |
+| **Large Multi-Session Map** | `studio-plan` (map mode) $\rightarrow$ `studio-plan` (spec mode) $\rightarrow$ `studio-plan` (tickets mode) |
 | **Deep Multi-Step Reasoning** | `j-space` (Cognitive registers & seam audits) |
-| **Autonomous Unattended Goal** | `goal` (7-part prompt contract) |
+| **Autonomous Unattended Goal** | `studio-plan` (goal mode) (7-part prompt contract) |
 | **Production ML / LLM System** | `ai-engineering` $\rightarrow$ `ml-best-practices` |
 | **Self-Healing Data Pipeline** | `ai-data-remediation` |
 | **Long-Form Writing & Essays** | `writing-fragments` $\rightarrow$ `writing-shape` / `writing-beats` |
@@ -188,25 +188,25 @@ Use one primary skill by default. Add another only for a distinct phase.
 
 ##### Discovery and planning
 
-- `grill-with-docs`: Use when a plan or design needs a focused interview and the resulting domain terms or architectural decisions should be captured in project documentation as they are resolved.
-- `grill-me`: Use when a plan, design, requirement, or decision needs a focused interview to expose ambiguity, missing constraints, trade-offs, or weak assumptions before execution.
-- `grilling`: Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases.
-- `to-spec`: Use when the current conversation and repository context are sufficient to synthesize a buildable specification without another interview, including implementation and testing decisions.
-- `to-tickets`: Use when an approved plan, spec, or current conversation should be decomposed into ordered tracer-bullet implementation tickets with explicit dependencies on the configured tracker.
-- `wayfinder`: Use when a goal is too large or uncertain for one agent session and needs a shared map of decision tickets, blockers, claims, and resolved context across multiple sessions.
+- `studio-plan` (interview mode): Use when a plan or design needs a focused interview and the resulting domain terms or architectural decisions should be captured in project documentation as they are resolved.
+- `studio-plan` (interview mode): Use when a plan, design, requirement, or decision needs a focused interview to expose ambiguity, missing constraints, trade-offs, or weak assumptions before execution.
+- `studio-plan` (interview mode): Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases.
+- `studio-plan` (spec mode): Use when the current conversation and repository context are sufficient to synthesize a buildable specification without another interview, including implementation and testing decisions.
+- `studio-plan` (tickets mode): Use when an approved plan, spec, or current conversation should be decomposed into ordered tracer-bullet implementation tickets with explicit dependencies on the configured tracker.
+- `studio-plan` (map mode): Use when a goal is too large or uncertain for one agent session and needs a shared map of decision tickets, blockers, claims, and resolved context across multiple sessions.
 - `prototype`: Build a throwaway prototype to answer a design question. Use when the user wants to sanity-check whether a state model or logic feels right, or explore what a UI should look like.
 - `research`: Investigate a question against high-trust primary sources and capture the findings as a Markdown file in the repo. Use when the user wants a topic researched, docs or API facts gathered, or reading legwork delegated to a background agent.
-- `to-questionnaire`: Use when a decision, spec, or implementation question depends on facts only another stakeholder can provide and those unknowns should be turned into a precise questionnaire.
+- `studio-plan` (questions mode): Use when a decision, spec, or implementation question depends on facts only another stakeholder can provide and those unknowns should be turned into a precise questionnaire.
 - `workflow-designer`: Use when a recurring task, operational routine, content process, review loop, or personal/team workflow should be turned into an implementable specification with triggers, inputs, actions, human checkpoints, outputs, failure handling, and ownership.
 
 ##### Implementation and quality
 
-- `implement`: Use when a concrete spec, approved plan, or set of tickets is ready to implement and the task requires scoped code changes plus verification.
-- `implement-spec`: Use when a specification with associated task-graph tickets is ready to implement across multiple subagents or isolated branches, and the goal is a complete pull request on a single branch.
+- `studio-execute` (implement mode): Use when a concrete spec, approved plan, or set of tickets is ready to implement and the task requires scoped code changes plus verification.
+- `studio-execute` (spec-run mode): Use when a specification with associated task-graph tickets is ready to implement across multiple subagents or isolated branches, and the goal is a complete pull request on a single branch.
 - `tdd`: Use when implementing a feature or fixing a bug test-first with a red-green cycle, or when the task needs durable integration-style tests around public behavior.
-- `code-review`: Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes - Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating issue/spec asked for?). Runs both reviews in parallel sub-agents and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to "review since X".
-- `diagnosing-bugs`: Diagnosis loop for hard bugs and performance regressions. Use when the user says "diagnose"/"debug this", or reports something broken/throwing/failing/slow.
-- `resolving-merge-conflicts`: Use when you need to resolve an in-progress git merge/rebase conflict.
+- `studio-review` (code mode): Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes - Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating issue/spec asked for?). Runs both reviews in parallel sub-agents and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to "review since X".
+- `studio-debug` (loop mode): Diagnosis loop for hard bugs and performance regressions. Use when the user says "diagnose"/"debug this", or reports something broken/throwing/failing/slow.
+- `studio-git` (conflicts mode): Use when you need to resolve an in-progress git merge/rebase conflict.
 - `migrate-to-shoehorn`: Use when TypeScript tests rely on unsafe `as` or `as unknown as` assertions for fixtures and the user wants to migrate those test-only values to `@total-typescript/shoehorn` with explicit intent.
 
 ##### AI and Machine Learning
@@ -218,7 +218,7 @@ Use one primary skill by default. Add another only for a distinct phase.
 ##### Cognitive and Autonomous Orchestration
 
 - `j-space`: Operate the inner cognitive workspace for multi-step chained reasoning, long-horizon planning, calibrated confidence, three registers (inner/ledger/outer), and seam invariant audits.
-- `goal`: Synthesize high-leverage autonomous /goal prompts and contracts with observable done criteria, verified resource inventories, and terminal goal anchoring for unattended execution.
+- `studio-plan` (goal mode): Synthesize high-leverage autonomous /goal prompts and contracts with observable done criteria, verified resource inventories, and terminal goal anchoring for unattended execution.
 - `skill-conductor`: Full lifecycle management for agent skills (draft, test, review, improve, package) using the 10 canonical authoring principles and BinEval 5-dimension scoring.
 
 ##### Design and architecture
@@ -232,8 +232,8 @@ Use one primary skill by default. Add another only for a distinct phase.
 
 - `setup-engineering-workflows`: Use when repository workflows need explicit issue-tracker, triage-label, domain-document, or agent-instruction conventions before planning, triage, wayfinding, or ticket work can run reliably.
 - `setup-pre-commit`: Use when a JavaScript or TypeScript repository needs reliable pre-commit quality checks with Husky and lint-staged, while preserving the repository's package manager, formatter, existing hooks, and test/typecheck conventions.
-- `git-safety-guardrails`: Use when a repository needs explicit safeguards around destructive or irreversible Git operations, especially force pushes, hard resets, cleans, destructive restores, branch deletion, or history rewrites.
-- `triage`: Use when repository issues or external contribution requests need classification, verification, missing-information follow-up, rejection handling, or a durable agent-ready implementation brief.
+- `studio-git` (safety mode): Use when a repository needs explicit safeguards around destructive or irreversible Git operations, especially force pushes, hard resets, cleans, destructive restores, branch deletion, or history rewrites.
+- `studio-debug` (triage mode): Use when repository issues or external contribution requests need classification, verification, missing-information follow-up, rejection handling, or a durable agent-ready implementation brief.
 - `wizard`: Generate an interactive bash wizard that walks a human through steps only they can perform. Use when provisioning infrastructure, setting up credentials or CI secrets, walking an unfamiliar third-party dashboard, or running a one-off migration or cutover. Don't invoke this for steps the agent can perform itself.
 
 ##### Continuity and communication
@@ -293,7 +293,7 @@ When a user interacts with ChatGPT / Codex, follow this strict 4-step execution 
 
 ###### Step 4: Phase Handshake & Next Route
 - **Action**: Conclude each phase with a checkable completion bound and announce the subsequent phase in the lifecycle pipeline.
-- **Example**: After finishing `grill-with-docs`, announce transition to `to-spec`.
+- **Example**: After finishing `studio-plan` (interview mode), announce transition to `studio-plan` (spec mode).
 
 ---
 
@@ -301,11 +301,11 @@ When a user interacts with ChatGPT / Codex, follow this strict 4-step execution 
 
 | Scenario | Canonical Multi-Phase Pipeline | Phase Transition Trigger |
 |---|---|---|
-| **Greenfield Feature** | `grill-with-docs` ➔ `to-spec` ➔ `to-tickets` ➔ `implement` ➔ `code-review` | User approves spec & ticket graph |
-| **Bug / Regression** | `diagnosing-bugs` ➔ `tdd` ➔ `code-review` | Red failure reproduced & minimal repro isolated |
-| **Wide Refactoring** | `improve-codebase-architecture` ➔ `setup-ts-deep-modules` ➔ `code-review` | Visual architecture report approved |
-| **AI / ML Initiative** | `ai-engineering` ➔ `ml-best-practices` ➔ `code-review` | Naive baseline beaten & 95% CIs verified |
-| **Massive Initiative** | `wayfinder` ➔ `to-spec` ➔ `to-tickets` ➔ `implement-spec` | Fog cleared & frontier tickets claimed |
+| **Greenfield Feature** | `studio-plan` (interview mode) ➔ `studio-plan` (spec mode) ➔ `studio-plan` (tickets mode) ➔ `studio-execute` (implement mode) ➔ `studio-review` (code mode) | User approves spec & ticket graph |
+| **Bug / Regression** | `studio-debug` (loop mode) ➔ `tdd` ➔ `studio-review` (code mode) | Red failure reproduced & minimal repro isolated |
+| **Wide Refactoring** | `improve-codebase-architecture` ➔ `setup-ts-deep-modules` ➔ `studio-review` (code mode) | Visual architecture report approved |
+| **AI / ML Initiative** | `ai-engineering` ➔ `ml-best-practices` ➔ `studio-review` (code mode) | Naive baseline beaten & 95% CIs verified |
+| **Massive Initiative** | `studio-plan` (map mode) ➔ `studio-plan` (spec mode) ➔ `studio-plan` (tickets mode) ➔ `studio-execute` (spec-run mode) | Fog cleared & frontier tickets claimed |
 | **Long-Form Essay** | `writing-fragments` ➔ `writing-shape` ➔ `writing-beats` | Raw pile assembled & candidate openings chosen |
 
 ---
@@ -314,7 +314,7 @@ When a user interacts with ChatGPT / Codex, follow this strict 4-step execution 
 
 1. **No Phantom Skills**: ChatGPT must NEVER invent skill names not present in `references/catalog.md`.
 2. **No Unasked Scope Drift**: Implement strictly what the approved specification mandates.
-3. **No Blind Approvals**: If a requirement is missing or contradictory, halt and clarify with `grill-me` or `to-questionnaire`.
+3. **No Blind Approvals**: If a requirement is missing or contradictory, halt and clarify with `studio-plan` (interview mode) or `studio-plan` (questions mode).
 4. **Zero Leaked Secrets**: Never echo private API keys, tokens, or environment passwords.
 
 ### File: `references/routing-matrix.md`
@@ -327,43 +327,43 @@ This matrix maps common user prompts and engineering intents to the exact primar
 
 | User Intent / Phrasing | Primary Skill | Lifecycle Pipeline | Do NOT Use When |
 |---|---|---|---|
-| "Explore ideas", "Interview me", "Poke holes in my plan" | `grill-me` | `grill-me` ➔ `to-spec` | Requirements already formal & clear |
-| "Capture decisions into ADR", "Define domain terms" | `grill-with-docs` | `grill-with-docs` ➔ `to-spec` | Writing production application code |
-| "Write a technical spec", "Formalize requirements" | `to-spec` | `to-spec` ➔ `to-tickets` | Spec already written & approved |
-| "Break down into tickets", "Create task graph", "Tracer bullets" | `to-tickets` | `to-tickets` ➔ `implement` | Requirements ambiguous or unapproved |
-| "Ask stakeholder questions", "Async requirements survey" | `to-questionnaire` | `to-questionnaire` ➔ `to-spec` | Information already in repository |
-| "Quick prototype", "UI spike", "Throwaway exploration" | `prototype` | `prototype` ➔ `grill-with-docs` | Building permanent production features |
-| "Design operational process", "Write SOP", "Review loop" | `workflow-designer` | `workflow-designer` ➔ `to-spec` | One-off manual script execution |
-| "Research third-party API", "Investigate documentation" | `research` | `research` ➔ `to-spec` | Reading local project code files |
+| "Explore ideas", "Interview me", "Poke holes in my plan" | `studio-plan` (interview mode) | `studio-plan` (interview mode) ➔ `studio-plan` (spec mode) | Requirements already formal & clear |
+| "Capture decisions into ADR", "Define domain terms" | `studio-plan` (interview mode) | `studio-plan` (interview mode) ➔ `studio-plan` (spec mode) | Writing production application code |
+| "Write a technical spec", "Formalize requirements" | `studio-plan` (spec mode) | `studio-plan` (spec mode) ➔ `studio-plan` (tickets mode) | Spec already written & approved |
+| "Break down into tickets", "Create task graph", "Tracer bullets" | `studio-plan` (tickets mode) | `studio-plan` (tickets mode) ➔ `studio-execute` (implement mode) | Requirements ambiguous or unapproved |
+| "Ask stakeholder questions", "Async requirements survey" | `studio-plan` (questions mode) | `studio-plan` (questions mode) ➔ `studio-plan` (spec mode) | Information already in repository |
+| "Quick prototype", "UI spike", "Throwaway exploration" | `prototype` | `prototype` ➔ `studio-plan` (interview mode) | Building permanent production features |
+| "Design operational process", "Write SOP", "Review loop" | `workflow-designer` | `workflow-designer` ➔ `studio-plan` (spec mode) | One-off manual script execution |
+| "Research third-party API", "Investigate documentation" | `research` | `research` ➔ `studio-plan` (spec mode) | Reading local project code files |
 | "Define entity models", "Ubiquitous language", "CONTEXT.md" | `domain-modeling` | `domain-modeling` ➔ `codebase-design` | Generic database table migrations |
-| "Design deep modules", "Module interface seams", "Ousterhout" | `codebase-design` | `codebase-design` ➔ `implement` | Trivial one-line helper functions |
+| "Design deep modules", "Module interface seams", "Ousterhout" | `codebase-design` | `codebase-design` ➔ `studio-execute` (implement mode) | Trivial one-line helper functions |
 | "Audit codebase architecture", "Git churn hotspot analysis" | `improve-codebase-architecture` | `improve-codebase-architecture` ➔ `setup-ts-deep-modules` | Routine single-file bug fixing |
-| "TypeScript boundaries", "dependency-cruiser rules" | `setup-ts-deep-modules` | `setup-ts-deep-modules` ➔ `code-review` | Non-TypeScript codebases |
-| "Unsafe test typecasts", "Migrate to shoehorn" | `migrate-to-shoehorn` | `migrate-to-shoehorn` ➔ `code-review` | Production application types |
-| "Implement approved spec", "Code feature", "Build ticket" | `implement` | `implement` ➔ `code-review` | Requirements fuzzy or unapproved |
-| "Parallel subagents", "Isolated worktrees", "Multi-agent PR" | `implement-spec` | `implement-spec` ➔ `code-review` | Single developer / single-file edit |
-| "Test-driven development", "Red-green-refactor", "Write tests" | `tdd` | `tdd` ➔ `code-review` | Throwaway exploratory spikes |
-| "Diagnose bug", "Fix failing test", "Flaky CI", "Crash" | `diagnosing-bugs` | `diagnosing-bugs` ➔ `tdd` ➔ `code-review` | Trivial obvious syntax errors |
-| "Review PR", "Review branch diff", "Check standards" | `code-review` | `code-review` | Writing new code or diagnosing bugs |
-| "Merge conflict", "Rebase conflict", "Fix conflict markers" | `resolving-merge-conflicts` | `resolving-merge-conflicts` ➔ `code-review` | Routine safe git rebases without conflicts |
-| "Prevent force push", "Block dangerous git", "Hard reset guard" | `git-safety-guardrails` | `git-safety-guardrails` | Safe git status or log commands |
+| "TypeScript boundaries", "dependency-cruiser rules" | `setup-ts-deep-modules` | `setup-ts-deep-modules` ➔ `studio-review` (code mode) | Non-TypeScript codebases |
+| "Unsafe test typecasts", "Migrate to shoehorn" | `migrate-to-shoehorn` | `migrate-to-shoehorn` ➔ `studio-review` (code mode) | Production application types |
+| "Implement approved spec", "Code feature", "Build ticket" | `studio-execute` (implement mode) | `studio-execute` (implement mode) ➔ `studio-review` (code mode) | Requirements fuzzy or unapproved |
+| "Parallel subagents", "Isolated worktrees", "Multi-agent PR" | `studio-execute` (spec-run mode) | `studio-execute` (spec-run mode) ➔ `studio-review` (code mode) | Single developer / single-file edit |
+| "Test-driven development", "Red-green-refactor", "Write tests" | `tdd` | `tdd` ➔ `studio-review` (code mode) | Throwaway exploratory spikes |
+| "Diagnose bug", "Fix failing test", "Flaky CI", "Crash" | `studio-debug` (loop mode) | `studio-debug` (loop mode) ➔ `tdd` ➔ `studio-review` (code mode) | Trivial obvious syntax errors |
+| "Review PR", "Review branch diff", "Check standards" | `studio-review` (code mode) | `studio-review` (code mode) | Writing new code or diagnosing bugs |
+| "Merge conflict", "Rebase conflict", "Fix conflict markers" | `studio-git` (conflicts mode) | `studio-git` (conflicts mode) ➔ `studio-review` (code mode) | Routine safe git rebases without conflicts |
+| "Prevent force push", "Block dangerous git", "Hard reset guard" | `studio-git` (safety mode) | `studio-git` (safety mode) | Safe git status or log commands |
 | "Setup issue tracker", "Configure triage labels", "Setup docs" | `setup-engineering-workflows` | `setup-engineering-workflows` | General npm package installation |
 | "Setup Husky", "lint-staged", "Prettier pre-commit hook" | `setup-pre-commit` | `setup-pre-commit` | Remote CI/CD pipeline automation |
-| "Triage incoming issues", "Author agent brief", "Out of scope" | `triage` | `triage` ➔ `implement` | Internal tickets from to-tickets |
-| "Map huge project", "Multi-session effort", "Fog of war" | `wayfinder` | `wayfinder` ➔ `to-spec` | Small, single-session feature work |
+| "Triage incoming issues", "Author agent brief", "Out of scope" | `studio-debug` (triage mode) | `studio-debug` (triage mode) ➔ `studio-execute` (implement mode) | Internal tickets from studio-plan tickets mode |
+| "Map huge project", "Multi-session effort", "Fog of war" | `studio-plan` (map mode) | `studio-plan` (map mode) ➔ `studio-plan` (spec mode) | Small, single-session feature work |
 | "Interactive bash wizard", "Dashboard credentials setup" | `wizard` | `wizard` | Tasks the AI can execute directly |
 | "Train ML model", "LoRA fine-tuning", "vLLM serving" | `ai-engineering` | `ai-engineering` ➔ `ml-best-practices` | Standard CRUD backend development |
-| "Self-healing data pipeline", "AST-validated data fixes" | `ai-data-remediation` | `ai-data-remediation` ➔ `code-review` | Routine database schema migrations |
+| "Self-healing data pipeline", "AST-validated data fixes" | `ai-data-remediation` | `ai-data-remediation` ➔ `studio-review` (code mode) | Routine database schema migrations |
 | "Statistical ML", "95% bootstrap CIs", "EDA", "Data leakage" | `ml-best-practices` | `ml-best-practices` ➔ `ai-engineering` | Basic spreadsheet formatting |
-| "Inner cognitive workspace", "Three registers", "Deep thinking" | `j-space` | `j-space` ➔ `implement` | Trivial single-step lookups |
-| "Synthesize /goal prompt", "Overnight autonomous run" | `goal` | `goal` ➔ `implement-spec` | Immediate single-turn execution |
+| "Inner cognitive workspace", "Three registers", "Deep thinking" | `j-space` | `j-space` ➔ `studio-execute` (implement mode) | Trivial single-step lookups |
+| "Synthesize /goal prompt", "Overnight autonomous run" | `studio-plan` (goal mode) | `studio-plan` (goal mode) ➔ `studio-execute` (spec-run mode) | Immediate single-turn execution |
 | "Author new skill", "Skill evals", "10 Canonical Principles" | `skill-conductor` | `skill-conductor` ➔ `writing-for-agents` | General application coding |
 | "Compact session", "Transfer context", "Save handoff" | `handoff` | `handoff` | Committing code to git |
 | "Session retrospective", "Audit agent mistakes" | `retro` | `retro` ➔ `writing-for-agents` | Active mid-task implementation |
-| "Re-pitch simpler", "Explain in plain English", "Wait what" | `wait-what` | `wait-what` | Initial planning or brainstorming |
+| "Re-pitch simpler", "Explain in plain English", "Wait what" | `wait-what` | `wait-what` | Initial planning or studio-plan discover mode |
 | "Teach technical concept", "Interactive HTML lab", "ZPD" | `teach` | `teach` | Silent autonomous code generation |
 | "Write agent instructions", "AGENTS.md rules", "Context pointers" | `writing-for-agents` | `writing-for-agents` ➔ `skill-conductor` | Human-facing marketing copy |
 | "Brainstorm essay notes", "Capture raw fragments", "Metaphors" | `writing-fragments` | `writing-fragments` ➔ `writing-shape` | Final draft formatting |
 | "Shape notes into draft", "Block-by-block article assembly" | `writing-shape` | `writing-shape` ➔ `writing-beats` | Initial raw fragment generation |
 | "Narrative beats", "Beat-by-beat drafting journey" | `writing-beats` | `writing-beats` | Quick single-sentence edits |
-| "Scaffold exercise folders", "Workshop tutorial boilerplate" | `scaffold-exercises` | `scaffold-exercises` ➔ `code-review` | Application feature scaffolding |
+| "Scaffold exercise folders", "Workshop tutorial boilerplate" | `scaffold-exercises` | `scaffold-exercises` ➔ `studio-review` (code mode) | Application feature scaffolding |

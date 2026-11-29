@@ -6,18 +6,109 @@ Every file and skill folder of `plugins/plugin-skill-studio` and where its conte
 | --- | --- |
 | `.codex-plugin/plugin.json` | `references/_plugin-codex-plugin.md#file-codex-pluginpluginjson` |
 | `AGENTS.md` | `references/_plugin.md#file-agentsmd` |
-| `assets/composer-128.png` | `references/_plugin-assets.md#file-assetscomposer-128png` |
-| `assets/favicon.ico` | `references/_plugin-assets.md#file-assetsfaviconico` |
-| `assets/icon-small-64.png` | `references/_plugin-assets.md#file-assetsicon-small-64png` |
-| `assets/logo-512.png` | `references/_plugin-assets.md#file-assetslogo-512png` |
-| `assets/plugin-skill-studio.svg` | `references/_plugin-assets.md#file-assetsplugin-skill-studiosvg` |
-| `assets/plugin-studio.svg` | `references/_plugin-assets.md#file-assetsplugin-studiosvg` |
+| `assets/composer-128.png` | companion `plugin-skill-studio-source`: `references/_plugin-assets.md#file-assetscomposer-128png` |
+| `assets/favicon.ico` | companion `plugin-skill-studio-source`: `references/_plugin-assets.md#file-assetsfaviconico` |
+| `assets/icon-small-64.png` | companion `plugin-skill-studio-source`: `references/_plugin-assets.md#file-assetsicon-small-64png` |
+| `assets/logo-512.png` | companion `plugin-skill-studio-source`: `references/_plugin-assets.md#file-assetslogo-512png` |
+| `assets/plugin-skill-studio.svg` | companion `plugin-skill-studio-source`: `references/_plugin-assets.md#file-assetsplugin-skill-studiosvg` |
+| `assets/plugin-studio.svg` | companion `plugin-skill-studio-source`: `references/_plugin-assets.md#file-assetsplugin-studiosvg` |
+| `CHANGELOG.md` | `references/_plugin.md#file-changelogmd` |
 | `fixtures/eval/fake-codex.mjs` | `references/_plugin-fixtures.md#file-fixturesevalfake-codexmjs` |
+| `fixtures/plugin-eval/coverage-samples/coverage-final.json` | `references/_plugin-fixtures.md#file-fixturesplugin-evalcoverage-samplescoverage-finaljson` |
+| `fixtures/plugin-eval/coverage-samples/coverage.xml` | `references/_plugin-fixtures.md#file-fixturesplugin-evalcoverage-samplescoveragexml` |
+| `fixtures/plugin-eval/coverage-samples/lcov.info` | `references/_plugin-fixtures.md#file-fixturesplugin-evalcoverage-sampleslcovinfo` |
+| `fixtures/plugin-eval/metric-pack/emit-pack.js` | `references/_plugin-fixtures.md#file-fixturesplugin-evalmetric-packemit-packjs` |
+| `fixtures/plugin-eval/metric-pack/manifest.json` | `references/_plugin-fixtures.md#file-fixturesplugin-evalmetric-packmanifestjson` |
+| `fixtures/plugin-eval/minimal-plugin/.codex-plugin/plugin.json` | `references/_plugin-fixtures.md#file-fixturesplugin-evalminimal-plugincodex-pluginpluginjson` |
+| `fixtures/plugin-eval/minimal-plugin/assets/minimal.svg` | `references/_plugin-fixtures.md#file-fixturesplugin-evalminimal-pluginassetsminimalsvg` |
+| `fixtures/plugin-eval/minimal-plugin/skills/minimal-plugin-skill/SKILL.md` | `references/_plugin-fixtures.md#file-fixturesplugin-evalminimal-pluginskillsminimal-plugin-skillskillmd` |
+| `fixtures/plugin-eval/minimal-skill/references/details.md` | `references/_plugin-fixtures.md#file-fixturesplugin-evalminimal-skillreferencesdetailsmd` |
+| `fixtures/plugin-eval/minimal-skill/SKILL.md` | `references/_plugin-fixtures.md#file-fixturesplugin-evalminimal-skillskillmd` |
+| `fixtures/plugin-eval/multi-skill-plugin/.codex-plugin/plugin.json` | `references/_plugin-fixtures.md#file-fixturesplugin-evalmulti-skill-plugincodex-pluginpluginjson` |
+| `fixtures/plugin-eval/multi-skill-plugin/assets/multi.svg` | `references/_plugin-fixtures.md#file-fixturesplugin-evalmulti-skill-pluginassetsmultisvg` |
+| `fixtures/plugin-eval/multi-skill-plugin/skills/alpha/SKILL.md` | `references/_plugin-fixtures.md#file-fixturesplugin-evalmulti-skill-pluginskillsalphaskillmd` |
+| `fixtures/plugin-eval/multi-skill-plugin/skills/beta/SKILL.md` | `references/_plugin-fixtures.md#file-fixturesplugin-evalmulti-skill-pluginskillsbetaskillmd` |
+| `fixtures/plugin-eval/observed-usage/responses.jsonl` | `references/_plugin-fixtures.md#file-fixturesplugin-evalobserved-usageresponsesjsonl` |
+| `fixtures/plugin-eval/ts-python-sample/src/sample.py` | `references/_plugin-fixtures.md#file-fixturesplugin-evalts-python-samplesrcsamplepy` |
+| `fixtures/plugin-eval/ts-python-sample/src/sample.ts` | `references/_plugin-fixtures.md#file-fixturesplugin-evalts-python-samplesrcsamplets` |
+| `fixtures/plugin-eval/ts-python-sample/tests/sample.test.ts` | `references/_plugin-fixtures.md#file-fixturesplugin-evalts-python-sampletestssampletestts` |
+| `fixtures/plugin-eval/ts-python-sample/tests/test_sample.py` | `references/_plugin-fixtures.md#file-fixturesplugin-evalts-python-sampleteststest_samplepy` |
 | `LICENSE` | `references/_plugin.md#file-license` |
 | `package.json` | `references/_plugin.md#file-packagejson` |
 | `plugin.json` | `references/_plugin.md#file-pluginjson` |
 | `PRIVACY.md` | `references/_plugin.md#file-privacymd` |
 | `README.md` | `references/_plugin.md#file-readmemd` |
+| `references/consolidation/debug-matrix.json` | `references/_plugin-references.md#file-referencesconsolidationdebug-matrixjson` |
+| `references/consolidation/debug-sources.json` | `references/_plugin-references.md#file-referencesconsolidationdebug-sourcesjson` |
+| `references/consolidation/execute-matrix.json` | `references/_plugin-references.md#file-referencesconsolidationexecute-matrixjson` |
+| `references/consolidation/execute-sources.json` | `references/_plugin-references.md#file-referencesconsolidationexecute-sourcesjson` |
+| `references/consolidation/git-matrix.json` | `references/_plugin-references.md#file-referencesconsolidationgit-matrixjson` |
+| `references/consolidation/git-sources.json` | `references/_plugin-references.md#file-referencesconsolidationgit-sourcesjson` |
+| `references/consolidation/lifecycle-matrix.json` | `references/_plugin-references.md#file-referencesconsolidationlifecycle-matrixjson` |
+| `references/consolidation/lifecycle-sources.json` | `references/_plugin-references.md#file-referencesconsolidationlifecycle-sourcesjson` |
+| `references/consolidation/plan-matrix.json` | `references/_plugin-references.md#file-referencesconsolidationplan-matrixjson` |
+| `references/consolidation/plan-sources.json` | `references/_plugin-references.md#file-referencesconsolidationplan-sourcesjson` |
+| `references/consolidation/review-matrix.json` | `references/_plugin-references.md#file-referencesconsolidationreview-matrixjson` |
+| `references/consolidation/review-sources.json` | `references/_plugin-references.md#file-referencesconsolidationreview-sourcesjson` |
+| `references/consolidation/shared-debug-modes.json` | `references/_plugin-references.md#file-referencesconsolidationshared-debug-modesjson` |
+| `references/consolidation/shared-execute-modes.json` | `references/_plugin-references.md#file-referencesconsolidationshared-execute-modesjson` |
+| `references/consolidation/shared-git-modes.json` | `references/_plugin-references.md#file-referencesconsolidationshared-git-modesjson` |
+| `references/consolidation/shared-plan-modes.json` | `references/_plugin-references.md#file-referencesconsolidationshared-plan-modesjson` |
+| `references/consolidation/shared-review-modes.json` | `references/_plugin-references.md#file-referencesconsolidationshared-review-modesjson` |
+| `references/consolidation/snapshots/auto-research/SKILL.md` | `references/_plugin-references.md#file-referencesconsolidationsnapshotsauto-researchskillmd` |
+| `references/consolidation/snapshots/skill-autoresearch/references/tasks-format.md` | `references/_plugin-references.md#file-referencesconsolidationsnapshotsskill-autoresearchreferencestasks-formatmd` |
+| `references/consolidation/snapshots/skill-autoresearch/SKILL.md` | `references/_plugin-references.md#file-referencesconsolidationsnapshotsskill-autoresearchskillmd` |
+| `references/consolidation/snapshots/sources/plugin-eval.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesplugin-evaljson` |
+| `references/consolidation/snapshots/sources/studio.brainstorming.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudiobrainstormingjson` |
+| `references/consolidation/snapshots/sources/studio.catalog.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudiocatalogjson` |
+| `references/consolidation/snapshots/sources/studio.code-review.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudiocode-reviewjson` |
+| `references/consolidation/snapshots/sources/studio.create-plugin.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudiocreate-pluginjson` |
+| `references/consolidation/snapshots/sources/studio.create-skill.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudiocreate-skilljson` |
+| `references/consolidation/snapshots/sources/studio.diagnose-systematically.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudiodiagnose-systematicallyjson` |
+| `references/consolidation/snapshots/sources/studio.diagnosing-bugs.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudiodiagnosing-bugsjson` |
+| `references/consolidation/snapshots/sources/studio.dispatching-parallel-agents.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudiodispatching-parallel-agentsjson` |
+| `references/consolidation/snapshots/sources/studio.evidence-matrix.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudioevidence-matrixjson` |
+| `references/consolidation/snapshots/sources/studio.execute-durably.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudioexecute-durablyjson` |
+| `references/consolidation/snapshots/sources/studio.executing-plans.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudioexecuting-plansjson` |
+| `references/consolidation/snapshots/sources/studio.finishing-a-development-branch.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudiofinishing-a-development-branchjson` |
+| `references/consolidation/snapshots/sources/studio.git-safety-guardrails.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudiogit-safety-guardrailsjson` |
+| `references/consolidation/snapshots/sources/studio.goal.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudiogoaljson` |
+| `references/consolidation/snapshots/sources/studio.grill-me.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudiogrill-mejson` |
+| `references/consolidation/snapshots/sources/studio.grill-with-docs.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudiogrill-with-docsjson` |
+| `references/consolidation/snapshots/sources/studio.grilling.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudiogrillingjson` |
+| `references/consolidation/snapshots/sources/studio.implement-spec.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudioimplement-specjson` |
+| `references/consolidation/snapshots/sources/studio.implement.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudioimplementjson` |
+| `references/consolidation/snapshots/sources/studio.import-gpt.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudioimport-gptjson` |
+| `references/consolidation/snapshots/sources/studio.import-plugins.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudioimport-pluginsjson` |
+| `references/consolidation/snapshots/sources/studio.improve-skill.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudioimprove-skilljson` |
+| `references/consolidation/snapshots/sources/studio.install-skill.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudioinstall-skilljson` |
+| `references/consolidation/snapshots/sources/studio.metric-pack.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudiometric-packjson` |
+| `references/consolidation/snapshots/sources/studio.plugin-autopilot.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudioplugin-autopilotjson` |
+| `references/consolidation/snapshots/sources/studio.plugin-eval.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudioplugin-evaljson` |
+| `references/consolidation/snapshots/sources/studio.plugin-skill-studio.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudioplugin-skill-studiojson` |
+| `references/consolidation/snapshots/sources/studio.portfolio.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudioportfoliojson` |
+| `references/consolidation/snapshots/sources/studio.receiving-code-review.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudioreceiving-code-reviewjson` |
+| `references/consolidation/snapshots/sources/studio.release-workflow.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudiorelease-workflowjson` |
+| `references/consolidation/snapshots/sources/studio.requesting-code-review.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudiorequesting-code-reviewjson` |
+| `references/consolidation/snapshots/sources/studio.resolving-merge-conflicts.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudioresolving-merge-conflictsjson` |
+| `references/consolidation/snapshots/sources/studio.review-decision.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudioreview-decisionjson` |
+| `references/consolidation/snapshots/sources/studio.risk-review.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudiorisk-reviewjson` |
+| `references/consolidation/snapshots/sources/studio.skill-conductor.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudioskill-conductorjson` |
+| `references/consolidation/snapshots/sources/studio.skill-eval.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudioskill-evaljson` |
+| `references/consolidation/snapshots/sources/studio.skill-review.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudioskill-reviewjson` |
+| `references/consolidation/snapshots/sources/studio.skill-walkthrough.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudioskill-walkthroughjson` |
+| `references/consolidation/snapshots/sources/studio.skillquiver-doctor.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudioskillquiver-doctorjson` |
+| `references/consolidation/snapshots/sources/studio.subagent-driven-development.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudiosubagent-driven-developmentjson` |
+| `references/consolidation/snapshots/sources/studio.to-questionnaire.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudioto-questionnairejson` |
+| `references/consolidation/snapshots/sources/studio.to-spec.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudioto-specjson` |
+| `references/consolidation/snapshots/sources/studio.to-tickets.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudioto-ticketsjson` |
+| `references/consolidation/snapshots/sources/studio.triage.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudiotriagejson` |
+| `references/consolidation/snapshots/sources/studio.update-plugin.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudioupdate-pluginjson` |
+| `references/consolidation/snapshots/sources/studio.using-git-worktrees.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudiousing-git-worktreesjson` |
+| `references/consolidation/snapshots/sources/studio.verification-before-completion.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudioverification-before-completionjson` |
+| `references/consolidation/snapshots/sources/studio.verify-work.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudioverify-workjson` |
+| `references/consolidation/snapshots/sources/studio.wayfinder.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudiowayfinderjson` |
+| `references/consolidation/snapshots/sources/studio.writing-plans.json` | `references/_plugin-references.md#file-referencesconsolidationsnapshotssourcesstudiowriting-plansjson` |
 | `references/evaluation-rubric.md` | `references/_plugin-references.md#file-referencesevaluation-rubricmd` |
 | `references/installed-cache-resolution.md` | `references/_plugin-references.md#file-referencesinstalled-cache-resolutionmd` |
 | `references/integration-registry.json` | `references/_plugin-references.md#file-referencesintegration-registryjson` |
@@ -25,6 +116,13 @@ Every file and skill folder of `plugins/plugin-skill-studio` and where its conte
 | `references/matt-skills-curated-LICENSE.txt` | `references/_plugin-references.md#file-referencesmatt-skills-curated-licensetxt` |
 | `references/matt-skills-curated-NOTICES.md` | `references/_plugin-references.md#file-referencesmatt-skills-curated-noticesmd` |
 | `references/modern-web-checklist.md` | `references/_plugin-references.md#file-referencesmodern-web-checklistmd` |
+| `references/plugin-eval/benchmark-harness.md` | `references/_plugin-references.md#file-referencesplugin-evalbenchmark-harnessmd` |
+| `references/plugin-eval/chat-first-workflows.md` | `references/_plugin-references.md#file-referencesplugin-evalchat-first-workflowsmd` |
+| `references/plugin-eval/evaluation-result-schema.md` | `references/_plugin-references.md#file-referencesplugin-evalevaluation-result-schemamd` |
+| `references/plugin-eval/metric-pack-manifest.md` | `references/_plugin-references.md#file-referencesplugin-evalmetric-pack-manifestmd` |
+| `references/plugin-eval/observed-usage.md` | `references/_plugin-references.md#file-referencesplugin-evalobserved-usagemd` |
+| `references/plugin-eval/README.md` | `references/_plugin-references.md#file-referencesplugin-evalreadmemd` |
+| `references/plugin-eval/technical-design.md` | `references/_plugin-references.md#file-referencesplugin-evaltechnical-designmd` |
 | `references/preservation-policy.md` | `references/_plugin-references.md#file-referencespreservation-policymd` |
 | `references/skillquiver-LICENSE.txt` | `references/_plugin-references.md#file-referencesskillquiver-licensetxt` |
 | `references/source-integration.md` | `references/_plugin-references.md#file-referencessource-integrationmd` |
@@ -33,11 +131,12 @@ Every file and skill folder of `plugins/plugin-skill-studio` and where its conte
 | `references/windows-desktop.md` | `references/_plugin-references.md#file-referenceswindows-desktopmd` |
 | `references/windows-process-execution.md` | `references/_plugin-references.md#file-referenceswindows-process-executionmd` |
 | `references/zilvereyes-plugin-autopilot-LICENSE.txt` | `references/_plugin-references.md#file-referenceszilvereyes-plugin-autopilot-licensetxt` |
-| `schemas/services-risk.schema.json` | `references/_plugin-schemas.md#file-schemasservices-riskschemajson` |
-| `scripts/plugin-studio.mjs` | `references/_plugin-scripts.md#file-scriptsplugin-studiomjs` |
-| `scripts/skill-studio.mjs` | `references/_plugin-scripts.md#file-scriptsskill-studiomjs` |
-| `scripts/studio.mjs` | `references/_plugin-scripts.md#file-scriptsstudiomjs` |
-| `scripts/windows-desktop.ps1` | `references/_plugin-scripts.md#file-scriptswindows-desktopps1` |
+| `schemas/services-risk.schema.json` | companion `plugin-skill-studio-source`: `references/_plugin-schemas.md#file-schemasservices-riskschemajson` |
+| `scripts/plugin-eval.js` | companion `plugin-skill-studio-source`: `references/_plugin-scripts.md#file-scriptsplugin-evaljs` |
+| `scripts/plugin-studio.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-scripts.md#file-scriptsplugin-studiomjs` |
+| `scripts/skill-studio.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-scripts.md#file-scriptsskill-studiomjs` |
+| `scripts/studio.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-scripts.md#file-scriptsstudiomjs` |
+| `scripts/windows-desktop.ps1` | companion `plugin-skill-studio-source`: `references/_plugin-scripts.md#file-scriptswindows-desktopps1` |
 | `skills/ai-data-remediation` | `references/ai-data-remediation.md` |
 | `skills/ai-data-remediation/agents/openai.yaml` | `references/ai-data-remediation.md#file-agentsopenaiyaml` |
 | `skills/ai-data-remediation/assets/wrp-icon-128.png` | `references/ai-data-remediation.md#file-assetswrp-icon-128png` |
@@ -53,32 +152,11 @@ Every file and skill folder of `plugins/plugin-skill-studio` and where its conte
 | `skills/automate-ui/assets/wrp-icon-128.png` | `references/automate-ui.md#file-assetswrp-icon-128png` |
 | `skills/automate-ui/assets/wrp-icon-256.png` | `references/automate-ui.md#file-assetswrp-icon-256png` |
 | `skills/automate-ui/SKILL.md` | `references/automate-ui.md` |
-| `skills/brainstorming` | `references/brainstorming.md` |
-| `skills/brainstorming/agents/openai.yaml` | `references/brainstorming.md#file-agentsopenaiyaml` |
-| `skills/brainstorming/assets/wrp-icon-128.png` | `references/brainstorming.md#file-assetswrp-icon-128png` |
-| `skills/brainstorming/assets/wrp-icon-256.png` | `references/brainstorming.md#file-assetswrp-icon-256png` |
-| `skills/brainstorming/scripts/frame-template.html` | `references/brainstorming.md#file-scriptsframe-templatehtml` |
-| `skills/brainstorming/scripts/helper.js` | `references/brainstorming.md#file-scriptshelperjs` |
-| `skills/brainstorming/scripts/server.cjs` | `references/brainstorming.md#file-scriptsservercjs` |
-| `skills/brainstorming/scripts/start-server.sh` | `references/brainstorming.md#file-scriptsstart-serversh` |
-| `skills/brainstorming/scripts/stop-server.sh` | `references/brainstorming.md#file-scriptsstop-serversh` |
-| `skills/brainstorming/SKILL.md` | `references/brainstorming.md` |
-| `skills/brainstorming/visual-companion.md` | `references/brainstorming.md#file-visual-companionmd` |
 | `skills/brand-designer` | `references/brand-designer.md` |
 | `skills/brand-designer/agents/openai.yaml` | `references/brand-designer.md#file-agentsopenaiyaml` |
 | `skills/brand-designer/assets/wrp-icon-128.png` | `references/brand-designer.md#file-assetswrp-icon-128png` |
 | `skills/brand-designer/assets/wrp-icon-256.png` | `references/brand-designer.md#file-assetswrp-icon-256png` |
 | `skills/brand-designer/SKILL.md` | `references/brand-designer.md` |
-| `skills/catalog` | `references/catalog.md` |
-| `skills/catalog/agents/openai.yaml` | `references/catalog.md#file-agentsopenaiyaml` |
-| `skills/catalog/assets/wrp-icon-128.png` | `references/catalog.md#file-assetswrp-icon-128png` |
-| `skills/catalog/assets/wrp-icon-256.png` | `references/catalog.md#file-assetswrp-icon-256png` |
-| `skills/catalog/SKILL.md` | `references/catalog.md` |
-| `skills/code-review` | `references/code-review.md` |
-| `skills/code-review/agents/openai.yaml` | `references/code-review.md#file-agentsopenaiyaml` |
-| `skills/code-review/assets/wrp-icon-128.png` | `references/code-review.md#file-assetswrp-icon-128png` |
-| `skills/code-review/assets/wrp-icon-256.png` | `references/code-review.md#file-assetswrp-icon-256png` |
-| `skills/code-review/SKILL.md` | `references/code-review.md` |
 | `skills/codebase-design` | `references/codebase-design.md` |
 | `skills/codebase-design/agents/openai.yaml` | `references/codebase-design.md#file-agentsopenaiyaml` |
 | `skills/codebase-design/assets/wrp-icon-128.png` | `references/codebase-design.md#file-assetswrp-icon-128png` |
@@ -91,18 +169,6 @@ Every file and skill folder of `plugins/plugin-skill-studio` and where its conte
 | `skills/communicate-clearly/assets/wrp-icon-128.png` | `references/communicate-clearly.md#file-assetswrp-icon-128png` |
 | `skills/communicate-clearly/assets/wrp-icon-256.png` | `references/communicate-clearly.md#file-assetswrp-icon-256png` |
 | `skills/communicate-clearly/SKILL.md` | `references/communicate-clearly.md` |
-| `skills/create-plugin` | `references/create-plugin.md` |
-| `skills/create-plugin/agents/openai.yaml` | `references/create-plugin.md#file-agentsopenaiyaml` |
-| `skills/create-plugin/assets/plugin-studio.svg` | `references/create-plugin.md#file-assetsplugin-studiosvg` |
-| `skills/create-plugin/assets/wrp-icon-128.png` | `references/create-plugin.md#file-assetswrp-icon-128png` |
-| `skills/create-plugin/assets/wrp-icon-256.png` | `references/create-plugin.md#file-assetswrp-icon-256png` |
-| `skills/create-plugin/SKILL.md` | `references/create-plugin.md` |
-| `skills/create-skill` | `references/create-skill.md` |
-| `skills/create-skill/agents/openai.yaml` | `references/create-skill.md#file-agentsopenaiyaml` |
-| `skills/create-skill/assets/plugin-studio.svg` | `references/create-skill.md#file-assetsplugin-studiosvg` |
-| `skills/create-skill/assets/wrp-icon-128.png` | `references/create-skill.md#file-assetswrp-icon-128png` |
-| `skills/create-skill/assets/wrp-icon-256.png` | `references/create-skill.md#file-assetswrp-icon-256png` |
-| `skills/create-skill/SKILL.md` | `references/create-skill.md` |
 | `skills/design-ui` | `references/design-ui.md` |
 | `skills/design-ui/agents/openai.yaml` | `references/design-ui.md#file-agentsopenaiyaml` |
 | `skills/design-ui/assets/wrp-icon-128.png` | `references/design-ui.md#file-assetswrp-icon-128png` |
@@ -112,26 +178,6 @@ Every file and skill folder of `plugins/plugin-skill-studio` and where its conte
 | `skills/design-ui/references/ui-copy.md` | `references/design-ui.md#file-referencesui-copymd` |
 | `skills/design-ui/scripts/capture-static-page.cjs` | `references/design-ui.md#file-scriptscapture-static-pagecjs` |
 | `skills/design-ui/SKILL.md` | `references/design-ui.md` |
-| `skills/diagnose-systematically` | `references/diagnose-systematically.md` |
-| `skills/diagnose-systematically/agents/openai.yaml` | `references/diagnose-systematically.md#file-agentsopenaiyaml` |
-| `skills/diagnose-systematically/assets/wrp-icon-128.png` | `references/diagnose-systematically.md#file-assetswrp-icon-128png` |
-| `skills/diagnose-systematically/assets/wrp-icon-256.png` | `references/diagnose-systematically.md#file-assetswrp-icon-256png` |
-| `skills/diagnose-systematically/condition-based-waiting.md` | `references/diagnose-systematically.md#file-condition-based-waitingmd` |
-| `skills/diagnose-systematically/defense-in-depth.md` | `references/diagnose-systematically.md#file-defense-in-depthmd` |
-| `skills/diagnose-systematically/find-polluter.sh` | `references/diagnose-systematically.md#file-find-pollutersh` |
-| `skills/diagnose-systematically/root-cause-tracing.md` | `references/diagnose-systematically.md#file-root-cause-tracingmd` |
-| `skills/diagnose-systematically/SKILL.md` | `references/diagnose-systematically.md` |
-| `skills/diagnosing-bugs` | `references/diagnosing-bugs.md` |
-| `skills/diagnosing-bugs/agents/openai.yaml` | `references/diagnosing-bugs.md#file-agentsopenaiyaml` |
-| `skills/diagnosing-bugs/assets/wrp-icon-128.png` | `references/diagnosing-bugs.md#file-assetswrp-icon-128png` |
-| `skills/diagnosing-bugs/assets/wrp-icon-256.png` | `references/diagnosing-bugs.md#file-assetswrp-icon-256png` |
-| `skills/diagnosing-bugs/scripts/hitl-loop.template.sh` | `references/diagnosing-bugs.md#file-scriptshitl-looptemplatesh` |
-| `skills/diagnosing-bugs/SKILL.md` | `references/diagnosing-bugs.md` |
-| `skills/dispatching-parallel-agents` | `references/dispatching-parallel-agents.md` |
-| `skills/dispatching-parallel-agents/agents/openai.yaml` | `references/dispatching-parallel-agents.md#file-agentsopenaiyaml` |
-| `skills/dispatching-parallel-agents/assets/wrp-icon-128.png` | `references/dispatching-parallel-agents.md#file-assetswrp-icon-128png` |
-| `skills/dispatching-parallel-agents/assets/wrp-icon-256.png` | `references/dispatching-parallel-agents.md#file-assetswrp-icon-256png` |
-| `skills/dispatching-parallel-agents/SKILL.md` | `references/dispatching-parallel-agents.md` |
 | `skills/domain-modeling` | `references/domain-modeling.md` |
 | `skills/domain-modeling/ADR-FORMAT.md` | `references/domain-modeling.md#file-adr-formatmd` |
 | `skills/domain-modeling/agents/openai.yaml` | `references/domain-modeling.md#file-agentsopenaiyaml` |
@@ -153,58 +199,11 @@ Every file and skill folder of `plugins/plugin-skill-studio` and where its conte
 | `skills/engineering-workflow-guide/references/chatgpt-routing-contract.md` | `references/engineering-workflow-guide.md#file-referenceschatgpt-routing-contractmd` |
 | `skills/engineering-workflow-guide/references/routing-matrix.md` | `references/engineering-workflow-guide.md#file-referencesrouting-matrixmd` |
 | `skills/engineering-workflow-guide/SKILL.md` | `references/engineering-workflow-guide.md` |
-| `skills/evidence-matrix` | `references/evidence-matrix.md` |
-| `skills/evidence-matrix/agents/openai.yaml` | `references/evidence-matrix.md#file-agentsopenaiyaml` |
-| `skills/evidence-matrix/assets/wrp-icon-128.png` | `references/evidence-matrix.md#file-assetswrp-icon-128png` |
-| `skills/evidence-matrix/assets/wrp-icon-256.png` | `references/evidence-matrix.md#file-assetswrp-icon-256png` |
-| `skills/evidence-matrix/SKILL.md` | `references/evidence-matrix.md` |
-| `skills/execute-durably` | `references/execute-durably.md` |
-| `skills/execute-durably/agents/openai.yaml` | `references/execute-durably.md#file-agentsopenaiyaml` |
-| `skills/execute-durably/assets/wrp-icon-128.png` | `references/execute-durably.md#file-assetswrp-icon-128png` |
-| `skills/execute-durably/assets/wrp-icon-256.png` | `references/execute-durably.md#file-assetswrp-icon-256png` |
-| `skills/execute-durably/SKILL.md` | `references/execute-durably.md` |
-| `skills/executing-plans` | `references/executing-plans.md` |
-| `skills/executing-plans/agents/openai.yaml` | `references/executing-plans.md#file-agentsopenaiyaml` |
-| `skills/executing-plans/assets/wrp-icon-128.png` | `references/executing-plans.md#file-assetswrp-icon-128png` |
-| `skills/executing-plans/assets/wrp-icon-256.png` | `references/executing-plans.md#file-assetswrp-icon-256png` |
-| `skills/executing-plans/SKILL.md` | `references/executing-plans.md` |
 | `skills/experience-architect` | `references/experience-architect.md` |
 | `skills/experience-architect/agents/openai.yaml` | `references/experience-architect.md#file-agentsopenaiyaml` |
 | `skills/experience-architect/assets/wrp-icon-128.png` | `references/experience-architect.md#file-assetswrp-icon-128png` |
 | `skills/experience-architect/assets/wrp-icon-256.png` | `references/experience-architect.md#file-assetswrp-icon-256png` |
 | `skills/experience-architect/SKILL.md` | `references/experience-architect.md` |
-| `skills/finishing-a-development-branch` | `references/finishing-a-development-branch.md` |
-| `skills/finishing-a-development-branch/agents/openai.yaml` | `references/finishing-a-development-branch.md#file-agentsopenaiyaml` |
-| `skills/finishing-a-development-branch/assets/wrp-icon-128.png` | `references/finishing-a-development-branch.md#file-assetswrp-icon-128png` |
-| `skills/finishing-a-development-branch/assets/wrp-icon-256.png` | `references/finishing-a-development-branch.md#file-assetswrp-icon-256png` |
-| `skills/finishing-a-development-branch/SKILL.md` | `references/finishing-a-development-branch.md` |
-| `skills/git-safety-guardrails` | `references/git-safety-guardrails.md` |
-| `skills/git-safety-guardrails/agents/openai.yaml` | `references/git-safety-guardrails.md#file-agentsopenaiyaml` |
-| `skills/git-safety-guardrails/assets/wrp-icon-128.png` | `references/git-safety-guardrails.md#file-assetswrp-icon-128png` |
-| `skills/git-safety-guardrails/assets/wrp-icon-256.png` | `references/git-safety-guardrails.md#file-assetswrp-icon-256png` |
-| `skills/git-safety-guardrails/scripts/block-dangerous-git.sh` | `references/git-safety-guardrails.md#file-scriptsblock-dangerous-gitsh` |
-| `skills/git-safety-guardrails/scripts/classify_git_command.py` | `references/git-safety-guardrails.md#file-scriptsclassify_git_commandpy` |
-| `skills/git-safety-guardrails/SKILL.md` | `references/git-safety-guardrails.md` |
-| `skills/goal` | `references/goal.md` |
-| `skills/goal/agents/openai.yaml` | `references/goal.md#file-agentsopenaiyaml` |
-| `skills/goal/assets/wrp-icon-128.png` | `references/goal.md#file-assetswrp-icon-128png` |
-| `skills/goal/assets/wrp-icon-256.png` | `references/goal.md#file-assetswrp-icon-256png` |
-| `skills/goal/SKILL.md` | `references/goal.md` |
-| `skills/grill-me` | `references/grill-me.md` |
-| `skills/grill-me/agents/openai.yaml` | `references/grill-me.md#file-agentsopenaiyaml` |
-| `skills/grill-me/assets/wrp-icon-128.png` | `references/grill-me.md#file-assetswrp-icon-128png` |
-| `skills/grill-me/assets/wrp-icon-256.png` | `references/grill-me.md#file-assetswrp-icon-256png` |
-| `skills/grill-me/SKILL.md` | `references/grill-me.md` |
-| `skills/grill-with-docs` | `references/grill-with-docs.md` |
-| `skills/grill-with-docs/agents/openai.yaml` | `references/grill-with-docs.md#file-agentsopenaiyaml` |
-| `skills/grill-with-docs/assets/wrp-icon-128.png` | `references/grill-with-docs.md#file-assetswrp-icon-128png` |
-| `skills/grill-with-docs/assets/wrp-icon-256.png` | `references/grill-with-docs.md#file-assetswrp-icon-256png` |
-| `skills/grill-with-docs/SKILL.md` | `references/grill-with-docs.md` |
-| `skills/grilling` | `references/grilling.md` |
-| `skills/grilling/agents/openai.yaml` | `references/grilling.md#file-agentsopenaiyaml` |
-| `skills/grilling/assets/wrp-icon-128.png` | `references/grilling.md#file-assetswrp-icon-128png` |
-| `skills/grilling/assets/wrp-icon-256.png` | `references/grilling.md#file-assetswrp-icon-256png` |
-| `skills/grilling/SKILL.md` | `references/grilling.md` |
 | `skills/handle-host-boundaries` | `references/handle-host-boundaries.md` |
 | `skills/handle-host-boundaries/agents/openai.yaml` | `references/handle-host-boundaries.md#file-agentsopenaiyaml` |
 | `skills/handle-host-boundaries/assets/wrp-icon-128.png` | `references/handle-host-boundaries.md#file-assetswrp-icon-128png` |
@@ -215,44 +214,12 @@ Every file and skill folder of `plugins/plugin-skill-studio` and where its conte
 | `skills/handoff/assets/wrp-icon-128.png` | `references/handoff.md#file-assetswrp-icon-128png` |
 | `skills/handoff/assets/wrp-icon-256.png` | `references/handoff.md#file-assetswrp-icon-256png` |
 | `skills/handoff/SKILL.md` | `references/handoff.md` |
-| `skills/implement` | `references/implement.md` |
-| `skills/implement-spec` | `references/implement-spec.md` |
-| `skills/implement-spec/agents/openai.yaml` | `references/implement-spec.md#file-agentsopenaiyaml` |
-| `skills/implement-spec/assets/wrp-icon-128.png` | `references/implement-spec.md#file-assetswrp-icon-128png` |
-| `skills/implement-spec/assets/wrp-icon-256.png` | `references/implement-spec.md#file-assetswrp-icon-256png` |
-| `skills/implement-spec/SKILL.md` | `references/implement-spec.md` |
-| `skills/implement/agents/openai.yaml` | `references/implement.md#file-agentsopenaiyaml` |
-| `skills/implement/assets/wrp-icon-128.png` | `references/implement.md#file-assetswrp-icon-128png` |
-| `skills/implement/assets/wrp-icon-256.png` | `references/implement.md#file-assetswrp-icon-256png` |
-| `skills/implement/SKILL.md` | `references/implement.md` |
-| `skills/import-gpt` | `references/import-gpt.md` |
-| `skills/import-gpt/agents/openai.yaml` | `references/import-gpt.md#file-agentsopenaiyaml` |
-| `skills/import-gpt/assets/wrp-icon-128.png` | `references/import-gpt.md#file-assetswrp-icon-128png` |
-| `skills/import-gpt/assets/wrp-icon-256.png` | `references/import-gpt.md#file-assetswrp-icon-256png` |
-| `skills/import-gpt/SKILL.md` | `references/import-gpt.md` |
-| `skills/import-plugins` | `references/import-plugins.md` |
-| `skills/import-plugins/agents/openai.yaml` | `references/import-plugins.md#file-agentsopenaiyaml` |
-| `skills/import-plugins/assets/wrp-icon-128.png` | `references/import-plugins.md#file-assetswrp-icon-128png` |
-| `skills/import-plugins/assets/wrp-icon-256.png` | `references/import-plugins.md#file-assetswrp-icon-256png` |
-| `skills/import-plugins/SKILL.md` | `references/import-plugins.md` |
 | `skills/improve-codebase-architecture` | `references/improve-codebase-architecture.md` |
 | `skills/improve-codebase-architecture/agents/openai.yaml` | `references/improve-codebase-architecture.md#file-agentsopenaiyaml` |
 | `skills/improve-codebase-architecture/assets/wrp-icon-128.png` | `references/improve-codebase-architecture.md#file-assetswrp-icon-128png` |
 | `skills/improve-codebase-architecture/assets/wrp-icon-256.png` | `references/improve-codebase-architecture.md#file-assetswrp-icon-256png` |
 | `skills/improve-codebase-architecture/HTML-REPORT.md` | `references/improve-codebase-architecture.md#file-html-reportmd` |
 | `skills/improve-codebase-architecture/SKILL.md` | `references/improve-codebase-architecture.md` |
-| `skills/improve-skill` | `references/improve-skill.md` |
-| `skills/improve-skill/agents/openai.yaml` | `references/improve-skill.md#file-agentsopenaiyaml` |
-| `skills/improve-skill/assets/plugin-studio.svg` | `references/improve-skill.md#file-assetsplugin-studiosvg` |
-| `skills/improve-skill/assets/wrp-icon-128.png` | `references/improve-skill.md#file-assetswrp-icon-128png` |
-| `skills/improve-skill/assets/wrp-icon-256.png` | `references/improve-skill.md#file-assetswrp-icon-256png` |
-| `skills/improve-skill/SKILL.md` | `references/improve-skill.md` |
-| `skills/install-skill` | `references/install-skill.md` |
-| `skills/install-skill/agents/openai.yaml` | `references/install-skill.md#file-agentsopenaiyaml` |
-| `skills/install-skill/assets/plugin-studio.svg` | `references/install-skill.md#file-assetsplugin-studiosvg` |
-| `skills/install-skill/assets/wrp-icon-128.png` | `references/install-skill.md#file-assetswrp-icon-128png` |
-| `skills/install-skill/assets/wrp-icon-256.png` | `references/install-skill.md#file-assetswrp-icon-256png` |
-| `skills/install-skill/SKILL.md` | `references/install-skill.md` |
 | `skills/j-space` | `references/j-space.md` |
 | `skills/j-space/agents/openai.yaml` | `references/j-space.md#file-agentsopenaiyaml` |
 | `skills/j-space/assets/wrp-icon-128.png` | `references/j-space.md#file-assetswrp-icon-128png` |
@@ -268,11 +235,6 @@ Every file and skill folder of `plugins/plugin-skill-studio` and where its conte
 | `skills/local-management/assets/wrp-icon-128.png` | `references/local-management.md#file-assetswrp-icon-128png` |
 | `skills/local-management/assets/wrp-icon-256.png` | `references/local-management.md#file-assetswrp-icon-256png` |
 | `skills/local-management/SKILL.md` | `references/local-management.md` |
-| `skills/metric-pack` | `references/metric-pack.md` |
-| `skills/metric-pack/agents/openai.yaml` | `references/metric-pack.md#file-agentsopenaiyaml` |
-| `skills/metric-pack/assets/wrp-icon-128.png` | `references/metric-pack.md#file-assetswrp-icon-128png` |
-| `skills/metric-pack/assets/wrp-icon-256.png` | `references/metric-pack.md#file-assetswrp-icon-256png` |
-| `skills/metric-pack/SKILL.md` | `references/metric-pack.md` |
 | `skills/migrate-to-shoehorn` | `references/migrate-to-shoehorn.md` |
 | `skills/migrate-to-shoehorn/agents/openai.yaml` | `references/migrate-to-shoehorn.md#file-agentsopenaiyaml` |
 | `skills/migrate-to-shoehorn/assets/wrp-icon-128.png` | `references/migrate-to-shoehorn.md#file-assetswrp-icon-128png` |
@@ -288,45 +250,6 @@ Every file and skill folder of `plugins/plugin-skill-studio` and where its conte
 | `skills/modern-web/assets/wrp-icon-128.png` | `references/modern-web.md#file-assetswrp-icon-128png` |
 | `skills/modern-web/assets/wrp-icon-256.png` | `references/modern-web.md#file-assetswrp-icon-256png` |
 | `skills/modern-web/SKILL.md` | `references/modern-web.md` |
-| `skills/plugin-autopilot` | `references/plugin-autopilot.md` |
-| `skills/plugin-autopilot/agents/openai.yaml` | `references/plugin-autopilot.md#file-agentsopenaiyaml` |
-| `skills/plugin-autopilot/assets/wrp-icon-128.png` | `references/plugin-autopilot.md#file-assetswrp-icon-128png` |
-| `skills/plugin-autopilot/assets/wrp-icon-256.png` | `references/plugin-autopilot.md#file-assetswrp-icon-256png` |
-| `skills/plugin-autopilot/references/architectures.md` | `references/plugin-autopilot.md#file-referencesarchitecturesmd` |
-| `skills/plugin-autopilot/references/branding-and-listing.md` | `references/plugin-autopilot.md#file-referencesbranding-and-listingmd` |
-| `skills/plugin-autopilot/references/conformance-matrix.md` | `references/plugin-autopilot.md#file-referencesconformance-matrixmd` |
-| `skills/plugin-autopilot/references/conversion-pipeline.md` | `references/plugin-autopilot.md#file-referencesconversion-pipelinemd` |
-| `skills/plugin-autopilot/references/host-python-sandbox.md` | `references/plugin-autopilot.md#file-referenceshost-python-sandboxmd` |
-| `skills/plugin-autopilot/references/host-workspace-capabilities.md` | `references/plugin-autopilot.md#file-referenceshost-workspace-capabilitiesmd` |
-| `skills/plugin-autopilot/references/official-contract.md` | `references/plugin-autopilot.md#file-referencesofficial-contractmd` |
-| `skills/plugin-autopilot/references/release-playbook.md` | `references/plugin-autopilot.md#file-referencesrelease-playbookmd` |
-| `skills/plugin-autopilot/references/submission-checklist.md` | `references/plugin-autopilot.md#file-referencessubmission-checklistmd` |
-| `skills/plugin-autopilot/references/submission-errors.md` | `references/plugin-autopilot.md#file-referencessubmission-errorsmd` |
-| `skills/plugin-autopilot/scripts/analyze_repo.py` | `references/plugin-autopilot.md#file-scriptsanalyze_repopy` |
-| `skills/plugin-autopilot/scripts/build_directory_pack.py` | `references/plugin-autopilot.md#file-scriptsbuild_directory_packpy` |
-| `skills/plugin-autopilot/scripts/install_host_workspace_skill.py` | `references/plugin-autopilot.md#file-scriptsinstall_host_workspace_skillpy` |
-| `skills/plugin-autopilot/scripts/package_plugin.py` | `references/plugin-autopilot.md#file-scriptspackage_pluginpy` |
-| `skills/plugin-autopilot/scripts/validate_plugin.py` | `references/plugin-autopilot.md#file-scriptsvalidate_pluginpy` |
-| `skills/plugin-autopilot/scripts/windows_directory.py` | `references/plugin-autopilot.md#file-scriptswindows_directorypy` |
-| `skills/plugin-autopilot/SKILL.md` | `references/plugin-autopilot.md` |
-| `skills/plugin-eval` | `references/plugin-eval.md` |
-| `skills/plugin-eval/agents/openai.yaml` | `references/plugin-eval.md#file-agentsopenaiyaml` |
-| `skills/plugin-eval/assets/plugin-studio.svg` | `references/plugin-eval.md#file-assetsplugin-studiosvg` |
-| `skills/plugin-eval/assets/wrp-icon-128.png` | `references/plugin-eval.md#file-assetswrp-icon-128png` |
-| `skills/plugin-eval/assets/wrp-icon-256.png` | `references/plugin-eval.md#file-assetswrp-icon-256png` |
-| `skills/plugin-eval/SKILL.md` | `references/plugin-eval.md` |
-| `skills/plugin-skill-studio` | `references/plugin-skill-studio.md` |
-| `skills/plugin-skill-studio/agents/openai.yaml` | `references/plugin-skill-studio.md#file-agentsopenaiyaml` |
-| `skills/plugin-skill-studio/assets/plugin-studio.svg` | `references/plugin-skill-studio.md#file-assetsplugin-studiosvg` |
-| `skills/plugin-skill-studio/assets/wrp-icon-128.png` | `references/plugin-skill-studio.md#file-assetswrp-icon-128png` |
-| `skills/plugin-skill-studio/assets/wrp-icon-256.png` | `references/plugin-skill-studio.md#file-assetswrp-icon-256png` |
-| `skills/plugin-skill-studio/SKILL.md` | `references/plugin-skill-studio.md` |
-| `skills/portfolio` | `references/portfolio.md` |
-| `skills/portfolio/agents/openai.yaml` | `references/portfolio.md#file-agentsopenaiyaml` |
-| `skills/portfolio/assets/plugin-studio.svg` | `references/portfolio.md#file-assetsplugin-studiosvg` |
-| `skills/portfolio/assets/wrp-icon-128.png` | `references/portfolio.md#file-assetswrp-icon-128png` |
-| `skills/portfolio/assets/wrp-icon-256.png` | `references/portfolio.md#file-assetswrp-icon-256png` |
-| `skills/portfolio/SKILL.md` | `references/portfolio.md` |
 | `skills/prototype` | `references/prototype.md` |
 | `skills/prototype/agents/openai.yaml` | `references/prototype.md#file-agentsopenaiyaml` |
 | `skills/prototype/assets/wrp-icon-128.png` | `references/prototype.md#file-assetswrp-icon-128png` |
@@ -339,32 +262,16 @@ Every file and skill folder of `plugins/plugin-skill-studio` and where its conte
 | `skills/python-executor/assets/wrp-icon-128.png` | `references/python-executor.md#file-assetswrp-icon-128png` |
 | `skills/python-executor/assets/wrp-icon-256.png` | `references/python-executor.md#file-assetswrp-icon-256png` |
 | `skills/python-executor/SKILL.md` | `references/python-executor.md` |
-| `skills/receiving-code-review` | `references/receiving-code-review.md` |
-| `skills/receiving-code-review/agents/openai.yaml` | `references/receiving-code-review.md#file-agentsopenaiyaml` |
-| `skills/receiving-code-review/assets/wrp-icon-128.png` | `references/receiving-code-review.md#file-assetswrp-icon-128png` |
-| `skills/receiving-code-review/assets/wrp-icon-256.png` | `references/receiving-code-review.md#file-assetswrp-icon-256png` |
-| `skills/receiving-code-review/SKILL.md` | `references/receiving-code-review.md` |
 | `skills/refactor-safely` | `references/refactor-safely.md` |
 | `skills/refactor-safely/agents/openai.yaml` | `references/refactor-safely.md#file-agentsopenaiyaml` |
 | `skills/refactor-safely/assets/wrp-icon-128.png` | `references/refactor-safely.md#file-assetswrp-icon-128png` |
 | `skills/refactor-safely/assets/wrp-icon-256.png` | `references/refactor-safely.md#file-assetswrp-icon-256png` |
 | `skills/refactor-safely/SKILL.md` | `references/refactor-safely.md` |
-| `skills/release-workflow` | `references/release-workflow.md` |
-| `skills/release-workflow/agents/openai.yaml` | `references/release-workflow.md#file-agentsopenaiyaml` |
-| `skills/release-workflow/assets/wrp-icon-128.png` | `references/release-workflow.md#file-assetswrp-icon-128png` |
-| `skills/release-workflow/assets/wrp-icon-256.png` | `references/release-workflow.md#file-assetswrp-icon-256png` |
-| `skills/release-workflow/SKILL.md` | `references/release-workflow.md` |
 | `skills/repo-discovery` | `references/repo-discovery.md` |
 | `skills/repo-discovery/agents/openai.yaml` | `references/repo-discovery.md#file-agentsopenaiyaml` |
 | `skills/repo-discovery/assets/wrp-icon-128.png` | `references/repo-discovery.md#file-assetswrp-icon-128png` |
 | `skills/repo-discovery/assets/wrp-icon-256.png` | `references/repo-discovery.md#file-assetswrp-icon-256png` |
 | `skills/repo-discovery/SKILL.md` | `references/repo-discovery.md` |
-| `skills/requesting-code-review` | `references/requesting-code-review.md` |
-| `skills/requesting-code-review/agents/openai.yaml` | `references/requesting-code-review.md#file-agentsopenaiyaml` |
-| `skills/requesting-code-review/assets/wrp-icon-128.png` | `references/requesting-code-review.md#file-assetswrp-icon-128png` |
-| `skills/requesting-code-review/assets/wrp-icon-256.png` | `references/requesting-code-review.md#file-assetswrp-icon-256png` |
-| `skills/requesting-code-review/code-reviewer.md` | `references/requesting-code-review.md#file-code-reviewermd` |
-| `skills/requesting-code-review/SKILL.md` | `references/requesting-code-review.md` |
 | `skills/research` | `references/research.md` |
 | `skills/research-systematically` | `references/research-systematically.md` |
 | `skills/research-systematically/agents/openai.yaml` | `references/research-systematically.md#file-agentsopenaiyaml` |
@@ -375,26 +282,11 @@ Every file and skill folder of `plugins/plugin-skill-studio` and where its conte
 | `skills/research/assets/wrp-icon-128.png` | `references/research.md#file-assetswrp-icon-128png` |
 | `skills/research/assets/wrp-icon-256.png` | `references/research.md#file-assetswrp-icon-256png` |
 | `skills/research/SKILL.md` | `references/research.md` |
-| `skills/resolving-merge-conflicts` | `references/resolving-merge-conflicts.md` |
-| `skills/resolving-merge-conflicts/agents/openai.yaml` | `references/resolving-merge-conflicts.md#file-agentsopenaiyaml` |
-| `skills/resolving-merge-conflicts/assets/wrp-icon-128.png` | `references/resolving-merge-conflicts.md#file-assetswrp-icon-128png` |
-| `skills/resolving-merge-conflicts/assets/wrp-icon-256.png` | `references/resolving-merge-conflicts.md#file-assetswrp-icon-256png` |
-| `skills/resolving-merge-conflicts/SKILL.md` | `references/resolving-merge-conflicts.md` |
 | `skills/retro` | `references/retro.md` |
 | `skills/retro/agents/openai.yaml` | `references/retro.md#file-agentsopenaiyaml` |
 | `skills/retro/assets/wrp-icon-128.png` | `references/retro.md#file-assetswrp-icon-128png` |
 | `skills/retro/assets/wrp-icon-256.png` | `references/retro.md#file-assetswrp-icon-256png` |
 | `skills/retro/SKILL.md` | `references/retro.md` |
-| `skills/review-decision` | `references/review-decision.md` |
-| `skills/review-decision/agents/openai.yaml` | `references/review-decision.md#file-agentsopenaiyaml` |
-| `skills/review-decision/assets/wrp-icon-128.png` | `references/review-decision.md#file-assetswrp-icon-128png` |
-| `skills/review-decision/assets/wrp-icon-256.png` | `references/review-decision.md#file-assetswrp-icon-256png` |
-| `skills/review-decision/SKILL.md` | `references/review-decision.md` |
-| `skills/risk-review` | `references/risk-review.md` |
-| `skills/risk-review/agents/openai.yaml` | `references/risk-review.md#file-agentsopenaiyaml` |
-| `skills/risk-review/assets/wrp-icon-128.png` | `references/risk-review.md#file-assetswrp-icon-128png` |
-| `skills/risk-review/assets/wrp-icon-256.png` | `references/risk-review.md#file-assetswrp-icon-256png` |
-| `skills/risk-review/SKILL.md` | `references/risk-review.md` |
 | `skills/scaffold-exercises` | `references/scaffold-exercises.md` |
 | `skills/scaffold-exercises/agents/openai.yaml` | `references/scaffold-exercises.md#file-agentsopenaiyaml` |
 | `skills/scaffold-exercises/assets/wrp-icon-128.png` | `references/scaffold-exercises.md#file-assetswrp-icon-128png` |
@@ -421,53 +313,157 @@ Every file and skill folder of `plugins/plugin-skill-studio` and where its conte
 | `skills/setup-ts-deep-modules/assets/wrp-icon-256.png` | `references/setup-ts-deep-modules.md#file-assetswrp-icon-256png` |
 | `skills/setup-ts-deep-modules/dependency-cruiser.config.cjs` | `references/setup-ts-deep-modules.md#file-dependency-cruiserconfigcjs` |
 | `skills/setup-ts-deep-modules/SKILL.md` | `references/setup-ts-deep-modules.md` |
-| `skills/skill-conductor` | `references/skill-conductor.md` |
-| `skills/skill-conductor/agents/openai.yaml` | `references/skill-conductor.md#file-agentsopenaiyaml` |
-| `skills/skill-conductor/assets/wrp-icon-128.png` | `references/skill-conductor.md#file-assetswrp-icon-128png` |
-| `skills/skill-conductor/assets/wrp-icon-256.png` | `references/skill-conductor.md#file-assetswrp-icon-256png` |
-| `skills/skill-conductor/SKILL.md` | `references/skill-conductor.md` |
-| `skills/skill-eval` | `references/skill-eval.md` |
-| `skills/skill-eval/agents/openai.yaml` | `references/skill-eval.md#file-agentsopenaiyaml` |
-| `skills/skill-eval/assets/wrp-icon-128.png` | `references/skill-eval.md#file-assetswrp-icon-128png` |
-| `skills/skill-eval/assets/wrp-icon-256.png` | `references/skill-eval.md#file-assetswrp-icon-256png` |
-| `skills/skill-eval/SKILL.md` | `references/skill-eval.md` |
-| `skills/skill-review` | `references/skill-review.md` |
-| `skills/skill-review/agents/openai.yaml` | `references/skill-review.md#file-agentsopenaiyaml` |
-| `skills/skill-review/assets/wrp-icon-128.png` | `references/skill-review.md#file-assetswrp-icon-128png` |
-| `skills/skill-review/assets/wrp-icon-256.png` | `references/skill-review.md#file-assetswrp-icon-256png` |
-| `skills/skill-review/SKILL.md` | `references/skill-review.md` |
-| `skills/skill-walkthrough` | `references/skill-walkthrough.md` |
-| `skills/skill-walkthrough/agents/openai.yaml` | `references/skill-walkthrough.md#file-agentsopenaiyaml` |
-| `skills/skill-walkthrough/assets/wrp-icon-128.png` | `references/skill-walkthrough.md#file-assetswrp-icon-128png` |
-| `skills/skill-walkthrough/assets/wrp-icon-256.png` | `references/skill-walkthrough.md#file-assetswrp-icon-256png` |
-| `skills/skill-walkthrough/SKILL.md` | `references/skill-walkthrough.md` |
-| `skills/skillquiver-doctor` | `references/skillquiver-doctor.md` |
-| `skills/skillquiver-doctor/agents/openai.yaml` | `references/skillquiver-doctor.md#file-agentsopenaiyaml` |
-| `skills/skillquiver-doctor/assets/wrp-icon-128.png` | `references/skillquiver-doctor.md#file-assetswrp-icon-128png` |
-| `skills/skillquiver-doctor/assets/wrp-icon-256.png` | `references/skillquiver-doctor.md#file-assetswrp-icon-256png` |
-| `skills/skillquiver-doctor/references/chatgpt.md` | `references/skillquiver-doctor.md#file-referenceschatgptmd` |
-| `skills/skillquiver-doctor/references/claude.md` | `references/skillquiver-doctor.md#file-referencesclaudemd` |
-| `skills/skillquiver-doctor/references/codex.md` | `references/skillquiver-doctor.md#file-referencescodexmd` |
-| `skills/skillquiver-doctor/SKILL.md` | `references/skillquiver-doctor.md` |
 | `skills/solve-efficiently` | `references/solve-efficiently.md` |
 | `skills/solve-efficiently/agents/openai.yaml` | `references/solve-efficiently.md#file-agentsopenaiyaml` |
 | `skills/solve-efficiently/assets/wrp-icon-128.png` | `references/solve-efficiently.md#file-assetswrp-icon-128png` |
 | `skills/solve-efficiently/assets/wrp-icon-256.png` | `references/solve-efficiently.md#file-assetswrp-icon-256png` |
 | `skills/solve-efficiently/SKILL.md` | `references/solve-efficiently.md` |
-| `skills/subagent-driven-development` | `references/subagent-driven-development.md` |
-| `skills/subagent-driven-development/agents/openai.yaml` | `references/subagent-driven-development.md#file-agentsopenaiyaml` |
-| `skills/subagent-driven-development/assets/wrp-icon-128.png` | `references/subagent-driven-development.md#file-assetswrp-icon-128png` |
-| `skills/subagent-driven-development/assets/wrp-icon-256.png` | `references/subagent-driven-development.md#file-assetswrp-icon-256png` |
-| `skills/subagent-driven-development/implementer-prompt.md` | `references/subagent-driven-development.md#file-implementer-promptmd` |
-| `skills/subagent-driven-development/re-review-prompt.md` | `references/subagent-driven-development.md#file-re-review-promptmd` |
-| `skills/subagent-driven-development/references/dispatch-and-model-selection.md` | `references/subagent-driven-development.md#file-referencesdispatch-and-model-selectionmd` |
-| `skills/subagent-driven-development/references/review-and-fix-loop.md` | `references/subagent-driven-development.md#file-referencesreview-and-fix-loopmd` |
-| `skills/subagent-driven-development/references/workflow-example.md` | `references/subagent-driven-development.md#file-referencesworkflow-examplemd` |
-| `skills/subagent-driven-development/scripts/review-package` | `references/subagent-driven-development.md#file-scriptsreview-package` |
-| `skills/subagent-driven-development/scripts/sdd-workspace` | `references/subagent-driven-development.md#file-scriptssdd-workspace` |
-| `skills/subagent-driven-development/scripts/task-brief` | `references/subagent-driven-development.md#file-scriptstask-brief` |
-| `skills/subagent-driven-development/SKILL.md` | `references/subagent-driven-development.md` |
-| `skills/subagent-driven-development/task-reviewer-prompt.md` | `references/subagent-driven-development.md#file-task-reviewer-promptmd` |
+| `skills/studio-build` | `references/studio-build.md` |
+| `skills/studio-build/agents/openai.yaml` | `references/studio-build.md#file-agentsopenaiyaml` |
+| `skills/studio-build/assets/plugin-studio.svg` | `references/studio-build.md#file-assetsplugin-studiosvg` |
+| `skills/studio-build/assets/wrp-icon-128.png` | `references/studio-build.md#file-assetswrp-icon-128png` |
+| `skills/studio-build/assets/wrp-icon-256.png` | `references/studio-build.md#file-assetswrp-icon-256png` |
+| `skills/studio-build/modes/autopilot.md` | `references/studio-build.md#file-modesautopilotmd` |
+| `skills/studio-build/modes/catalog.md` | `references/studio-build.md#file-modescatalogmd` |
+| `skills/studio-build/modes/create-plugin.md` | `references/studio-build.md#file-modescreate-pluginmd` |
+| `skills/studio-build/modes/create-skill.md` | `references/studio-build.md#file-modescreate-skillmd` |
+| `skills/studio-build/modes/import.md` | `references/studio-build.md#file-modesimportmd` |
+| `skills/studio-build/modes/install.md` | `references/studio-build.md#file-modesinstallmd` |
+| `skills/studio-build/modes/lifecycle.md` | `references/studio-build.md#file-modeslifecyclemd` |
+| `skills/studio-build/modes/portfolio.md` | `references/studio-build.md#file-modesportfoliomd` |
+| `skills/studio-build/modes/release.md` | `references/studio-build.md#file-modesreleasemd` |
+| `skills/studio-build/modes/update.md` | `references/studio-build.md#file-modesupdatemd` |
+| `skills/studio-build/references/architectures.md` | `references/studio-build.md#file-referencesarchitecturesmd` |
+| `skills/studio-build/references/branding-and-listing.md` | `references/studio-build.md#file-referencesbranding-and-listingmd` |
+| `skills/studio-build/references/conformance-matrix.md` | `references/studio-build.md#file-referencesconformance-matrixmd` |
+| `skills/studio-build/references/conversion-pipeline.md` | `references/studio-build.md#file-referencesconversion-pipelinemd` |
+| `skills/studio-build/references/host-python-sandbox.md` | `references/studio-build.md#file-referenceshost-python-sandboxmd` |
+| `skills/studio-build/references/host-workspace-capabilities.md` | `references/studio-build.md#file-referenceshost-workspace-capabilitiesmd` |
+| `skills/studio-build/references/official-contract.md` | `references/studio-build.md#file-referencesofficial-contractmd` |
+| `skills/studio-build/references/release-playbook.md` | `references/studio-build.md#file-referencesrelease-playbookmd` |
+| `skills/studio-build/references/submission-checklist.md` | `references/studio-build.md#file-referencessubmission-checklistmd` |
+| `skills/studio-build/references/submission-errors.md` | `references/studio-build.md#file-referencessubmission-errorsmd` |
+| `skills/studio-build/scripts/analyze_repo.py` | `references/studio-build.md#file-scriptsanalyze_repopy` |
+| `skills/studio-build/scripts/build_directory_pack.py` | `references/studio-build.md#file-scriptsbuild_directory_packpy` |
+| `skills/studio-build/scripts/install_host_workspace_skill.py` | `references/studio-build.md#file-scriptsinstall_host_workspace_skillpy` |
+| `skills/studio-build/scripts/package_plugin.py` | `references/studio-build.md#file-scriptspackage_pluginpy` |
+| `skills/studio-build/scripts/validate_plugin.py` | `references/studio-build.md#file-scriptsvalidate_pluginpy` |
+| `skills/studio-build/scripts/windows_directory.py` | `references/studio-build.md#file-scriptswindows_directorypy` |
+| `skills/studio-build/SKILL.md` | `references/studio-build.md` |
+| `skills/studio-debug` | `references/studio-debug.md` |
+| `skills/studio-debug/agents/openai.yaml` | `references/studio-debug.md#file-agentsopenaiyaml` |
+| `skills/studio-debug/assets/triage-wrp-icon-128.png` | `references/studio-debug.md#file-assetstriage-wrp-icon-128png` |
+| `skills/studio-debug/assets/triage-wrp-icon-256.png` | `references/studio-debug.md#file-assetstriage-wrp-icon-256png` |
+| `skills/studio-debug/assets/wrp-icon-128.png` | `references/studio-debug.md#file-assetswrp-icon-128png` |
+| `skills/studio-debug/assets/wrp-icon-256.png` | `references/studio-debug.md#file-assetswrp-icon-256png` |
+| `skills/studio-debug/modes/diagnose.md` | `references/studio-debug.md#file-modesdiagnosemd` |
+| `skills/studio-debug/modes/diagnose/condition-based-waiting.md` | `references/studio-debug.md#file-modesdiagnosecondition-based-waitingmd` |
+| `skills/studio-debug/modes/diagnose/defense-in-depth.md` | `references/studio-debug.md#file-modesdiagnosedefense-in-depthmd` |
+| `skills/studio-debug/modes/diagnose/root-cause-tracing.md` | `references/studio-debug.md#file-modesdiagnoseroot-cause-tracingmd` |
+| `skills/studio-debug/modes/diagnose/scripts/find-polluter.sh` | `references/studio-debug.md#file-modesdiagnosescriptsfind-pollutersh` |
+| `skills/studio-debug/modes/loop.md` | `references/studio-debug.md#file-modesloopmd` |
+| `skills/studio-debug/modes/loop/scripts/hitl-loop.template.sh` | `references/studio-debug.md#file-modesloopscriptshitl-looptemplatesh` |
+| `skills/studio-debug/modes/triage.md` | `references/studio-debug.md#file-modestriagemd` |
+| `skills/studio-debug/modes/triage/AGENT-BRIEF.md` | `references/studio-debug.md#file-modestriageagent-briefmd` |
+| `skills/studio-debug/modes/triage/OUT-OF-SCOPE.md` | `references/studio-debug.md#file-modestriageout-of-scopemd` |
+| `skills/studio-debug/SKILL.md` | `references/studio-debug.md` |
+| `skills/studio-execute` | `references/studio-execute.md` |
+| `skills/studio-execute/agents/openai.yaml` | `references/studio-execute.md#file-agentsopenaiyaml` |
+| `skills/studio-execute/assets/dispatching-parallel-agents-wrp-icon-128.png` | `references/studio-execute.md#file-assetsdispatching-parallel-agents-wrp-icon-128png` |
+| `skills/studio-execute/assets/dispatching-parallel-agents-wrp-icon-256.png` | `references/studio-execute.md#file-assetsdispatching-parallel-agents-wrp-icon-256png` |
+| `skills/studio-execute/assets/execute-durably-wrp-icon-128.png` | `references/studio-execute.md#file-assetsexecute-durably-wrp-icon-128png` |
+| `skills/studio-execute/assets/execute-durably-wrp-icon-256.png` | `references/studio-execute.md#file-assetsexecute-durably-wrp-icon-256png` |
+| `skills/studio-execute/assets/executing-plans-wrp-icon-128.png` | `references/studio-execute.md#file-assetsexecuting-plans-wrp-icon-128png` |
+| `skills/studio-execute/assets/executing-plans-wrp-icon-256.png` | `references/studio-execute.md#file-assetsexecuting-plans-wrp-icon-256png` |
+| `skills/studio-execute/assets/subagent-driven-development-wrp-icon-128.png` | `references/studio-execute.md#file-assetssubagent-driven-development-wrp-icon-128png` |
+| `skills/studio-execute/assets/subagent-driven-development-wrp-icon-256.png` | `references/studio-execute.md#file-assetssubagent-driven-development-wrp-icon-256png` |
+| `skills/studio-execute/assets/wrp-icon-128.png` | `references/studio-execute.md#file-assetswrp-icon-128png` |
+| `skills/studio-execute/assets/wrp-icon-256.png` | `references/studio-execute.md#file-assetswrp-icon-256png` |
+| `skills/studio-execute/modes/durable.md` | `references/studio-execute.md#file-modesdurablemd` |
+| `skills/studio-execute/modes/execute.md` | `references/studio-execute.md#file-modesexecutemd` |
+| `skills/studio-execute/modes/implement.md` | `references/studio-execute.md#file-modesimplementmd` |
+| `skills/studio-execute/modes/parallel.md` | `references/studio-execute.md#file-modesparallelmd` |
+| `skills/studio-execute/modes/spec-run.md` | `references/studio-execute.md#file-modesspec-runmd` |
+| `skills/studio-execute/modes/subagent.md` | `references/studio-execute.md#file-modessubagentmd` |
+| `skills/studio-execute/modes/subagent/implementer-prompt.md` | `references/studio-execute.md#file-modessubagentimplementer-promptmd` |
+| `skills/studio-execute/modes/subagent/re-review-prompt.md` | `references/studio-execute.md#file-modessubagentre-review-promptmd` |
+| `skills/studio-execute/modes/subagent/references/dispatch-and-model-selection.md` | `references/studio-execute.md#file-modessubagentreferencesdispatch-and-model-selectionmd` |
+| `skills/studio-execute/modes/subagent/references/review-and-fix-loop.md` | `references/studio-execute.md#file-modessubagentreferencesreview-and-fix-loopmd` |
+| `skills/studio-execute/modes/subagent/references/workflow-example.md` | `references/studio-execute.md#file-modessubagentreferencesworkflow-examplemd` |
+| `skills/studio-execute/modes/subagent/scripts/review-package` | `references/studio-execute.md#file-modessubagentscriptsreview-package` |
+| `skills/studio-execute/modes/subagent/scripts/sdd-workspace` | `references/studio-execute.md#file-modessubagentscriptssdd-workspace` |
+| `skills/studio-execute/modes/subagent/scripts/task-brief` | `references/studio-execute.md#file-modessubagentscriptstask-brief` |
+| `skills/studio-execute/modes/subagent/task-reviewer-prompt.md` | `references/studio-execute.md#file-modessubagenttask-reviewer-promptmd` |
+| `skills/studio-execute/SKILL.md` | `references/studio-execute.md` |
+| `skills/studio-git` | `references/studio-git.md` |
+| `skills/studio-git/agents/openai.yaml` | `references/studio-git.md#file-agentsopenaiyaml` |
+| `skills/studio-git/assets/finishing-a-development-branch-wrp-icon-128.png` | `references/studio-git.md#file-assetsfinishing-a-development-branch-wrp-icon-128png` |
+| `skills/studio-git/assets/finishing-a-development-branch-wrp-icon-256.png` | `references/studio-git.md#file-assetsfinishing-a-development-branch-wrp-icon-256png` |
+| `skills/studio-git/assets/git-safety-guardrails-wrp-icon-128.png` | `references/studio-git.md#file-assetsgit-safety-guardrails-wrp-icon-128png` |
+| `skills/studio-git/assets/git-safety-guardrails-wrp-icon-256.png` | `references/studio-git.md#file-assetsgit-safety-guardrails-wrp-icon-256png` |
+| `skills/studio-git/assets/resolving-merge-conflicts-wrp-icon-128.png` | `references/studio-git.md#file-assetsresolving-merge-conflicts-wrp-icon-128png` |
+| `skills/studio-git/assets/resolving-merge-conflicts-wrp-icon-256.png` | `references/studio-git.md#file-assetsresolving-merge-conflicts-wrp-icon-256png` |
+| `skills/studio-git/assets/wrp-icon-128.png` | `references/studio-git.md#file-assetswrp-icon-128png` |
+| `skills/studio-git/assets/wrp-icon-256.png` | `references/studio-git.md#file-assetswrp-icon-256png` |
+| `skills/studio-git/modes/conflicts.md` | `references/studio-git.md#file-modesconflictsmd` |
+| `skills/studio-git/modes/finish.md` | `references/studio-git.md#file-modesfinishmd` |
+| `skills/studio-git/modes/safety.md` | `references/studio-git.md#file-modessafetymd` |
+| `skills/studio-git/modes/safety/scripts/block-dangerous-git.sh` | `references/studio-git.md#file-modessafetyscriptsblock-dangerous-gitsh` |
+| `skills/studio-git/modes/safety/scripts/classify_git_command.py` | `references/studio-git.md#file-modessafetyscriptsclassify_git_commandpy` |
+| `skills/studio-git/modes/worktree.md` | `references/studio-git.md#file-modesworktreemd` |
+| `skills/studio-git/SKILL.md` | `references/studio-git.md` |
+| `skills/studio-plan` | `references/studio-plan.md` |
+| `skills/studio-plan/agents/openai.yaml` | `references/studio-plan.md#file-agentsopenaiyaml` |
+| `skills/studio-plan/assets/wayfinder-wrp-icon-128.png` | `references/studio-plan.md#file-assetswayfinder-wrp-icon-128png` |
+| `skills/studio-plan/assets/wayfinder-wrp-icon-256.png` | `references/studio-plan.md#file-assetswayfinder-wrp-icon-256png` |
+| `skills/studio-plan/assets/wrp-icon-128.png` | `references/studio-plan.md#file-assetswrp-icon-128png` |
+| `skills/studio-plan/assets/wrp-icon-256.png` | `references/studio-plan.md#file-assetswrp-icon-256png` |
+| `skills/studio-plan/companion/scripts/frame-template.html` | `references/studio-plan.md#file-companionscriptsframe-templatehtml` |
+| `skills/studio-plan/companion/scripts/helper.js` | `references/studio-plan.md#file-companionscriptshelperjs` |
+| `skills/studio-plan/companion/scripts/server.cjs` | `references/studio-plan.md#file-companionscriptsservercjs` |
+| `skills/studio-plan/companion/scripts/start-server.sh` | `references/studio-plan.md#file-companionscriptsstart-serversh` |
+| `skills/studio-plan/companion/scripts/stop-server.sh` | `references/studio-plan.md#file-companionscriptsstop-serversh` |
+| `skills/studio-plan/companion/visual-companion.md` | `references/studio-plan.md#file-companionvisual-companionmd` |
+| `skills/studio-plan/modes/discover.md` | `references/studio-plan.md#file-modesdiscovermd` |
+| `skills/studio-plan/modes/goal.md` | `references/studio-plan.md#file-modesgoalmd` |
+| `skills/studio-plan/modes/interview.md` | `references/studio-plan.md#file-modesinterviewmd` |
+| `skills/studio-plan/modes/map.md` | `references/studio-plan.md#file-modesmapmd` |
+| `skills/studio-plan/modes/plan-full.md` | `references/studio-plan.md#file-modesplan-fullmd` |
+| `skills/studio-plan/modes/plan.md` | `references/studio-plan.md#file-modesplanmd` |
+| `skills/studio-plan/modes/questions.md` | `references/studio-plan.md#file-modesquestionsmd` |
+| `skills/studio-plan/modes/spec.md` | `references/studio-plan.md#file-modesspecmd` |
+| `skills/studio-plan/modes/tickets.md` | `references/studio-plan.md#file-modesticketsmd` |
+| `skills/studio-plan/SKILL.md` | `references/studio-plan.md` |
+| `skills/studio-quality` | `references/studio-quality.md` |
+| `skills/studio-quality/agents/openai.yaml` | `references/studio-quality.md#file-agentsopenaiyaml` |
+| `skills/studio-quality/assets/plugin-eval.svg` | `references/studio-quality.md#file-assetsplugin-evalsvg` |
+| `skills/studio-quality/assets/plugin-studio.svg` | `references/studio-quality.md#file-assetsplugin-studiosvg` |
+| `skills/studio-quality/assets/wrp-icon-128.png` | `references/studio-quality.md#file-assetswrp-icon-128png` |
+| `skills/studio-quality/assets/wrp-icon-256.png` | `references/studio-quality.md#file-assetswrp-icon-256png` |
+| `skills/studio-quality/modes/doctor.md` | `references/studio-quality.md#file-modesdoctormd` |
+| `skills/studio-quality/modes/eval.md` | `references/studio-quality.md#file-modesevalmd` |
+| `skills/studio-quality/modes/evidence.md` | `references/studio-quality.md#file-modesevidencemd` |
+| `skills/studio-quality/modes/improve.md` | `references/studio-quality.md#file-modesimprovemd` |
+| `skills/studio-quality/modes/metric-pack.md` | `references/studio-quality.md#file-modesmetric-packmd` |
+| `skills/studio-quality/modes/review.md` | `references/studio-quality.md#file-modesreviewmd` |
+| `skills/studio-quality/modes/risk.md` | `references/studio-quality.md#file-modesriskmd` |
+| `skills/studio-quality/modes/walkthrough.md` | `references/studio-quality.md#file-modeswalkthroughmd` |
+| `skills/studio-quality/references/chatgpt.md` | `references/studio-quality.md#file-referenceschatgptmd` |
+| `skills/studio-quality/references/claude.md` | `references/studio-quality.md#file-referencesclaudemd` |
+| `skills/studio-quality/references/codex.md` | `references/studio-quality.md#file-referencescodexmd` |
+| `skills/studio-quality/references/locked-tasks-format.md` | `references/studio-quality.md#file-referenceslocked-tasks-formatmd` |
+| `skills/studio-quality/SKILL.md` | `references/studio-quality.md` |
+| `skills/studio-review` | `references/studio-review.md` |
+| `skills/studio-review/agents/openai.yaml` | `references/studio-review.md#file-agentsopenaiyaml` |
+| `skills/studio-review/assets/wrp-icon-128.png` | `references/studio-review.md#file-assetswrp-icon-128png` |
+| `skills/studio-review/assets/wrp-icon-256.png` | `references/studio-review.md#file-assetswrp-icon-256png` |
+| `skills/studio-review/modes/code-reviewer.md` | `references/studio-review.md#file-modescode-reviewermd` |
+| `skills/studio-review/modes/code.md` | `references/studio-review.md#file-modescodemd` |
+| `skills/studio-review/modes/decide.md` | `references/studio-review.md#file-modesdecidemd` |
+| `skills/studio-review/modes/receive.md` | `references/studio-review.md#file-modesreceivemd` |
+| `skills/studio-review/modes/request.md` | `references/studio-review.md#file-modesrequestmd` |
+| `skills/studio-review/modes/verify.md` | `references/studio-review.md#file-modesverifymd` |
+| `skills/studio-review/SKILL.md` | `references/studio-review.md` |
 | `skills/submission-builder` | `references/submission-builder.md` |
 | `skills/submission-builder/agents/openai.yaml` | `references/submission-builder.md#file-agentsopenaiyaml` |
 | `skills/submission-builder/assets/wrp-icon-128.png` | `references/submission-builder.md#file-assetswrp-icon-128png` |
@@ -495,59 +491,11 @@ Every file and skill folder of `plugins/plugin-skill-studio` and where its conte
 | `skills/test-driven-development/assets/wrp-icon-256.png` | `references/test-driven-development.md#file-assetswrp-icon-256png` |
 | `skills/test-driven-development/SKILL.md` | `references/test-driven-development.md` |
 | `skills/test-driven-development/writing-good-tests.md` | `references/test-driven-development.md#file-writing-good-testsmd` |
-| `skills/to-questionnaire` | `references/to-questionnaire.md` |
-| `skills/to-questionnaire/agents/openai.yaml` | `references/to-questionnaire.md#file-agentsopenaiyaml` |
-| `skills/to-questionnaire/assets/wrp-icon-128.png` | `references/to-questionnaire.md#file-assetswrp-icon-128png` |
-| `skills/to-questionnaire/assets/wrp-icon-256.png` | `references/to-questionnaire.md#file-assetswrp-icon-256png` |
-| `skills/to-questionnaire/SKILL.md` | `references/to-questionnaire.md` |
-| `skills/to-spec` | `references/to-spec.md` |
-| `skills/to-spec/agents/openai.yaml` | `references/to-spec.md#file-agentsopenaiyaml` |
-| `skills/to-spec/assets/wrp-icon-128.png` | `references/to-spec.md#file-assetswrp-icon-128png` |
-| `skills/to-spec/assets/wrp-icon-256.png` | `references/to-spec.md#file-assetswrp-icon-256png` |
-| `skills/to-spec/SKILL.md` | `references/to-spec.md` |
-| `skills/to-tickets` | `references/to-tickets.md` |
-| `skills/to-tickets/agents/openai.yaml` | `references/to-tickets.md#file-agentsopenaiyaml` |
-| `skills/to-tickets/assets/wrp-icon-128.png` | `references/to-tickets.md#file-assetswrp-icon-128png` |
-| `skills/to-tickets/assets/wrp-icon-256.png` | `references/to-tickets.md#file-assetswrp-icon-256png` |
-| `skills/to-tickets/SKILL.md` | `references/to-tickets.md` |
-| `skills/triage` | `references/triage.md` |
-| `skills/triage/AGENT-BRIEF.md` | `references/triage.md#file-agent-briefmd` |
-| `skills/triage/agents/openai.yaml` | `references/triage.md#file-agentsopenaiyaml` |
-| `skills/triage/assets/wrp-icon-128.png` | `references/triage.md#file-assetswrp-icon-128png` |
-| `skills/triage/assets/wrp-icon-256.png` | `references/triage.md#file-assetswrp-icon-256png` |
-| `skills/triage/OUT-OF-SCOPE.md` | `references/triage.md#file-out-of-scopemd` |
-| `skills/triage/SKILL.md` | `references/triage.md` |
-| `skills/update-plugin` | `references/update-plugin.md` |
-| `skills/update-plugin/agents/openai.yaml` | `references/update-plugin.md#file-agentsopenaiyaml` |
-| `skills/update-plugin/assets/plugin-studio.svg` | `references/update-plugin.md#file-assetsplugin-studiosvg` |
-| `skills/update-plugin/assets/wrp-icon-128.png` | `references/update-plugin.md#file-assetswrp-icon-128png` |
-| `skills/update-plugin/assets/wrp-icon-256.png` | `references/update-plugin.md#file-assetswrp-icon-256png` |
-| `skills/update-plugin/SKILL.md` | `references/update-plugin.md` |
-| `skills/using-git-worktrees` | `references/using-git-worktrees.md` |
-| `skills/using-git-worktrees/agents/openai.yaml` | `references/using-git-worktrees.md#file-agentsopenaiyaml` |
-| `skills/using-git-worktrees/assets/wrp-icon-128.png` | `references/using-git-worktrees.md#file-assetswrp-icon-128png` |
-| `skills/using-git-worktrees/assets/wrp-icon-256.png` | `references/using-git-worktrees.md#file-assetswrp-icon-256png` |
-| `skills/using-git-worktrees/SKILL.md` | `references/using-git-worktrees.md` |
-| `skills/verification-before-completion` | `references/verification-before-completion.md` |
-| `skills/verification-before-completion/agents/openai.yaml` | `references/verification-before-completion.md#file-agentsopenaiyaml` |
-| `skills/verification-before-completion/assets/wrp-icon-128.png` | `references/verification-before-completion.md#file-assetswrp-icon-128png` |
-| `skills/verification-before-completion/assets/wrp-icon-256.png` | `references/verification-before-completion.md#file-assetswrp-icon-256png` |
-| `skills/verification-before-completion/SKILL.md` | `references/verification-before-completion.md` |
-| `skills/verify-work` | `references/verify-work.md` |
-| `skills/verify-work/agents/openai.yaml` | `references/verify-work.md#file-agentsopenaiyaml` |
-| `skills/verify-work/assets/wrp-icon-128.png` | `references/verify-work.md#file-assetswrp-icon-128png` |
-| `skills/verify-work/assets/wrp-icon-256.png` | `references/verify-work.md#file-assetswrp-icon-256png` |
-| `skills/verify-work/SKILL.md` | `references/verify-work.md` |
 | `skills/wait-what` | `references/wait-what.md` |
 | `skills/wait-what/agents/openai.yaml` | `references/wait-what.md#file-agentsopenaiyaml` |
 | `skills/wait-what/assets/wrp-icon-128.png` | `references/wait-what.md#file-assetswrp-icon-128png` |
 | `skills/wait-what/assets/wrp-icon-256.png` | `references/wait-what.md#file-assetswrp-icon-256png` |
 | `skills/wait-what/SKILL.md` | `references/wait-what.md` |
-| `skills/wayfinder` | `references/wayfinder.md` |
-| `skills/wayfinder/agents/openai.yaml` | `references/wayfinder.md#file-agentsopenaiyaml` |
-| `skills/wayfinder/assets/wrp-icon-128.png` | `references/wayfinder.md#file-assetswrp-icon-128png` |
-| `skills/wayfinder/assets/wrp-icon-256.png` | `references/wayfinder.md#file-assetswrp-icon-256png` |
-| `skills/wayfinder/SKILL.md` | `references/wayfinder.md` |
 | `skills/wizard` | `references/wizard.md` |
 | `skills/wizard/agents/openai.yaml` | `references/wizard.md#file-agentsopenaiyaml` |
 | `skills/wizard/assets/wrp-icon-128.png` | `references/wizard.md#file-assetswrp-icon-128png` |
@@ -585,65 +533,100 @@ Every file and skill folder of `plugins/plugin-skill-studio` and where its conte
 | `skills/writing-fragments/assets/wrp-icon-128.png` | `references/writing-fragments.md#file-assetswrp-icon-128png` |
 | `skills/writing-fragments/assets/wrp-icon-256.png` | `references/writing-fragments.md#file-assetswrp-icon-256png` |
 | `skills/writing-fragments/SKILL.md` | `references/writing-fragments.md` |
-| `skills/writing-plans` | `references/writing-plans.md` |
-| `skills/writing-plans/agents/openai.yaml` | `references/writing-plans.md#file-agentsopenaiyaml` |
-| `skills/writing-plans/assets/wrp-icon-128.png` | `references/writing-plans.md#file-assetswrp-icon-128png` |
-| `skills/writing-plans/assets/wrp-icon-256.png` | `references/writing-plans.md#file-assetswrp-icon-256png` |
-| `skills/writing-plans/references/full-plan.md` | `references/writing-plans.md#file-referencesfull-planmd` |
-| `skills/writing-plans/SKILL.md` | `references/writing-plans.md` |
 | `skills/writing-shape` | `references/writing-shape.md` |
 | `skills/writing-shape/agents/openai.yaml` | `references/writing-shape.md#file-agentsopenaiyaml` |
 | `skills/writing-shape/assets/wrp-icon-128.png` | `references/writing-shape.md#file-assetswrp-icon-128png` |
 | `skills/writing-shape/assets/wrp-icon-256.png` | `references/writing-shape.md#file-assetswrp-icon-256png` |
 | `skills/writing-shape/SKILL.md` | `references/writing-shape.md` |
-| `src/conversion/index.mjs` | `references/_plugin-src.md#file-srcconversionindexmjs` |
-| `src/desktop/index.mjs` | `references/_plugin-src.md#file-srcdesktopindexmjs` |
-| `src/eval/benchmark.mjs` | `references/_plugin-src.md#file-srcevalbenchmarkmjs` |
-| `src/eval/claude.mjs` | `references/_plugin-src.md#file-srcevalclaudemjs` |
-| `src/eval/index.mjs` | `references/_plugin-src.md#file-srcevalindexmjs` |
-| `src/eval/static.mjs` | `references/_plugin-src.md#file-srcevalstaticmjs` |
-| `src/registry.mjs` | `references/_plugin-src.md#file-srcregistrymjs` |
-| `src/services/catalog.mjs` | `references/_plugin-src.md#file-srcservicescatalogmjs` |
-| `src/services/evidence.mjs` | `references/_plugin-src.md#file-srcservicesevidencemjs` |
-| `src/services/files.mjs` | `references/_plugin-src.md#file-srcservicesfilesmjs` |
-| `src/services/index.mjs` | `references/_plugin-src.md#file-srcservicesindexmjs` |
-| `src/services/installed-inventory.mjs` | `references/_plugin-src.md#file-srcservicesinstalled-inventorymjs` |
-| `src/services/installed-release.mjs` | `references/_plugin-src.md#file-srcservicesinstalled-releasemjs` |
-| `src/services/installed-resolver.mjs` | `references/_plugin-src.md#file-srcservicesinstalled-resolvermjs` |
-| `src/services/inventory-versions.mjs` | `references/_plugin-src.md#file-srcservicesinventory-versionsmjs` |
-| `src/services/README.md` | `references/_plugin-src.md#file-srcservicesreadmemd` |
-| `src/services/risk.mjs` | `references/_plugin-src.md#file-srcservicesriskmjs` |
+| `src/consolidation/check.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-src-part01.md#file-srcconsolidationcheckmjs` |
+| `src/conversion/index.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-src-part01.md#file-srcconversionindexmjs` |
+| `src/desktop/index.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-src-part01.md#file-srcdesktopindexmjs` |
+| `src/eval/autoresearch.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-src-part01.md#file-srcevalautoresearchmjs` |
+| `src/eval/benchmark.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-src-part01.md#file-srcevalbenchmarkmjs` |
+| `src/eval/claude.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-src-part01.md#file-srcevalclaudemjs` |
+| `src/eval/index.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-src-part01.md#file-srcevalindexmjs` |
+| `src/eval/plugin-eval/cli.js` | companion `plugin-skill-studio-source`: `references/_plugin-src-part01.md#file-srcevalplugin-evalclijs` |
+| `src/eval/plugin-eval/core/analyze.js` | companion `plugin-skill-studio-source`: `references/_plugin-src-part01.md#file-srcevalplugin-evalcoreanalyzejs` |
+| `src/eval/plugin-eval/core/baseline.js` | companion `plugin-skill-studio-source`: `references/_plugin-src-part01.md#file-srcevalplugin-evalcorebaselinejs` |
+| `src/eval/plugin-eval/core/benchmark-events.js` | companion `plugin-skill-studio-source`: `references/_plugin-src-part01.md#file-srcevalplugin-evalcorebenchmark-eventsjs` |
+| `src/eval/plugin-eval/core/benchmark-workspace.js` | companion `plugin-skill-studio-source`: `references/_plugin-src-part01.md#file-srcevalplugin-evalcorebenchmark-workspacejs` |
+| `src/eval/plugin-eval/core/benchmark.js` | companion `plugin-skill-studio-source`: `references/_plugin-src-part01.md#file-srcevalplugin-evalcorebenchmarkjs` |
+| `src/eval/plugin-eval/core/budget.js` | companion `plugin-skill-studio-source`: `references/_plugin-src-part01.md#file-srcevalplugin-evalcorebudgetjs` |
+| `src/eval/plugin-eval/core/compare.js` | companion `plugin-skill-studio-source`: `references/_plugin-src-part01.md#file-srcevalplugin-evalcorecomparejs` |
+| `src/eval/plugin-eval/core/improvement-brief.js` | companion `plugin-skill-studio-source`: `references/_plugin-src-part01.md#file-srcevalplugin-evalcoreimprovement-briefjs` |
+| `src/eval/plugin-eval/core/measurement-plan.js` | companion `plugin-skill-studio-source`: `references/_plugin-src-part01.md#file-srcevalplugin-evalcoremeasurement-planjs` |
+| `src/eval/plugin-eval/core/metric-packs.js` | companion `plugin-skill-studio-source`: `references/_plugin-src-part01.md#file-srcevalplugin-evalcoremetric-packsjs` |
+| `src/eval/plugin-eval/core/observed-usage.js` | companion `plugin-skill-studio-source`: `references/_plugin-src-part01.md#file-srcevalplugin-evalcoreobserved-usagejs` |
+| `src/eval/plugin-eval/core/presentation.js` | companion `plugin-skill-studio-source`: `references/_plugin-src-part01.md#file-srcevalplugin-evalcorepresentationjs` |
+| `src/eval/plugin-eval/core/schema.js` | companion `plugin-skill-studio-source`: `references/_plugin-src-part01.md#file-srcevalplugin-evalcoreschemajs` |
+| `src/eval/plugin-eval/core/scoring.js` | companion `plugin-skill-studio-source`: `references/_plugin-src-part01.md#file-srcevalplugin-evalcorescoringjs` |
+| `src/eval/plugin-eval/core/target.js` | companion `plugin-skill-studio-source`: `references/_plugin-src-part01.md#file-srcevalplugin-evalcoretargetjs` |
+| `src/eval/plugin-eval/core/workflow-guide.js` | companion `plugin-skill-studio-source`: `references/_plugin-src-part01.md#file-srcevalplugin-evalcoreworkflow-guidejs` |
+| `src/eval/plugin-eval/evaluators/code.js` | companion `plugin-skill-studio-source`: `references/_plugin-src-part01.md#file-srcevalplugin-evalevaluatorscodejs` |
+| `src/eval/plugin-eval/evaluators/coverage.js` | companion `plugin-skill-studio-source`: `references/_plugin-src-part01.md#file-srcevalplugin-evalevaluatorscoveragejs` |
+| `src/eval/plugin-eval/evaluators/plugin.js` | companion `plugin-skill-studio-source`: `references/_plugin-src-part01.md#file-srcevalplugin-evalevaluatorspluginjs` |
+| `src/eval/plugin-eval/evaluators/python.js` | companion `plugin-skill-studio-source`: `references/_plugin-src-part01.md#file-srcevalplugin-evalevaluatorspythonjs` |
+| `src/eval/plugin-eval/evaluators/skill.js` | companion `plugin-skill-studio-source`: `references/_plugin-src-part01.md#file-srcevalplugin-evalevaluatorsskilljs` |
+| `src/eval/plugin-eval/evaluators/typescript.js` | companion `plugin-skill-studio-source`: `references/_plugin-src-part01.md#file-srcevalplugin-evalevaluatorstypescriptjs` |
+| `src/eval/plugin-eval/index.js` | companion `plugin-skill-studio-source`: `references/_plugin-src-part01.md#file-srcevalplugin-evalindexjs` |
+| `src/eval/plugin-eval/lib/files.js` | companion `plugin-skill-studio-source`: `references/_plugin-src-part01.md#file-srcevalplugin-evallibfilesjs` |
+| `src/eval/plugin-eval/lib/frontmatter.js` | companion `plugin-skill-studio-source`: `references/_plugin-src-part01.md#file-srcevalplugin-evallibfrontmatterjs` |
+| `src/eval/plugin-eval/lib/tokens.js` | companion `plugin-skill-studio-source`: `references/_plugin-src-part01.md#file-srcevalplugin-evallibtokensjs` |
+| `src/eval/plugin-eval/renderers/html.js` | `references/_plugin-src-part02.md#file-srcevalplugin-evalrenderershtmljs` |
+| `src/eval/plugin-eval/renderers/index.js` | `references/_plugin-src-part02.md#file-srcevalplugin-evalrenderersindexjs` |
+| `src/eval/plugin-eval/renderers/markdown.js` | `references/_plugin-src-part02.md#file-srcevalplugin-evalrenderersmarkdownjs` |
+| `src/eval/static.mjs` | `references/_plugin-src-part02.md#file-srcevalstaticmjs` |
+| `src/registry.mjs` | `references/_plugin-src-part02.md#file-srcregistrymjs` |
+| `src/services/catalog.mjs` | `references/_plugin-src-part02.md#file-srcservicescatalogmjs` |
+| `src/services/evidence.mjs` | `references/_plugin-src-part02.md#file-srcservicesevidencemjs` |
+| `src/services/files.mjs` | `references/_plugin-src-part02.md#file-srcservicesfilesmjs` |
+| `src/services/index.mjs` | `references/_plugin-src-part02.md#file-srcservicesindexmjs` |
+| `src/services/installed-inventory.mjs` | `references/_plugin-src-part02.md#file-srcservicesinstalled-inventorymjs` |
+| `src/services/installed-release.mjs` | `references/_plugin-src-part02.md#file-srcservicesinstalled-releasemjs` |
+| `src/services/installed-resolver.mjs` | `references/_plugin-src-part02.md#file-srcservicesinstalled-resolvermjs` |
+| `src/services/inventory-versions.mjs` | `references/_plugin-src-part02.md#file-srcservicesinventory-versionsmjs` |
+| `src/services/README.md` | `references/_plugin-src-part02.md#file-srcservicesreadmemd` |
+| `src/services/risk.mjs` | `references/_plugin-src-part02.md#file-srcservicesriskmjs` |
 | `SUPPORT.md` | `references/_plugin.md#file-supportmd` |
 | `TERMS.md` | `references/_plugin.md#file-termsmd` |
-| `tests/boundary-language.test.mjs` | `references/_plugin-tests.md#file-testsboundary-languagetestmjs` |
-| `tests/build-text-members.test.mjs` | `references/_plugin-tests.md#file-testsbuild-text-memberstestmjs` |
-| `tests/claude-eval.test.mjs` | `references/_plugin-tests.md#file-testsclaude-evaltestmjs` |
-| `tests/conversion.test.mjs` | `references/_plugin-tests.md#file-testsconversiontestmjs` |
-| `tests/desktop-routing.test.mjs` | `references/_plugin-tests.md#file-testsdesktop-routingtestmjs` |
-| `tests/desktop.test.mjs` | `references/_plugin-tests.md#file-testsdesktoptestmjs` |
-| `tests/eval-context.test.mjs` | `references/_plugin-tests.md#file-testseval-contexttestmjs` |
-| `tests/eval.test.mjs` | `references/_plugin-tests.md#file-testsevaltestmjs` |
-| `tests/evaluation-limits.test.mjs` | `references/_plugin-tests.md#file-testsevaluation-limitstestmjs` |
-| `tests/install-review.test.mjs` | `references/_plugin-tests.md#file-testsinstall-reviewtestmjs` |
-| `tests/installed-inventory.test.mjs` | `references/_plugin-tests.md#file-testsinstalled-inventorytestmjs` |
-| `tests/installed-release.test.mjs` | `references/_plugin-tests.md#file-testsinstalled-releasetestmjs` |
-| `tests/installed-resolver.test.mjs` | `references/_plugin-tests.md#file-testsinstalled-resolvertestmjs` |
-| `tests/integration.test.mjs` | `references/_plugin-tests.md#file-testsintegrationtestmjs` |
-| `tests/inventory-versions.test.mjs` | `references/_plugin-tests.md#file-testsinventory-versionstestmjs` |
-| `tests/plugin-studio.test.mjs` | `references/_plugin-tests.md#file-testsplugin-studiotestmjs` |
-| `tests/powershell-download-review.test.mjs` | `references/_plugin-tests.md#file-testspowershell-download-reviewtestmjs` |
-| `tests/registry-line-endings.test.mjs` | `references/_plugin-tests.md#file-testsregistry-line-endingstestmjs` |
-| `tests/services.test.mjs` | `references/_plugin-tests.md#file-testsservicestestmjs` |
-| `tests/test_capture_inventory_versions.py` | `references/_plugin-tests.md#file-teststest_capture_inventory_versionspy` |
-| `tests/test_native_component_inventory.py` | `references/_plugin-tests.md#file-teststest_native_component_inventorypy` |
-| `tests/test_native_vendor_evidence.py` | `references/_plugin-tests.md#file-teststest_native_vendor_evidencepy` |
+| `tests/autoresearch.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsautoresearchtestmjs` |
+| `tests/boundary-language.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsboundary-languagetestmjs` |
+| `tests/build-text-members.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsbuild-text-memberstestmjs` |
+| `tests/claude-eval.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsclaude-evaltestmjs` |
+| `tests/consolidation-triggers.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsconsolidation-triggerstestmjs` |
+| `tests/consolidation.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsconsolidationtestmjs` |
+| `tests/conversion.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsconversiontestmjs` |
+| `tests/debug-consolidation.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsdebug-consolidationtestmjs` |
+| `tests/desktop-routing.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsdesktop-routingtestmjs` |
+| `tests/desktop.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsdesktoptestmjs` |
+| `tests/eval-context.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testseval-contexttestmjs` |
+| `tests/eval.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsevaltestmjs` |
+| `tests/evaluation-limits.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsevaluation-limitstestmjs` |
+| `tests/execute-consolidation.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsexecute-consolidationtestmjs` |
+| `tests/git-consolidation.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsgit-consolidationtestmjs` |
+| `tests/install-review.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsinstall-reviewtestmjs` |
+| `tests/installed-inventory.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsinstalled-inventorytestmjs` |
+| `tests/installed-release.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsinstalled-releasetestmjs` |
+| `tests/installed-resolver.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsinstalled-resolvertestmjs` |
+| `tests/integration.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsintegrationtestmjs` |
+| `tests/inventory-versions.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsinventory-versionstestmjs` |
+| `tests/plan-consolidation.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsplan-consolidationtestmjs` |
+| `tests/plugin-eval.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsplugin-evaltestmjs` |
+| `tests/plugin-studio.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsplugin-studiotestmjs` |
+| `tests/powershell-download-review.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testspowershell-download-reviewtestmjs` |
+| `tests/registry-line-endings.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsregistry-line-endingstestmjs` |
+| `tests/review-consolidation.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsreview-consolidationtestmjs` |
+| `tests/services.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-testsservicestestmjs` |
+| `tests/test_capture_inventory_versions.py` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-teststest_capture_inventory_versionspy` |
+| `tests/test_native_component_inventory.py` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-teststest_native_component_inventorypy` |
+| `tests/test_native_vendor_evidence.py` | companion `plugin-skill-studio-source`: `references/_plugin-tests.md#file-teststest_native_vendor_evidencepy` |
 | `THIRD_PARTY_NOTICES.md` | `references/_plugin.md#file-third_party_noticesmd` |
-| `tools/capture-inventory-versions.py` | `references/_plugin-tools.md#file-toolscapture-inventory-versionspy` |
-| `tools/matt/package_plugin.py` | `references/_plugin-tools.md#file-toolsmattpackage_pluginpy` |
-| `tools/matt/route_skill.py` | `references/_plugin-tools.md#file-toolsmattroute_skillpy` |
-| `tools/matt/test_git_safety_guardrails.py` | `references/_plugin-tools.md#file-toolsmatttest_git_safety_guardrailspy` |
-| `tools/matt/test_wizard_template.py` | `references/_plugin-tools.md#file-toolsmatttest_wizard_templatepy` |
-| `tools/matt/validate_plugin.py` | `references/_plugin-tools.md#file-toolsmattvalidate_pluginpy` |
-| `tools/native_component_inventory.py` | `references/_plugin-tools.md#file-toolsnative_component_inventorypy` |
-| `tools/native_vendor_evidence.py` | `references/_plugin-tools.md#file-toolsnative_vendor_evidencepy` |
-| `tools/package.py` | `references/_plugin-tools.md#file-toolspackagepy` |
+| `tools/capture-inventory-versions.py` | companion `plugin-skill-studio-source`: `references/_plugin-tools.md#file-toolscapture-inventory-versionspy` |
+| `tools/matt/package_plugin.py` | companion `plugin-skill-studio-source`: `references/_plugin-tools.md#file-toolsmattpackage_pluginpy` |
+| `tools/matt/route_skill.py` | companion `plugin-skill-studio-source`: `references/_plugin-tools.md#file-toolsmattroute_skillpy` |
+| `tools/matt/test_git_safety_guardrails.py` | companion `plugin-skill-studio-source`: `references/_plugin-tools.md#file-toolsmatttest_git_safety_guardrailspy` |
+| `tools/matt/test_wizard_template.py` | companion `plugin-skill-studio-source`: `references/_plugin-tools.md#file-toolsmatttest_wizard_templatepy` |
+| `tools/matt/validate_plugin.py` | companion `plugin-skill-studio-source`: `references/_plugin-tools.md#file-toolsmattvalidate_pluginpy` |
+| `tools/native_component_inventory.py` | companion `plugin-skill-studio-source`: `references/_plugin-tools.md#file-toolsnative_component_inventorypy` |
+| `tools/native_vendor_evidence.py` | companion `plugin-skill-studio-source`: `references/_plugin-tools.md#file-toolsnative_vendor_evidencepy` |
+| `tools/package.py` | companion `plugin-skill-studio-source`: `references/_plugin-tools.md#file-toolspackagepy` |
