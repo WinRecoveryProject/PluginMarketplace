@@ -1,13 +1,13 @@
 # Skill: improve-codebase-architecture
 
-- Plugin: `plugin-skill-studio` (0.11.0)
+- Plugin: `plugin-skill-studio` (0.12.0)
 - Source: `plugins/plugin-skill-studio/skills/improve-codebase-architecture/SKILL.md`
 
 > Survey codebases for shallow modules, weak seams, and deepening opportunities, producing a visual report. Use when conducting architectural reviews, identifying design debt, finding deepening opportunities, or preparing codebase refactors — even if the user says "analyze our architecture". Do NOT use for basic syntax linting or formatting.
 
 ## Instructions
 
-Read [Studio policy](_plugin-references-part01.md#file-referencesstudio-policymd) before this adapted workflow. User and host instructions override inherited defaults. All workflow dependencies must resolve locally using [the registry](_plugin-references-part01.md#file-referencesintegration-registryjson); never load companion plugins.
+Read [Studio policy](_plugin-references-part02.md#file-referencesstudio-policymd) before this adapted workflow. User and host instructions override inherited defaults. All workflow dependencies must resolve locally using [the registry](_plugin-references-part01.md#file-referencesintegration-registryjson); never load companion plugins.
 
 ### Improve Codebase Architecture
 

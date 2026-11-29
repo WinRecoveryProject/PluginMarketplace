@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.12.0 — 2026-11-29
+
+Breaking: `research` and `research-systematically` are consolidated into `studio-research`. Every capability is mapped in `references/consolidation/research-matrix.json` (97 capabilities, none dropped).
+
+| Removed skill | New skill | Mode |
+|---|---|---|
+| `research` | `studio-research` | `note` |
+| `research-systematically` | `studio-research` | `systematic` |
+
+The mode files are shared byte-for-byte with WinRecoveryProject DevSuite `devsuite-research`; `references/consolidation/shared-research-modes.json` pins their hashes in both packages. The shared execute mode `spec-run.md` now names "the package's research workflow"; `shared-execute-modes.json` is re-pinned in both packages.
+
 ## 0.11.0 — 2026-11-29
 
 Breaking: `tdd` and `test-driven-development` are consolidated into `studio-test`, which also gains DevSuite's feature-testing and QA workflow. Every capability is mapped in `references/consolidation/test-matrix.json` (91 capabilities, none dropped).

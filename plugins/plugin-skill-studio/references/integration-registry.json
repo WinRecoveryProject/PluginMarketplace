@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "package": "plugin-skill-studio",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "sources": [
     {
       "id": "matt-skills-curated",
@@ -289,7 +289,7 @@
         {
           "sourceSkill": "research",
           "sourceFile": "skills/research/SKILL.md",
-          "implementation": "skills/research/SKILL.md",
+          "implementation": "skills/studio-research/SKILL.md",
           "mode": "adapted-local",
           "acceptanceTest": "tests/integration.test.mjs"
         },
@@ -661,7 +661,7 @@
         {
           "sourceSkill": "research-systematically",
           "sourceFile": "skills/research-systematically/SKILL.md",
-          "implementation": "skills/research-systematically/SKILL.md",
+          "implementation": "skills/studio-research/SKILL.md",
           "mode": "adapted-local",
           "acceptanceTest": "tests/integration.test.mjs"
         },
@@ -1902,6 +1902,19 @@
       "description": "Test-first TDD, recorded red-green-refactor cycles and broad QA; mode files are shared with DevSuite."
     },
     {
+      "id": "studio-research",
+      "entrypoint": "skills/studio-research/SKILL.md",
+      "sourceIds": [
+        "matt-skills-curated",
+        "skillquiver"
+      ],
+      "modes": [
+        "note",
+        "systematic"
+      ],
+      "description": "Cited research notes and source-bound, version-matched research with experiments and independent verification; mode files are shared with DevSuite."
+    },
+    {
       "id": "handle-host-boundaries",
       "entrypoint": "skills/handle-host-boundaries/SKILL.md",
       "sourceIds": [
@@ -1988,22 +2001,6 @@
         "zilvereyes-plugin-autopilot"
       ],
       "description": "Use when an existing repository contains agents, prompts, workflows, playbooks, commands, or Skills and you need to identify which capabilities are worth converting into a ChatGPT/Codex Plugin."
-    },
-    {
-      "id": "research",
-      "entrypoint": "skills/research/SKILL.md",
-      "sourceIds": [
-        "matt-skills-curated"
-      ],
-      "description": "Investigate a technical question against high-trust primary sources and capture findings as a cited Markdown note. Use when gathering API facts, reading documentation, verifying library capabilities, or delegating reading legwork — even if the user says \\\"look into this library\\\". Do NOT use for writing production feature code."
-    },
-    {
-      "id": "research-systematically",
-      "entrypoint": "skills/research-systematically/SKILL.md",
-      "sourceIds": [
-        "skillquiver"
-      ],
-      "description": "Runs source-bound research and version-matched documentation lookup. Use when comparisons, experiments, benchmarks, investigations, or external library, SDK, CLI, and API facts must be verified."
     },
     {
       "id": "retro",

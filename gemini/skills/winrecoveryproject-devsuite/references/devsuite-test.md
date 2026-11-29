@@ -1,6 +1,6 @@
 # Skill: devsuite-test
 
-- Plugin: `winrecoveryproject-devsuite` (0.9.0)
+- Plugin: `winrecoveryproject-devsuite` (0.10.0)
 - Source: `plugins/winrecoveryproject-devsuite/skills/devsuite-test/SKILL.md`
 
 > Use for feature testing, broad QA, user journeys, regression checks and evidence-based verification; when implementing features and bug fixes test-first with red-green-refactor cycles, adding regression tests or designing behavior through test assertions (even if the user says "write tests for this"); or when a feature, bug fix or behavior change should run as a recorded red-green-refactor cycle. Do NOT use for throwaway exploratory prototypes.
@@ -10,7 +10,7 @@
 ### Test behavior and state
 
 <a id="policy"></a>
-Read [the policy](_plugin-references-part01.md#file-referencespolicymd) and [platform guidance](_plugin-references-part01.md#file-referencesplatformsmd). Avoid production purchases, account changes, messages and destructive tests without authority.
+Read [the policy](_plugin-references-part02.md#file-referencespolicymd) and [platform guidance](_plugin-references-part02.md#file-referencesplatformsmd). Avoid production purchases, account changes, messages and destructive tests without authority.
 
 Pick one mode and read only its file. A green unit suite does not establish full QA.
 

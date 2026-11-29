@@ -1,13 +1,13 @@
 # Skill: ai-data-remediation
 
-- Plugin: `plugin-skill-studio` (0.11.0)
+- Plugin: `plugin-skill-studio` (0.12.0)
 - Source: `plugins/plugin-skill-studio/skills/ai-data-remediation/SKILL.md`
 
 > Self-healing data pipeline layer using semantic anomaly clustering, AST-validated lambda transformations, and zero-loss mathematical reconciliation. Use when data quality checks fail, anomalous records break ETL/ELT pipelines, you need automated data cleansing with sandboxed Python transformations, or you want to group data errors into semantic clusters — even if they don't explicitly say "data remediation". Do NOT use for standard database schema migrations, routine CRUD queries, or basic pipeline scheduling.
 
 ## Instructions
 
-Read [Studio policy](_plugin-references-part01.md#file-referencesstudio-policymd) before this adapted workflow. User and host instructions override inherited defaults. All workflow dependencies must resolve locally using [the registry](_plugin-references-part01.md#file-referencesintegration-registryjson); never load companion plugins.
+Read [Studio policy](_plugin-references-part02.md#file-referencesstudio-policymd) before this adapted workflow. User and host instructions override inherited defaults. All workflow dependencies must resolve locally using [the registry](_plugin-references-part01.md#file-referencesintegration-registryjson); never load companion plugins.
 
 ### AI Data Remediation
 

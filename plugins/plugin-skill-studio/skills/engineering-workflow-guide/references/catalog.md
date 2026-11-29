@@ -11,7 +11,7 @@ Use one primary skill by default. Add another only for a distinct phase.
 - `studio-plan` (tickets mode): Use when an approved plan, spec, or current conversation should be decomposed into ordered tracer-bullet implementation tickets with explicit dependencies on the configured tracker.
 - `studio-plan` (map mode): Use when a goal is too large or uncertain for one agent session and needs a shared map of decision tickets, blockers, claims, and resolved context across multiple sessions.
 - `prototype`: Build a throwaway prototype to answer a design question. Use when the user wants to sanity-check whether a state model or logic feels right, or explore what a UI should look like.
-- `research`: Investigate a question against high-trust primary sources and capture the findings as a Markdown file in the repo. Use when the user wants a topic researched, docs or API facts gathered, or reading legwork delegated to a background agent.
+- `studio-research` (note mode): Investigate a question against high-trust primary sources and capture the findings as a Markdown file in the repo. Use when the user wants a topic researched, docs or API facts gathered, or reading legwork delegated to a background agent.
 - `studio-plan` (questions mode): Use when a decision, spec, or implementation question depends on facts only another stakeholder can provide and those unknowns should be turned into a precise questionnaire.
 - `workflow-designer`: Use when a recurring task, operational routine, content process, review loop, or personal/team workflow should be turned into an implementable specification with triggers, inputs, actions, human checkpoints, outputs, failure handling, and ownership.
 

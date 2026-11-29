@@ -1,13 +1,13 @@
 # Skill: workflow-designer
 
-- Plugin: `plugin-skill-studio` (0.11.0)
+- Plugin: `plugin-skill-studio` (0.12.0)
 - Source: `plugins/plugin-skill-studio/skills/workflow-designer/SKILL.md`
 
 > Specify recurring operational, review, or content workflows with explicit triggers, inputs, actions, and ownership. Use when designing repeatable team routines, approval loops, release checklists, or automated processes — even if the user says "design a workflow for this". Do NOT use for one-off coding tasks.
 
 ## Instructions
 
-Read [Studio policy](_plugin-references-part01.md#file-referencesstudio-policymd) before this adapted workflow. User and host instructions override inherited defaults. All workflow dependencies must resolve locally using [the registry](_plugin-references-part01.md#file-referencesintegration-registryjson); never load companion plugins.
+Read [Studio policy](_plugin-references-part02.md#file-referencesstudio-policymd) before this adapted workflow. User and host instructions override inherited defaults. All workflow dependencies must resolve locally using [the registry](_plugin-references-part01.md#file-referencesintegration-registryjson); never load companion plugins.
 
 ### Workflow Designer
 

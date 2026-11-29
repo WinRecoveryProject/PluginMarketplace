@@ -13,7 +13,7 @@ This matrix maps common user prompts and engineering intents to the exact primar
 | "Ask stakeholder questions", "Async requirements survey" | `studio-plan` (questions mode) | `studio-plan` (questions mode) ➔ `studio-plan` (spec mode) | Information already in repository |
 | "Quick prototype", "UI spike", "Throwaway exploration" | `prototype` | `prototype` ➔ `studio-plan` (interview mode) | Building permanent production features |
 | "Design operational process", "Write SOP", "Review loop" | `workflow-designer` | `workflow-designer` ➔ `studio-plan` (spec mode) | One-off manual script execution |
-| "Research third-party API", "Investigate documentation" | `research` | `research` ➔ `studio-plan` (spec mode) | Reading local project code files |
+| "Research third-party API", "Investigate documentation" | `studio-research` (note mode) | `studio-research` (note mode) ➔ `studio-plan` (spec mode) | Reading local project code files |
 | "Define entity models", "Ubiquitous language", "CONTEXT.md" | `domain-modeling` | `domain-modeling` ➔ `codebase-design` | Generic database table migrations |
 | "Design deep modules", "Module interface seams", "Ousterhout" | `codebase-design` | `codebase-design` ➔ `studio-execute` (implement mode) | Trivial one-line helper functions |
 | "Audit codebase architecture", "Git churn hotspot analysis" | `improve-codebase-architecture` | `improve-codebase-architecture` ➔ `setup-ts-deep-modules` | Routine single-file bug fixing |

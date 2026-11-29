@@ -1,13 +1,13 @@
 # Skill: engineering-workflow-guide
 
-- Plugin: `plugin-skill-studio` (0.11.0)
+- Plugin: `plugin-skill-studio` (0.12.0)
 - Source: `plugins/plugin-skill-studio/skills/engineering-workflow-guide/SKILL.md`
 
 > Route engineering, AI/ML, cognitive, or productivity tasks to the narrowest effective specialist skill. Use when a task spans planning, implementation, debugging, review, architecture, research, setup, AI modeling, data remediation, or autonomous goals, when the user asks what to do next, or when unsure which workflow fits — even if they don't explicitly name a skill. Do NOT use when the specific specialist skill is already obvious and unambiguous.
 
 ## Instructions
 
-Read [Studio policy](_plugin-references-part01.md#file-referencesstudio-policymd) before this adapted workflow. User and host instructions override inherited defaults. All workflow dependencies must resolve locally using [the registry](_plugin-references-part01.md#file-referencesintegration-registryjson); never load companion plugins.
+Read [Studio policy](_plugin-references-part02.md#file-referencesstudio-policymd) before this adapted workflow. User and host instructions override inherited defaults. All workflow dependencies must resolve locally using [the registry](_plugin-references-part01.md#file-referencesintegration-registryjson); never load companion plugins.
 
 ### Engineering Workflow Guide
 
@@ -195,7 +195,7 @@ Use one primary skill by default. Add another only for a distinct phase.
 - `studio-plan` (tickets mode): Use when an approved plan, spec, or current conversation should be decomposed into ordered tracer-bullet implementation tickets with explicit dependencies on the configured tracker.
 - `studio-plan` (map mode): Use when a goal is too large or uncertain for one agent session and needs a shared map of decision tickets, blockers, claims, and resolved context across multiple sessions.
 - `prototype`: Build a throwaway prototype to answer a design question. Use when the user wants to sanity-check whether a state model or logic feels right, or explore what a UI should look like.
-- `research`: Investigate a question against high-trust primary sources and capture the findings as a Markdown file in the repo. Use when the user wants a topic researched, docs or API facts gathered, or reading legwork delegated to a background agent.
+- `studio-research` (note mode): Investigate a question against high-trust primary sources and capture the findings as a Markdown file in the repo. Use when the user wants a topic researched, docs or API facts gathered, or reading legwork delegated to a background agent.
 - `studio-plan` (questions mode): Use when a decision, spec, or implementation question depends on facts only another stakeholder can provide and those unknowns should be turned into a precise questionnaire.
 - `workflow-designer`: Use when a recurring task, operational routine, content process, review loop, or personal/team workflow should be turned into an implementable specification with triggers, inputs, actions, human checkpoints, outputs, failure handling, and ownership.
 
@@ -334,7 +334,7 @@ This matrix maps common user prompts and engineering intents to the exact primar
 | "Ask stakeholder questions", "Async requirements survey" | `studio-plan` (questions mode) | `studio-plan` (questions mode) ➔ `studio-plan` (spec mode) | Information already in repository |
 | "Quick prototype", "UI spike", "Throwaway exploration" | `prototype` | `prototype` ➔ `studio-plan` (interview mode) | Building permanent production features |
 | "Design operational process", "Write SOP", "Review loop" | `workflow-designer` | `workflow-designer` ➔ `studio-plan` (spec mode) | One-off manual script execution |
-| "Research third-party API", "Investigate documentation" | `research` | `research` ➔ `studio-plan` (spec mode) | Reading local project code files |
+| "Research third-party API", "Investigate documentation" | `studio-research` (note mode) | `studio-research` (note mode) ➔ `studio-plan` (spec mode) | Reading local project code files |
 | "Define entity models", "Ubiquitous language", "CONTEXT.md" | `domain-modeling` | `domain-modeling` ➔ `codebase-design` | Generic database table migrations |
 | "Design deep modules", "Module interface seams", "Ousterhout" | `codebase-design` | `codebase-design` ➔ `studio-execute` (implement mode) | Trivial one-line helper functions |
 | "Audit codebase architecture", "Git churn hotspot analysis" | `improve-codebase-architecture` | `improve-codebase-architecture` ➔ `setup-ts-deep-modules` | Routine single-file bug fixing |

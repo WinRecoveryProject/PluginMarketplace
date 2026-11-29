@@ -1,6 +1,6 @@
 # Skill: devsuite-handoff
 
-- Plugin: `winrecoveryproject-devsuite` (0.9.0)
+- Plugin: `winrecoveryproject-devsuite` (0.10.0)
 - Source: `plugins/winrecoveryproject-devsuite/skills/devsuite-handoff/SKILL.md`
 
 > Use when development was interrupted and must resume, or when the user requests an evidence-based session handoff and precise next step; or when ending a session, transferring work to another agent, switching workspaces or preparing a resume point, so context, decisions, evidence and next actions must be compacted into a portable markdown handoff for a fresh session (even if the user just says "save progress"). Do NOT use for committing code to git or creating branch PRs (use devsuite-git), or for automatic compaction-lifecycle transfers to a new thread (the Zilvereyes Context Handoff plugin owns those).
@@ -10,7 +10,7 @@
 ### Resume or hand over actual state
 
 <a id="policy"></a>
-Read [the policy](_plugin-references-part01.md#file-referencespolicymd). Producing a local handoff never automatically sends it.
+Read [the policy](_plugin-references-part02.md#file-referencespolicymd). Producing a local handoff never automatically sends it.
 
 Pick one mode and read only its file.
 

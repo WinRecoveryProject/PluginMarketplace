@@ -96,7 +96,7 @@ Verification here is textual, not experimental: every load-bearing statement mus
 
 ## Stay inside the boundary
 
-- Do not run experiments, benchmarks, or a research protocol; that is research-systematically.
+- Do not run experiments, benchmarks, or a research protocol; that is `studio-research` (systematic mode).
 - Do not audit whether an implementation or delivery matches a claim; that is studio-review verify mode.
 - Do not recommend adopting a technique as though an explanation established that it works here.
 - Mode B is not a verbosity setting for your own reports; use Mode A for that.

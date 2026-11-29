@@ -1,6 +1,6 @@
 # Skill: studio-review
 
-- Plugin: `plugin-skill-studio` (0.11.0)
+- Plugin: `plugin-skill-studio` (0.12.0)
 - Source: `plugins/plugin-skill-studio/skills/studio-review/SKILL.md`
 
 > Use when reviewing changed code, a branch, diff or pull request against standards and spec intent (even if the user just says "review this"); dispatching a bounded read-only reviewer before merge; receiving review feedback and pushing back with evidence; deciding which parts of a reviewed skill or plugin need human attention; gating any claim that work is complete, fixed or passing on fresh verification output; or independently auditing a finished delivery, completion claim or release readiness. Do NOT use for authoring new code, diagnosing failing runtime bugs, or evaluating skills and plugins (use studio-quality).
@@ -10,7 +10,7 @@
 ### Studio Review
 
 <a id="policy"></a>
-Read [Studio policy](_plugin-references-part01.md#file-referencesstudio-policymd) before this adapted workflow. User and host instructions override inherited defaults. All workflow dependencies must resolve locally using [the registry](_plugin-references-part01.md#file-referencesintegration-registryjson); never load companion plugins.
+Read [Studio policy](_plugin-references-part02.md#file-referencesstudio-policymd) before this adapted workflow. User and host instructions override inherited defaults. All workflow dependencies must resolve locally using [the registry](_plugin-references-part01.md#file-referencesintegration-registryjson); never load companion plugins.
 
 Pick one mode, read only that mode file, and follow it.
 

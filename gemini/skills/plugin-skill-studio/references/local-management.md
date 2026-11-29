@@ -1,6 +1,6 @@
 # Skill: local-management
 
-- Plugin: `plugin-skill-studio` (0.11.0)
+- Plugin: `plugin-skill-studio` (0.12.0)
 - Source: `plugins/plugin-skill-studio/skills/local-management/SKILL.md`
 
 > Use when inspecting local plugin identities, dependencies and installation evidence, or comparing installed releases with Git and other catalogs.
@@ -9,7 +9,7 @@
 
 ### Local Plugin Management
 
-Read [Studio policy](_plugin-references-part01.md#file-referencesstudio-policymd) first.
+Read [Studio policy](_plugin-references-part02.md#file-referencesstudio-policymd) first.
 
 Run `local-inventory <root>`. Keep source, candidate, cache, installed and unknown classifications separate. An App ID or permission declaration does not prove account enablement, actual access or current global permission state. Inspect local receipts and effective supported host state where available. Make local installation changes only within explicit scope; never uninstall a source or same-name package as cleanup. Global account controls need native user-visible host settings; no Plugin Management connector is bundled.
 

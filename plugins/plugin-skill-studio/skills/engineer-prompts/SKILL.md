@@ -19,7 +19,7 @@ Turn an informal request into a prompt whose result can be verified. Keep the co
    - permissions state which reads, writes, network calls, installations, or external side effects are authorized.
 4. Name the tools that may be used and the evidence required before claiming completion.
 5. Define stop conditions for completion, blockers, exhausted retries, or required user decisions.
-6. Include `target_model` only when the user requests model-specific optimization. Check version-matched current documentation first (see research-systematically) before adding model-specific guidance.
+6. Include `target_model` only when the user requests model-specific optimization. Check version-matched current documentation first (see `studio-research` (systematic mode)) before adding model-specific guidance.
 7. Check the contract structurally by hand: every required field present, every list non-empty with distinct strings, no unknown fields, fields kept in the canonical order below, no model names outside `target_model`. Then perform the semantic audit below — structural checks cannot determine whether prose is genuinely observable or authorized.
 8. When a textual prompt is needed, render the contract into a stable prompt: one section per field, in the canonical order, wording taken verbatim from the contract, nothing added.
 

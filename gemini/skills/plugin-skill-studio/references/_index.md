@@ -50,6 +50,8 @@ Every file and skill folder of `plugins/plugin-skill-studio` and where its conte
 | `references/consolidation/lifecycle-sources.json` | `references/_plugin-references-part01.md#file-referencesconsolidationlifecycle-sourcesjson` |
 | `references/consolidation/plan-matrix.json` | `references/_plugin-references-part01.md#file-referencesconsolidationplan-matrixjson` |
 | `references/consolidation/plan-sources.json` | `references/_plugin-references-part01.md#file-referencesconsolidationplan-sourcesjson` |
+| `references/consolidation/research-matrix.json` | `references/_plugin-references-part01.md#file-referencesconsolidationresearch-matrixjson` |
+| `references/consolidation/research-sources.json` | `references/_plugin-references-part01.md#file-referencesconsolidationresearch-sourcesjson` |
 | `references/consolidation/review-matrix.json` | `references/_plugin-references-part01.md#file-referencesconsolidationreview-matrixjson` |
 | `references/consolidation/review-sources.json` | `references/_plugin-references-part01.md#file-referencesconsolidationreview-sourcesjson` |
 | `references/consolidation/shared-debug-modes.json` | `references/_plugin-references-part01.md#file-referencesconsolidationshared-debug-modesjson` |
@@ -57,6 +59,7 @@ Every file and skill folder of `plugins/plugin-skill-studio` and where its conte
 | `references/consolidation/shared-git-modes.json` | `references/_plugin-references-part01.md#file-referencesconsolidationshared-git-modesjson` |
 | `references/consolidation/shared-handoff-modes.json` | `references/_plugin-references-part01.md#file-referencesconsolidationshared-handoff-modesjson` |
 | `references/consolidation/shared-plan-modes.json` | `references/_plugin-references-part01.md#file-referencesconsolidationshared-plan-modesjson` |
+| `references/consolidation/shared-research-modes.json` | `references/_plugin-references-part01.md#file-referencesconsolidationshared-research-modesjson` |
 | `references/consolidation/shared-review-modes.json` | `references/_plugin-references-part01.md#file-referencesconsolidationshared-review-modesjson` |
 | `references/consolidation/shared-test-modes.json` | `references/_plugin-references-part01.md#file-referencesconsolidationshared-test-modesjson` |
 | `references/consolidation/snapshots/auto-research/SKILL.md` | `references/_plugin-references-part01.md#file-referencesconsolidationsnapshotsauto-researchskillmd` |
@@ -97,6 +100,8 @@ Every file and skill folder of `plugins/plugin-skill-studio` and where its conte
 | `references/consolidation/snapshots/sources/studio.receiving-code-review.json` | `references/_plugin-references-part01.md#file-referencesconsolidationsnapshotssourcesstudioreceiving-code-reviewjson` |
 | `references/consolidation/snapshots/sources/studio.release-workflow.json` | `references/_plugin-references-part01.md#file-referencesconsolidationsnapshotssourcesstudiorelease-workflowjson` |
 | `references/consolidation/snapshots/sources/studio.requesting-code-review.json` | `references/_plugin-references-part01.md#file-referencesconsolidationsnapshotssourcesstudiorequesting-code-reviewjson` |
+| `references/consolidation/snapshots/sources/studio.research-systematically.json` | `references/_plugin-references-part01.md#file-referencesconsolidationsnapshotssourcesstudioresearch-systematicallyjson` |
+| `references/consolidation/snapshots/sources/studio.research.json` | `references/_plugin-references-part01.md#file-referencesconsolidationsnapshotssourcesstudioresearchjson` |
 | `references/consolidation/snapshots/sources/studio.resolving-merge-conflicts.json` | `references/_plugin-references-part01.md#file-referencesconsolidationsnapshotssourcesstudioresolving-merge-conflictsjson` |
 | `references/consolidation/snapshots/sources/studio.review-decision.json` | `references/_plugin-references-part01.md#file-referencesconsolidationsnapshotssourcesstudioreview-decisionjson` |
 | `references/consolidation/snapshots/sources/studio.risk-review.json` | `references/_plugin-references-part01.md#file-referencesconsolidationsnapshotssourcesstudiorisk-reviewjson` |
@@ -127,18 +132,18 @@ Every file and skill folder of `plugins/plugin-skill-studio` and where its conte
 | `references/matt-skills-curated-LICENSE.txt` | `references/_plugin-references-part01.md#file-referencesmatt-skills-curated-licensetxt` |
 | `references/matt-skills-curated-NOTICES.md` | `references/_plugin-references-part01.md#file-referencesmatt-skills-curated-noticesmd` |
 | `references/modern-web-checklist.md` | `references/_plugin-references-part01.md#file-referencesmodern-web-checklistmd` |
-| `references/plugin-eval/benchmark-harness.md` | `references/_plugin-references-part01.md#file-referencesplugin-evalbenchmark-harnessmd` |
-| `references/plugin-eval/chat-first-workflows.md` | `references/_plugin-references-part01.md#file-referencesplugin-evalchat-first-workflowsmd` |
-| `references/plugin-eval/evaluation-result-schema.md` | `references/_plugin-references-part01.md#file-referencesplugin-evalevaluation-result-schemamd` |
-| `references/plugin-eval/metric-pack-manifest.md` | `references/_plugin-references-part01.md#file-referencesplugin-evalmetric-pack-manifestmd` |
-| `references/plugin-eval/observed-usage.md` | `references/_plugin-references-part01.md#file-referencesplugin-evalobserved-usagemd` |
-| `references/plugin-eval/README.md` | `references/_plugin-references-part01.md#file-referencesplugin-evalreadmemd` |
-| `references/plugin-eval/technical-design.md` | `references/_plugin-references-part01.md#file-referencesplugin-evaltechnical-designmd` |
-| `references/preservation-policy.md` | `references/_plugin-references-part01.md#file-referencespreservation-policymd` |
-| `references/skillquiver-LICENSE.txt` | `references/_plugin-references-part01.md#file-referencesskillquiver-licensetxt` |
-| `references/source-integration.md` | `references/_plugin-references-part01.md#file-referencessource-integrationmd` |
-| `references/studio-policy.md` | `references/_plugin-references-part01.md#file-referencesstudio-policymd` |
-| `references/upstream-sources.md` | `references/_plugin-references-part01.md#file-referencesupstream-sourcesmd` |
+| `references/plugin-eval/benchmark-harness.md` | `references/_plugin-references-part02.md#file-referencesplugin-evalbenchmark-harnessmd` |
+| `references/plugin-eval/chat-first-workflows.md` | `references/_plugin-references-part02.md#file-referencesplugin-evalchat-first-workflowsmd` |
+| `references/plugin-eval/evaluation-result-schema.md` | `references/_plugin-references-part02.md#file-referencesplugin-evalevaluation-result-schemamd` |
+| `references/plugin-eval/metric-pack-manifest.md` | `references/_plugin-references-part02.md#file-referencesplugin-evalmetric-pack-manifestmd` |
+| `references/plugin-eval/observed-usage.md` | `references/_plugin-references-part02.md#file-referencesplugin-evalobserved-usagemd` |
+| `references/plugin-eval/README.md` | `references/_plugin-references-part02.md#file-referencesplugin-evalreadmemd` |
+| `references/plugin-eval/technical-design.md` | `references/_plugin-references-part02.md#file-referencesplugin-evaltechnical-designmd` |
+| `references/preservation-policy.md` | `references/_plugin-references-part02.md#file-referencespreservation-policymd` |
+| `references/skillquiver-LICENSE.txt` | `references/_plugin-references-part02.md#file-referencesskillquiver-licensetxt` |
+| `references/source-integration.md` | `references/_plugin-references-part02.md#file-referencessource-integrationmd` |
+| `references/studio-policy.md` | `references/_plugin-references-part02.md#file-referencesstudio-policymd` |
+| `references/upstream-sources.md` | `references/_plugin-references-part02.md#file-referencesupstream-sourcesmd` |
 | `references/windows-desktop.md` | `references/_plugin-references-part02.md#file-referenceswindows-desktopmd` |
 | `references/windows-process-execution.md` | `references/_plugin-references-part02.md#file-referenceswindows-process-executionmd` |
 | `references/zilvereyes-plugin-autopilot-LICENSE.txt` | `references/_plugin-references-part02.md#file-referenceszilvereyes-plugin-autopilot-licensetxt` |
@@ -278,16 +283,6 @@ Every file and skill folder of `plugins/plugin-skill-studio` and where its conte
 | `skills/repo-discovery/assets/wrp-icon-128.png` | `references/repo-discovery.md#file-assetswrp-icon-128png` |
 | `skills/repo-discovery/assets/wrp-icon-256.png` | `references/repo-discovery.md#file-assetswrp-icon-256png` |
 | `skills/repo-discovery/SKILL.md` | `references/repo-discovery.md` |
-| `skills/research` | `references/research.md` |
-| `skills/research-systematically` | `references/research-systematically.md` |
-| `skills/research-systematically/agents/openai.yaml` | `references/research-systematically.md#file-agentsopenaiyaml` |
-| `skills/research-systematically/assets/wrp-icon-128.png` | `references/research-systematically.md#file-assetswrp-icon-128png` |
-| `skills/research-systematically/assets/wrp-icon-256.png` | `references/research-systematically.md#file-assetswrp-icon-256png` |
-| `skills/research-systematically/SKILL.md` | `references/research-systematically.md` |
-| `skills/research/agents/openai.yaml` | `references/research.md#file-agentsopenaiyaml` |
-| `skills/research/assets/wrp-icon-128.png` | `references/research.md#file-assetswrp-icon-128png` |
-| `skills/research/assets/wrp-icon-256.png` | `references/research.md#file-assetswrp-icon-256png` |
-| `skills/research/SKILL.md` | `references/research.md` |
 | `skills/retro` | `references/retro.md` |
 | `skills/retro/agents/openai.yaml` | `references/retro.md#file-agentsopenaiyaml` |
 | `skills/retro/assets/wrp-icon-128.png` | `references/retro.md#file-assetswrp-icon-128png` |
@@ -468,6 +463,13 @@ Every file and skill folder of `plugins/plugin-skill-studio` and where its conte
 | `skills/studio-quality/references/codex.md` | `references/studio-quality.md#file-referencescodexmd` |
 | `skills/studio-quality/references/locked-tasks-format.md` | `references/studio-quality.md#file-referenceslocked-tasks-formatmd` |
 | `skills/studio-quality/SKILL.md` | `references/studio-quality.md` |
+| `skills/studio-research` | `references/studio-research.md` |
+| `skills/studio-research/agents/openai.yaml` | `references/studio-research.md#file-agentsopenaiyaml` |
+| `skills/studio-research/assets/wrp-icon-128.png` | `references/studio-research.md#file-assetswrp-icon-128png` |
+| `skills/studio-research/assets/wrp-icon-256.png` | `references/studio-research.md#file-assetswrp-icon-256png` |
+| `skills/studio-research/modes/note.md` | `references/studio-research.md#file-modesnotemd` |
+| `skills/studio-research/modes/systematic.md` | `references/studio-research.md#file-modessystematicmd` |
+| `skills/studio-research/SKILL.md` | `references/studio-research.md` |
 | `skills/studio-review` | `references/studio-review.md` |
 | `skills/studio-review/agents/openai.yaml` | `references/studio-review.md#file-agentsopenaiyaml` |
 | `skills/studio-review/assets/wrp-icon-128.png` | `references/studio-review.md#file-assetswrp-icon-128png` |
@@ -633,9 +635,10 @@ Every file and skill folder of `plugins/plugin-skill-studio` and where its conte
 | `tests/plugin-studio.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testsplugin-studiotestmjs` |
 | `tests/powershell-download-review.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testspowershell-download-reviewtestmjs` |
 | `tests/registry-line-endings.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testsregistry-line-endingstestmjs` |
+| `tests/research-consolidation.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testsresearch-consolidationtestmjs` |
 | `tests/review-consolidation.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testsreview-consolidationtestmjs` |
 | `tests/services.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testsservicestestmjs` |
-| `tests/test_capture_inventory_versions.py` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-teststest_capture_inventory_versionspy` |
+| `tests/test_capture_inventory_versions.py` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part02.md#file-teststest_capture_inventory_versionspy` |
 | `tests/test_git_safety.py` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part02.md#file-teststest_git_safetypy` |
 | `tests/test_native_component_inventory.py` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part02.md#file-teststest_native_component_inventorypy` |
 | `tests/test_native_vendor_evidence.py` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part02.md#file-teststest_native_vendor_evidencepy` |
