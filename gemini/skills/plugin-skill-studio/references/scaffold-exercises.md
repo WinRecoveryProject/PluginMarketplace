@@ -1,13 +1,13 @@
 # Skill: scaffold-exercises
 
-- Plugin: `plugin-skill-studio` (0.11.0)
+- Plugin: `plugin-skill-studio` (0.12.0)
 - Source: `plugins/plugin-skill-studio/skills/scaffold-exercises/SKILL.md`
 
 > Scaffold course, workshop, or tutorial exercises following repository conventions. Use when creating exercise folders, problem/solution/explainer variants, numbered lesson files, or workshop boilerplate — even if the user says "add a new exercise". Do NOT use for routine application feature scaffolding.
 
 ## Instructions
 
-Read [Studio policy](_plugin-references-part01.md#file-referencesstudio-policymd) before this adapted workflow. User and host instructions override inherited defaults. All workflow dependencies must resolve locally using [the registry](_plugin-references-part01.md#file-referencesintegration-registryjson); never load companion plugins.
+Read [Studio policy](_plugin-references-part02.md#file-referencesstudio-policymd) before this adapted workflow. User and host instructions override inherited defaults. All workflow dependencies must resolve locally using [the registry](_plugin-references-part01.md#file-referencesintegration-registryjson); never load companion plugins.
 
 ### Scaffold Exercises
 

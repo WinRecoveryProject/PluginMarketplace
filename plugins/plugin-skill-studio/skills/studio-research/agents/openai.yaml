@@ -1,0 +1,8 @@
+interface:
+  icon_small: "./assets/wrp-icon-128.png"
+  icon_large: "./assets/wrp-icon-256.png"
+  display_name: "Studio Research"
+  short_description: "Cited research notes and source-bound verification"
+  default_prompt: "Use $studio-research for this task."
+policy:
+  allow_implicit_invocation: true

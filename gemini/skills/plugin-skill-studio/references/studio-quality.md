@@ -1,6 +1,6 @@
 # Skill: studio-quality
 
-- Plugin: `plugin-skill-studio` (0.11.0)
+- Plugin: `plugin-skill-studio` (0.12.0)
 - Source: `plugins/plugin-skill-studio/skills/studio-quality/SKILL.md`
 
 > Use when evaluating, auditing, reviewing, explaining, benchmarking or improving an agent skill or plugin: static and benchmark evals, why it scored that way, what to fix first, token budget and real usage, trigger tests, comparing revisions, custom metric packs, deterministic risk scans, behavior reviews, walkthroughs, evidence matrices, autoresearch keep/discard improvement loops, or doctoring conflicting skills, plugins and hooks on the host. Do NOT use for creating, importing, installing, packaging or publishing plugins and skills; use studio-build.
@@ -9,7 +9,7 @@
 
 ### Studio Quality
 
-Read [Studio policy](_plugin-references-part01.md#file-referencesstudio-policymd) first. Pick one mode, read only that mode file, and follow it. Run commands from the Plugin-Skill-Studio package root.
+Read [Studio policy](_plugin-references-part02.md#file-referencesstudio-policymd) first. Pick one mode, read only that mode file, and follow it. Run commands from the Plugin-Skill-Studio package root.
 
 | Mode | Use when | Read |
 |---|---|---|
@@ -68,7 +68,7 @@ _Binary asset, not embedded._
 
 <a id="src-skillquiver-doctor-intro"></a>
 
-Read [Studio policy](_plugin-references-part01.md#file-referencesstudio-policymd) before this adapted workflow. User and host instructions override inherited defaults. All workflow dependencies must resolve locally using [the registry](_plugin-references-part01.md#file-referencesintegration-registryjson); never load companion plugins.
+Read [Studio policy](_plugin-references-part02.md#file-referencesstudio-policymd) before this adapted workflow. User and host instructions override inherited defaults. All workflow dependencies must resolve locally using [the registry](_plugin-references-part01.md#file-referencesintegration-registryjson); never load companion plugins.
 
 <a id="src-skillquiver-doctor-skillquiver-doctor"></a>
 ##### Skillquiver Doctor
@@ -142,7 +142,7 @@ No fresh inventory means the cleanup is not verified.
 
 #### Eval mode
 
-Read [Studio policy](_plugin-references-part01.md#file-referencesstudio-policymd) first. Two local engines are bundled and need no external evaluator plugin:
+Read [Studio policy](_plugin-references-part02.md#file-referencesstudio-policymd) first. Two local engines are bundled and need no external evaluator plugin:
 
 - **Studio eval**, `node scripts/studio.mjs skill-eval|plugin-eval ...`: static readiness, risks, budget estimates, benchmark runs and compare-reports.
 - **Plugin Eval engine**, `node scripts/plugin-eval.js ...`, vendored from plugin-eval 0.1.2: a chat-first start router, fix-first reports, code/coverage metrics for TypeScript and Python, budget explanations, observed-usage measurement plans, improvement briefs and HTML reports.
@@ -312,19 +312,19 @@ Plugin Eval writes local working files that should not be committed:
 <a id="engine-coverage"></a>
 ##### References
 
-- [chat-first workflows](_plugin-references-part01.md#file-referencesplugin-evalchat-first-workflowsmd)
-- [technical design](_plugin-references-part01.md#file-referencesplugin-evaltechnical-designmd)
-- [evaluation result schema](_plugin-references-part01.md#file-referencesplugin-evalevaluation-result-schemamd)
-- [benchmark harness](_plugin-references-part01.md#file-referencesplugin-evalbenchmark-harnessmd)
-- [observed usage](_plugin-references-part01.md#file-referencesplugin-evalobserved-usagemd)
-- [metric pack manifest](_plugin-references-part01.md#file-referencesplugin-evalmetric-pack-manifestmd)
-- [upstream README](_plugin-references-part01.md#file-referencesplugin-evalreadmemd)
+- [chat-first workflows](_plugin-references-part02.md#file-referencesplugin-evalchat-first-workflowsmd)
+- [technical design](_plugin-references-part02.md#file-referencesplugin-evaltechnical-designmd)
+- [evaluation result schema](_plugin-references-part02.md#file-referencesplugin-evalevaluation-result-schemamd)
+- [benchmark harness](_plugin-references-part02.md#file-referencesplugin-evalbenchmark-harnessmd)
+- [observed usage](_plugin-references-part02.md#file-referencesplugin-evalobserved-usagemd)
+- [metric pack manifest](_plugin-references-part02.md#file-referencesplugin-evalmetric-pack-manifestmd)
+- [upstream README](_plugin-references-part02.md#file-referencesplugin-evalreadmemd)
 
 ### File: `modes/evidence.md`
 
 #### Evidence mode
 
-Read [Studio policy](_plugin-references-part01.md#file-referencesstudio-policymd) first.
+Read [Studio policy](_plugin-references-part02.md#file-referencesstudio-policymd) first.
 
 <a id="src-evidence-matrix-skills-evidence-matrix"></a>
 
@@ -336,7 +336,7 @@ Run `node scripts/studio.mjs evidence-matrix <input.json>`. Inputs are asOf, fre
 
 #### Improve mode
 
-Read [Studio policy](_plugin-references-part01.md#file-referencesstudio-policymd) first. This mode has two depths:
+Read [Studio policy](_plugin-references-part02.md#file-referencesstudio-policymd) first. This mode has two depths:
 
 - **Evidence rewrite:** a single, reviewed improvement from eval findings.
 - **Autoresearch loop:** measured keep/discard experiments in which code, never self-assessment, decides what is kept.
@@ -381,7 +381,7 @@ Typical requests: "Improve this skill based on the evaluation.", "Rewrite this s
 6. Do not install, publish, delete the original or replace another same-name skill without a separate, exact request.
 
 <a id="src-pe-improve-skill-reference"></a>
-Reference: [chat-first workflows](_plugin-references-part01.md#file-referencesplugin-evalchat-first-workflowsmd).
+Reference: [chat-first workflows](_plugin-references-part02.md#file-referencesplugin-evalchat-first-workflowsmd).
 
 <a id="src-pe-improve-skill-focus-areas"></a>
 Focus areas:
@@ -556,7 +556,7 @@ Then offer three choices:
 
 #### Metric-pack mode
 
-Read [Studio policy](_plugin-references-part01.md#file-referencesstudio-policymd) first. Use this mode when the user wants their own evaluation criteria, task-specific verifiers or visualizations added to a skill or plugin evaluation.
+Read [Studio policy](_plugin-references-part02.md#file-referencesstudio-policymd) first. Use this mode when the user wants their own evaluation criteria, task-specific verifiers or visualizations added to a skill or plugin evaluation.
 
 <a id="src-metric-pack-metric-pack-designer"></a>
 <a id="src-pe-metric-pack-designer-metric-pack-designer"></a>
@@ -583,14 +583,14 @@ Read [Studio policy](_plugin-references-part01.md#file-referencesstudio-policymd
 <a id="src-pe-metric-pack-designer-reference"></a>
 ##### Reference
 
-- [metric pack manifest](_plugin-references-part01.md#file-referencesplugin-evalmetric-pack-manifestmd)
+- [metric pack manifest](_plugin-references-part02.md#file-referencesplugin-evalmetric-pack-manifestmd)
 - Example pack: `fixtures/plugin-eval/metric-pack/`
 
 ### File: `modes/review.md`
 
 #### Review mode
 
-Read [Studio policy](_plugin-references-part01.md#file-referencesstudio-policymd) first.
+Read [Studio policy](_plugin-references-part02.md#file-referencesstudio-policymd) first.
 
 <a id="src-skill-review-skill-craft-review"></a>
 
@@ -611,7 +611,7 @@ review signals; only separate observed tests establish runtime behavior.
 <a id="src-risk-review-skill-risk-check"></a>
 ##### Skill Risk Check
 
-Read [Studio policy](_plugin-references-part01.md#file-referencesstudio-policymd) first.
+Read [Studio policy](_plugin-references-part02.md#file-referencesstudio-policymd) first.
 
 Run `node scripts/studio.mjs risk-scan <target> --format markdown`. Named `Dockerfile` and `Containerfile` members and files ending in `.dockerfile` or `.containerfile` are included as text; binary companions such as `Dockerfile.pkl` are excluded. Size limits still apply and an unreadable or oversized supported file makes coverage incomplete. Review each finding at its exact file and line. Scanning is read-only: never execute, import, source, install, enable, upload, or contact endpoints named by the target. Findings are signals, not proof of intent; clean output is not a safety certification. Suppress only an exact rule ID, rule version and fingerprint with a concrete reason. JSON, Markdown and SARIF are available. Installation remains a separately authorized action.
 
@@ -619,7 +619,7 @@ Run `node scripts/studio.mjs risk-scan <target> --format markdown`. Named `Docke
 
 #### Walkthrough mode
 
-Read [Studio policy](_plugin-references-part01.md#file-referencesstudio-policymd) first.
+Read [Studio policy](_plugin-references-part02.md#file-referencesstudio-policymd) first.
 
 <a id="src-skill-walkthrough-skill-walkthrough"></a>
 

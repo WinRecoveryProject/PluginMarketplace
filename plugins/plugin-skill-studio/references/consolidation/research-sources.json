@@ -1,0 +1,10 @@
+[
+  {
+    "id": "studio.research",
+    "snapshot": "references/consolidation/snapshots/sources/studio.research.json"
+  },
+  {
+    "id": "studio.research-systematically",
+    "snapshot": "references/consolidation/snapshots/sources/studio.research-systematically.json"
+  }
+]

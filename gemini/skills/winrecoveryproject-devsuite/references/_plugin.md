@@ -104,7 +104,7 @@ bindings; no credential values are copied into this package or reports.
 
 ## File: `README.md`
 
-### WinRecoveryProject DevSuite 0.9.0
+### WinRecoveryProject DevSuite 0.10.0
 
 One owned development workflow combines planning/coordination, implementation,
 debugging, testing, independent review, quality gates, security assessment/remediation,
@@ -118,10 +118,10 @@ connections are preserved where required. App bindings do not prove authenticati
 tool availability or successful execution. Cost budget is 0 kr; no new keys, OAuth,
 MCP servers, purchases, subscriptions or billable infrastructure are introduced.
 
-Read [policy](_plugin-references-part01.md#file-referencespolicymd), [provider boundaries](_plugin-references-part01.md#file-referencesprovidersmd),
+Read [policy](_plugin-references-part02.md#file-referencespolicymd), [provider boundaries](_plugin-references-part02.md#file-referencesprovidersmd),
 [function coverage](_plugin-references-part01.md#file-referencescapability-matrixjson),
 [source hashes](_plugin-references-part02.md#file-referencessource-provenancejson) and
-[migration proposal](_plugin-references-part01.md#file-referencesmigrationmd). All 39 inspected source skills map
+[migration proposal](_plugin-references-part02.md#file-referencesmigrationmd). All 39 inspected source skills map
 to 214 function-level rows, including the original source's non-triggered
 orchestrate-work workflow. CloudConvert source is unavailable; its actual App ID is
 verified and its original skill inventory remains UNKNOWN.
@@ -178,6 +178,8 @@ Version 0.2.1 preserves explicit remote-task and background-job intent when the
 workload contains test/fix/implement verbs. Code-maintenance requests keep their
 normal development route; negated lifecycle clauses do not start an execution
 workflow. Route suggestions never authorize execution.
+
+Version 0.10.0 adds `devsuite-research` (15 workflows) with note and systematic modes, byte-identical with Plugin-Skill-Studio `studio-research`: cited research notes from primary sources, and source-bound, version-matched research with bounded experiments and independent verification. `references/consolidation/research-matrix.json` maps every absorbed capability with none dropped, and `devsuite-implement` now points to it for research. The shared execute mode `spec-run.md` names the package's research workflow.
 
 Version 0.9.0 turns `devsuite-test` into a router with qa, tdd and cycle modes, byte-identical with Plugin-Skill-Studio `studio-test`. The existing feature-testing and QA workflow is the `qa` mode, and Studio's test-first TDD and recorded red-green-refactor cycle are the new `tdd` and `cycle` modes, with their guides under `modes/tdd/` and `modes/cycle/`. `references/consolidation/test-matrix.json` maps every absorbed capability with none dropped, including `codex-dev-workflows:feature-testing` and `codex-dev-workflows:comprehensive-qa`, which stay unchanged in their own package. The workflow count stays at 14.
 

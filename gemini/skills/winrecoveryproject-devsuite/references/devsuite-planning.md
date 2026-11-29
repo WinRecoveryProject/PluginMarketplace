@@ -1,6 +1,6 @@
 # Skill: devsuite-planning
 
-- Plugin: `winrecoveryproject-devsuite` (0.9.0)
+- Plugin: `winrecoveryproject-devsuite` (0.10.0)
 - Source: `plugins/winrecoveryproject-devsuite/skills/devsuite-planning/SKILL.md`
 
 > Use for scoped project planning, architecture, concise AGENTS.md instructions, task-boundary coordination or project board lifecycle; discovering intent and design before a new feature; interviewing or grilling the user to stress-test an idea, plan or decision (even if they just say "grill me" or "poke holes in my plan"); recording domain terms and ADRs; writing a buildable technical spec or an implementation plan; breaking a spec into dependency-linked tickets; turning stakeholder unknowns into a questionnaire; crafting a /goal prompt for unattended autonomous runs; or mapping a massive multi-session project through decision tickets. Do NOT use for executing an existing plan, writing code, or trivial single-file changes the user already specified.
@@ -10,7 +10,7 @@
 ### Plan and coordinate a bounded outcome
 
 <a id="policy"></a>
-Read [the policy](_plugin-references-part01.md#file-referencespolicymd). For a new product, identify users, smallest useful release, platforms, integrations, privacy, accessibility, budget, data ownership and deployment constraints. Separate requirements, assumptions, non-goals and material open decisions. Planning alone does not start implementation.
+Read [the policy](_plugin-references-part02.md#file-referencespolicymd). For a new product, identify users, smallest useful release, platforms, integrations, privacy, accessibility, budget, data ownership and deployment constraints. Separate requirements, assumptions, non-goals and material open decisions. Planning alone does not start implementation.
 
 Pick one mode and read only its file. Project planning and coordination below is the `project` mode.
 

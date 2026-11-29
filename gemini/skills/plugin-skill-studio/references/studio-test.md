@@ -1,6 +1,6 @@
 # Skill: studio-test
 
-- Plugin: `plugin-skill-studio` (0.11.0)
+- Plugin: `plugin-skill-studio` (0.12.0)
 - Source: `plugins/plugin-skill-studio/skills/studio-test/SKILL.md`
 
 > Use when implementing features and bug fixes test-first with red-green-refactor cycles: writing new functionality, adding regression tests, fixing bugs with test coverage, or designing behavior through test assertions (even if the user says "write tests for this"); when a feature, bug fix or behavior change should run as a recorded red-green-refactor cycle; or for feature testing, broad QA, user journeys, regression checks and evidence-based verification. Do NOT use for throwaway exploratory prototypes.
@@ -10,7 +10,7 @@
 ### Studio Test
 
 <a id="policy"></a>
-Read [Studio policy](_plugin-references-part01.md#file-referencesstudio-policymd) before this adapted workflow. User and host instructions override inherited defaults. All workflow dependencies must resolve locally using [the registry](_plugin-references-part01.md#file-referencesintegration-registryjson); never load companion plugins.
+Read [Studio policy](_plugin-references-part02.md#file-referencesstudio-policymd) before this adapted workflow. User and host instructions override inherited defaults. All workflow dependencies must resolve locally using [the registry](_plugin-references-part01.md#file-referencesintegration-registryjson); never load companion plugins.
 
 Pick one mode, read only that mode file, and follow it. A green unit suite does not establish full QA.
 

@@ -1,6 +1,6 @@
 # Skill: studio-handoff
 
-- Plugin: `plugin-skill-studio` (0.11.0)
+- Plugin: `plugin-skill-studio` (0.12.0)
 - Source: `plugins/plugin-skill-studio/skills/studio-handoff/SKILL.md`
 
 > Use when ending a session, transferring work to another agent, switching workspaces or preparing a resume point, so current context, decisions, evidence and next actions must be compacted into a portable markdown handoff for a fresh session (even if the user just says "save progress"); or when development was interrupted and must resume from repository evidence, or the user requests an evidence-based session handoff with a precise next step. Do NOT use for committing code to git or creating branch PRs, or for automatic compaction-lifecycle transfers to a new thread (the Zilvereyes Context Handoff plugin owns those).
@@ -10,7 +10,7 @@
 ### Studio Handoff
 
 <a id="policy"></a>
-Read [Studio policy](_plugin-references-part01.md#file-referencesstudio-policymd) before this adapted workflow. User and host instructions override inherited defaults. All workflow dependencies must resolve locally using [the registry](_plugin-references-part01.md#file-referencesintegration-registryjson); never load companion plugins.
+Read [Studio policy](_plugin-references-part02.md#file-referencesstudio-policymd) before this adapted workflow. User and host instructions override inherited defaults. All workflow dependencies must resolve locally using [the registry](_plugin-references-part01.md#file-referencesintegration-registryjson); never load companion plugins.
 
 Pick one mode, read only that mode file, and follow it. Producing a handoff never sends it anywhere.
 

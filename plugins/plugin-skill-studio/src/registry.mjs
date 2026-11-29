@@ -27,6 +27,8 @@ const rules=[
  ['studio-test','cycle',/recorded red-green-refactor|implementing a feature, bug fix, or behavior change/i],
  ['studio-test','tdd',/test-first|red-green-refactor cycles|write tests for this|adding regression tests|throwaway exploratory prototypes/i],
  ['studio-test','qa',/feature testing|broad qa|qa pass|user journeys|regression checks/i],
+ ['studio-research','systematic',/source-bound research|version-matched|comparisons, experiments, benchmarks, investigations|library, sdk, cli, and api facts|compare (?:these |two |the )+(?:libraries|sdks|apis)/i],
+ ['studio-research','note',/high-trust primary sources|cited markdown note|look into this library|api facts|reading documentation|verifying library capabilities|delegating reading legwork|writing production feature code|research the/i],
  ['studio-execute','durable',/durable state file|interruption-prone|risks compaction|resume after interruption/i],
  ['studio-execute','spec-run',/full specification across task tickets|unified pr|build the whole spec|single isolated bug fixes|exploratory coding without tickets/i],
  ['studio-execute','parallel',/one subagent per independent problem|proceed concurrently|without shared state/i],

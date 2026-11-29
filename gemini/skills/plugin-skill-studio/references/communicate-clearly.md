@@ -1,13 +1,13 @@
 # Skill: communicate-clearly
 
-- Plugin: `plugin-skill-studio` (0.11.0)
+- Plugin: `plugin-skill-studio` (0.12.0)
 - Source: `plugins/plugin-skill-studio/skills/communicate-clearly/SKILL.md`
 
 > Controls report length while preserving evidence and explains external sources without overstating them. Use when a user requests concise handoffs, set verbosity, or plain-language explanations of dense material.
 
 ## Instructions
 
-Read [Studio policy](_plugin-references-part01.md#file-referencesstudio-policymd) before this adapted workflow. User and host instructions override inherited defaults. All workflow dependencies must resolve locally using [the registry](_plugin-references-part01.md#file-referencesintegration-registryjson); never load companion plugins.
+Read [Studio policy](_plugin-references-part02.md#file-referencesstudio-policymd) before this adapted workflow. User and host instructions override inherited defaults. All workflow dependencies must resolve locally using [the registry](_plugin-references-part01.md#file-referencesintegration-registryjson); never load companion plugins.
 
 ### Communicate Clearly
 
@@ -99,7 +99,7 @@ Verification here is textual, not experimental: every load-bearing statement mus
 
 #### Stay inside the boundary
 
-- Do not run experiments, benchmarks, or a research protocol; that is research-systematically.
+- Do not run experiments, benchmarks, or a research protocol; that is `studio-research` (systematic mode).
 - Do not audit whether an implementation or delivery matches a claim; that is studio-review verify mode.
 - Do not recommend adopting a technique as though an explanation established that it works here.
 - Mode B is not a verbosity setting for your own reports; use Mode A for that.
