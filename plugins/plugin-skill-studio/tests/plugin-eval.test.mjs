@@ -271,7 +271,8 @@ test("markdown reports keep hostile values literal across prose, code, and fence
 
   assert.ok(fence);
   assert.ok(fence[1].length > 3);
-  assert.match(benchmark, /Workspace source: ``path\/with\/`ticks```/);
+  // A code span whose content starts or ends with a backtick needs padding spaces (CommonMark 6.1).
+  assert.match(benchmark, /Workspace source: `` path\/with\/`ticks` ``/);
   assert.ok(benchmark.includes(`${finalMessagePreview}\n${fence[1]}`));
 });
 

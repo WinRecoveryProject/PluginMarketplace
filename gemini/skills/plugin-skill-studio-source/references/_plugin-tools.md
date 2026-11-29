@@ -1762,10 +1762,17 @@ MEMBERS=['plugin.json','.codex-plugin','package.json','README.md','LICENSE','THI
          'PRIVACY.md','TERMS.md','SUPPORT.md','AGENTS.md','assets','references','skills','scripts','src','schemas','tools']
 IGNORED=('__pycache__','*.pyc','*.pyo','.git')
 
+def _identity_time(info):
+    # On Windows (Python 3.12+), os.stat/lstat report creation time as st_ctime while os.fstat on an
+    # open handle reports the last metadata change, so st_ctime never matches across the two calls.
+    # st_birthtime_ns is consistent for both and still changes when a file is replaced.
+    if os.name=='nt' and hasattr(info,'st_birthtime_ns'):return info.st_birthtime_ns
+    return getattr(info,'st_ctime_ns',int(info.st_ctime*1_000_000_000))
+
 def _signature(info):
     return (info.st_dev,info.st_ino,info.st_mode,info.st_size,
             getattr(info,'st_mtime_ns',int(info.st_mtime*1_000_000_000)),
-            getattr(info,'st_ctime_ns',int(info.st_ctime*1_000_000_000)))
+            _identity_time(info))
 
 def _reparse(info):
     marker=getattr(stat,'FILE_ATTRIBUTE_REPARSE_POINT',0x400)

@@ -1099,7 +1099,7 @@ The sequence is complete when every task has a ledger completion line, the final
 # tasks intact.
 #
 # Usage: review-package PLAN_FILE BASE HEAD [OUTFILE]
-# Default OUTFILE: <repo-root>/.skillquiver/sdd/<plan-basename>/review-<base7>..<head7>.diff
+# Default OUTFILE: <private-host-temp>/<repo>/<plan-basename>/review-<base7>..<head7>.diff
 # (named per range, so a re-review after fixes gets a distinct fresh file).
 set -euo pipefail
 
@@ -1112,6 +1112,7 @@ plan=$1
 base=$2
 head=$3
 [ -f "$plan" ] || { echo "no such plan file: $plan" >&2; exit 2; }
+helper="$(cd "$(dirname "$0")" && pwd -P)/sdd-artifact"
 
 git rev-parse --verify --quiet "$base" >/dev/null || { echo "bad BASE: $base" >&2; exit 2; }
 git rev-parse --verify --quiet "$head" >/dev/null || { echo "bad HEAD: $head" >&2; exit 2; }
@@ -1134,30 +1135,282 @@ fi
   echo
   echo "## Diff"
   git diff -U10 "${base}..${head}"
-} > "$out"
+} | python "$helper" write "$out"
 
 commits=$(git rev-list --count "${base}..${head}")
 echo "wrote ${out}: ${commits} commit(s), $(wc -c < "$out" | tr -d ' ') bytes"
+```
+
+### File: `modes/subagent/scripts/sdd-artifact`
+
+```text
+#!/usr/bin/env python3
+"""Create private SDD workspaces and publish artifacts without following links."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import os
+from pathlib import Path
+import secrets
+import shutil
+import stat
+import sys
+import tempfile
+
+class ArtifactError(RuntimeError):
+    """An artifact path cannot be used without crossing a trust boundary."""
+
+_REPARSE_POINT = getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400)
+
+def _is_link_or_reparse(value: os.stat_result) -> bool:
+    return stat.S_ISLNK(value.st_mode) or bool(
+        getattr(value, "st_file_attributes", 0) & _REPARSE_POINT
+    )
+
+def _validate_component(value: str, label: str) -> None:
+    separators = {os.sep}
+    if os.altsep:
+        separators.add(os.altsep)
+    if not value or value in {".", ".."} or any(separator in value for separator in separators):
+        raise ArtifactError(f"invalid {label}: {value!r}")
+
+def _inspect_legacy_path(path: Path, *, directory: bool) -> bool:
+    """Reject planted links in the former repository-local workspace."""
+    try:
+        value = os.lstat(path)
+    except FileNotFoundError:
+        return False
+    if _is_link_or_reparse(value):
+        raise ArtifactError(f"refusing linked or reparse path: {path}")
+    expected = stat.S_ISDIR(value.st_mode) if directory else stat.S_ISREG(value.st_mode)
+    if not expected:
+        kind = "directory" if directory else "regular file"
+        raise ArtifactError(f"expected {kind} at legacy artifact path: {path}")
+    return True
+
+def _reject_legacy_links(repo_root: Path, slug: str) -> None:
+    legacy = repo_root / ".skillquiver"
+    if not _inspect_legacy_path(legacy, directory=True):
+        return
+    sdd = legacy / "sdd"
+    if not _inspect_legacy_path(sdd, directory=True):
+        return
+    _inspect_legacy_path(sdd / ".gitignore", directory=False)
+    _inspect_legacy_path(sdd / slug, directory=True)
+
+def _private_name() -> str:
+    if hasattr(os, "geteuid"):
+        return f"skillquiver-sdd-{os.geteuid()}"
+    return "skillquiver-sdd"
+
+def _posix_dir_flags() -> int:
+    nofollow = getattr(os, "O_NOFOLLOW", 0)
+    directory = getattr(os, "O_DIRECTORY", 0)
+    if not nofollow or not directory:
+        raise ArtifactError("this platform lacks required no-follow directory opens")
+    return os.O_RDONLY | nofollow | directory | getattr(os, "O_CLOEXEC", 0)
+
+def _open_private_child(parent_fd: int, name: str) -> int:
+    try:
+        os.mkdir(name, mode=0o700, dir_fd=parent_fd)
+    except FileExistsError:
+        pass
+    child_fd = os.open(name, _posix_dir_flags(), dir_fd=parent_fd)
+    value = os.fstat(child_fd)
+    if not stat.S_ISDIR(value.st_mode):
+        os.close(child_fd)
+        raise ArtifactError(f"private artifact component is not a directory: {name}")
+    if hasattr(os, "geteuid") and value.st_uid != os.geteuid():
+        os.close(child_fd)
+        raise ArtifactError(f"private artifact component has another owner: {name}")
+    if stat.S_IMODE(value.st_mode) & 0o077:
+        os.close(child_fd)
+        raise ArtifactError(f"private artifact component is accessible by other users: {name}")
+    return child_fd
+
+def _posix_workspace(temp_root: str, parts: tuple[str, ...]) -> Path:
+    current_fd = os.open(temp_root, _posix_dir_flags())
+    try:
+        for part in parts:
+            next_fd = _open_private_child(current_fd, part)
+            os.close(current_fd)
+            current_fd = next_fd
+    finally:
+        os.close(current_fd)
+    return Path(temp_root).joinpath(*parts)
+
+def _windows_workspace(temp_root: str, parts: tuple[str, ...]) -> Path:
+    current = Path(temp_root)
+    for part in parts:
+        current = current / part
+        try:
+            current.mkdir(mode=0o700)
+        except FileExistsError:
+            pass
+        value = os.lstat(current)
+        if _is_link_or_reparse(value) or not stat.S_ISDIR(value.st_mode):
+            raise ArtifactError(f"private artifact component is linked or invalid: {current}")
+    return current
+
+def _is_within(root: Path, candidate: str) -> bool:
+    try:
+        common = os.path.commonpath((str(root), candidate))
+    except ValueError:
+        return False
+    return os.path.normcase(common) == os.path.normcase(str(root))
+
+def create_workspace(repo_root: str, slug: str) -> Path:
+    _validate_component(slug, "workspace name")
+    root = Path(repo_root).resolve(strict=True)
+    if not root.is_dir():
+        raise ArtifactError(f"repository root is not a directory: {root}")
+    _reject_legacy_links(root, slug)
+
+    configured_temp = os.path.abspath(tempfile.gettempdir())
+    temp_root = os.path.realpath(configured_temp)
+    temp_value = os.lstat(temp_root)
+    if _is_link_or_reparse(temp_value) or not stat.S_ISDIR(temp_value.st_mode):
+        raise ArtifactError(f"host temporary root is linked or invalid: {temp_root}")
+    if _is_within(root, configured_temp) or _is_within(root, temp_root):
+        raise ArtifactError("host temporary root must be outside the repository")
+    repo_key = hashlib.sha256(os.fsencode(os.path.normcase(str(root)))).hexdigest()[:20]
+    parts = (_private_name(), repo_key, slug)
+    if os.name == "posix":
+        return _posix_workspace(temp_root, parts)
+    return _windows_workspace(temp_root, parts)
+
+def _check_destination(value: os.stat_result, path: str) -> None:
+    if _is_link_or_reparse(value):
+        raise ArtifactError(f"refusing linked or reparse artifact: {path}")
+    if not stat.S_ISREG(value.st_mode):
+        raise ArtifactError(f"artifact destination is not a regular file: {path}")
+
+def _copy_stdin(file_descriptor: int) -> None:
+    with os.fdopen(file_descriptor, "wb") as output:
+        shutil.copyfileobj(sys.stdin.buffer, output)
+        output.flush()
+        os.fsync(output.fileno())
+
+def _posix_parent(path: str) -> tuple[int, str, str]:
+    absolute = os.path.abspath(path)
+    parent, leaf = os.path.split(absolute)
+    _validate_component(leaf, "artifact filename")
+    current_fd = os.open(os.sep, _posix_dir_flags())
+    try:
+        for part in parent.split(os.sep):
+            if not part:
+                continue
+            next_fd = os.open(part, _posix_dir_flags(), dir_fd=current_fd)
+            os.close(current_fd)
+            current_fd = next_fd
+    except BaseException:
+        os.close(current_fd)
+        raise
+    return current_fd, leaf, absolute
+
+def _posix_write(path: str) -> None:
+    parent_fd, leaf, absolute = _posix_parent(path)
+    temporary = f".sdd-{secrets.token_hex(12)}.tmp"
+    created = False
+    try:
+        try:
+            existing = os.stat(leaf, dir_fd=parent_fd, follow_symlinks=False)
+        except FileNotFoundError:
+            pass
+        else:
+            _check_destination(existing, absolute)
+        flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
+        temporary_fd = os.open(temporary, flags, 0o600, dir_fd=parent_fd)
+        created = True
+        _copy_stdin(temporary_fd)
+        os.replace(temporary, leaf, src_dir_fd=parent_fd, dst_dir_fd=parent_fd)
+        created = False
+    finally:
+        if created:
+            try:
+                os.unlink(temporary, dir_fd=parent_fd)
+            except FileNotFoundError:
+                pass
+        os.close(parent_fd)
+
+def _windows_parent(path: str) -> tuple[Path, Path]:
+    absolute = Path(os.path.abspath(path))
+    _validate_component(absolute.name, "artifact filename")
+    current = Path(absolute.anchor)
+    for part in absolute.parent.parts[1:]:
+        current = current / part
+        value = os.lstat(current)
+        if _is_link_or_reparse(value) or not stat.S_ISDIR(value.st_mode):
+            raise ArtifactError(f"artifact parent is linked or invalid: {current}")
+    return absolute.parent, absolute
+
+def _windows_write(path: str) -> None:
+    parent, absolute = _windows_parent(path)
+    try:
+        existing = os.lstat(absolute)
+    except FileNotFoundError:
+        pass
+    else:
+        _check_destination(existing, str(absolute))
+    temporary = parent / f".sdd-{secrets.token_hex(12)}.tmp"
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0)
+    temporary_fd = os.open(temporary, flags, 0o600)
+    try:
+        _copy_stdin(temporary_fd)
+        os.replace(temporary, absolute)
+    finally:
+        try:
+            temporary.unlink()
+        except FileNotFoundError:
+            pass
+
+def write_artifact(path: str) -> None:
+    if os.name == "posix":
+        _posix_write(path)
+    else:
+        _windows_write(path)
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    workspace = commands.add_parser("workspace")
+    workspace.add_argument("repo_root")
+    workspace.add_argument("slug")
+    write = commands.add_parser("write")
+    write.add_argument("path")
+    arguments = parser.parse_args(argv)
+    try:
+        if arguments.command == "workspace":
+            print(create_workspace(arguments.repo_root, arguments.slug).as_posix())
+        else:
+            write_artifact(arguments.path)
+    except (ArtifactError, OSError) as error:
+        print(f"sdd-artifact: {error}", file=sys.stderr)
+        return 2
+    return 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())
 ```
 
 ### File: `modes/subagent/scripts/sdd-workspace`
 
 ```text
 #!/usr/bin/env bash
-# Resolve and ensure the working-tree directory SDD uses for one plan's
+# Resolve and ensure the private host-temporary directory SDD uses for one plan's
 # short-lived artifacts: task briefs, implementer reports, review packages,
 # and the progress ledger. Print the plan directory's absolute path.
 #
-# One directory per plan (.skillquiver/sdd/<plan-basename>-<path-hash>/) so
+# One directory per repository and plan (<host-temp>/skillquiver-sdd-*/
+# <repo-hash>/<plan-basename>-<path-hash>/) so
 # plans with the same filename can never read or overwrite each other's
 # artifacts. A stale ledger misread as current progress makes controllers
 # skip whole task sequences — plan-scoping removes that failure structurally.
 #
-# The workspace lives in the working tree (not under .git/) because Claude Code
-# treats .git/ as a protected path and denies agent writes there — which blocks
-# an implementer subagent from writing its report file. A self-ignoring
-# .gitignore at .skillquiver/sdd/ keeps every plan's workspace out of
-# `git status` and out of accidental commits without modifying any tracked file.
+# The workspace lives outside the repository so tracked symlinks, junctions, and
+# reparse points cannot redirect artifact writes. The helper creates private
+# no-follow directories and rejects links left at the former repository path.
 #
 # Single source of truth for the workspace location, so task-brief and
 # review-package cannot drift to different directories.
@@ -1186,11 +1439,8 @@ case "$plan_path" in
 esac
 plan_hash=$(printf '%s' "$plan_key" | git hash-object --stdin)
 slug="$plan_name-${plan_hash:0:12}"
-base="$root/.skillquiver/sdd"
-dir="$base/$slug"
-mkdir -p "$dir"
-printf '*\n' > "$base/.gitignore"
-cd "$dir" && pwd
+helper="$(cd "$(dirname "$0")" && pwd -P)/sdd-artifact"
+python "$helper" workspace "$root" "$slug"
 ```
 
 ### File: `modes/subagent/scripts/task-brief`
@@ -1202,7 +1452,7 @@ cd "$dir" && pwd
 # through the controller's context.
 #
 # Usage: task-brief PLAN_FILE TASK_NUMBER [OUTFILE]
-# Default OUTFILE: <repo-root>/.skillquiver/sdd/<plan-basename>/task-<N>-brief.md
+# Default OUTFILE: <private-host-temp>/<repo>/<plan-basename>/task-<N>-brief.md
 # (per plan and per worktree; concurrent runs of the SAME plan in the same
 # working tree share it).
 set -euo pipefail
@@ -1215,6 +1465,10 @@ fi
 plan=$1
 n=$2
 [ -f "$plan" ] || { echo "no such plan file: $plan" >&2; exit 2; }
+case "$n" in
+  ''|*[!0-9]*) echo "TASK_NUMBER must contain only decimal digits: $n" >&2; exit 2 ;;
+esac
+helper="$(cd "$(dirname "$0")" && pwd -P)/sdd-artifact"
 
 if [ $# -eq 3 ]; then
   out=$3
@@ -1229,7 +1483,7 @@ awk -v n="$n" '
     intask = ($0 ~ ("^#+[ \t]+Task[ \t]+" n "([^0-9]|$)"))
   }
   intask { print }
-' "$plan" > "$out"
+' "$plan" | python "$helper" write "$out"
 
 if [ ! -s "$out" ]; then
   echo "task ${n} not found in ${plan} (no heading matching 'Task ${n}')" >&2
@@ -1471,7 +1725,7 @@ Use execute mode for a parallel session. Return to planning when tasks are tight
    bash <skill-dir>/modes/subagent/scripts/sdd-workspace PLAN_FILE
    ```
 
-   The command prints `<repo-root>/.skillquiver/sdd/<plan-basename>-<path-hash>/`. This git-ignored directory owns every artifact for this plan: ledger, briefs, reports, and review packages. Never reuse another plan's directory.
+   The command prints a stable private host-temporary path scoped by repository and plan. This directory owns every artifact for the plan: ledger, briefs, reports, and review packages. Never reuse another plan's directory. The helper rejects links and reparse points at the former repository-local path and publishes generated files atomically.
 4. Inspect `<workspace>/progress.md`:
    - If its first line names this plan, treat every `Task <N>: complete` line as authoritative and resume at the first incomplete task.
    - If a task ends with a fix-round entry, resume at the next round.
@@ -1480,7 +1734,7 @@ Use execute mode for a parallel session. Return to planning when tasks are tight
 6. Read the plan once, record its context and Global Constraints, and create one todo per task.
 7. Before Task 1, scan the complete plan for contradictions between tasks, Global Constraints, and the review rubric. Present all conflicts in one batched question beside the binding plan text. Proceed immediately when the scan is clean.
 
-The ledger is the recovery map after compaction. Trust it and `git log` over conversation memory. `git clean -fdx` destroys this scratch workspace; recover task state from git history if that happens.
+The ledger is the recovery map after compaction. Trust it and `git log` over conversation memory. Host temporary-directory cleanup can destroy this scratch workspace; recover task state from git history if that happens.
 
 Completion criterion: the workspace belongs to the active plan, its ledger identity is correct, completed tasks are not re-dispatched, and every plan conflict is resolved before implementation.
 

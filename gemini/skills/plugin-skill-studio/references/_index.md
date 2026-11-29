@@ -391,6 +391,7 @@ Every file and skill folder of `plugins/plugin-skill-studio` and where its conte
 | `skills/studio-execute/modes/subagent/references/review-and-fix-loop.md` | `references/studio-execute.md#file-modessubagentreferencesreview-and-fix-loopmd` |
 | `skills/studio-execute/modes/subagent/references/workflow-example.md` | `references/studio-execute.md#file-modessubagentreferencesworkflow-examplemd` |
 | `skills/studio-execute/modes/subagent/scripts/review-package` | `references/studio-execute.md#file-modessubagentscriptsreview-package` |
+| `skills/studio-execute/modes/subagent/scripts/sdd-artifact` | `references/studio-execute.md#file-modessubagentscriptssdd-artifact` |
 | `skills/studio-execute/modes/subagent/scripts/sdd-workspace` | `references/studio-execute.md#file-modessubagentscriptssdd-workspace` |
 | `skills/studio-execute/modes/subagent/scripts/task-brief` | `references/studio-execute.md#file-modessubagentscriptstask-brief` |
 | `skills/studio-execute/modes/subagent/task-reviewer-prompt.md` | `references/studio-execute.md#file-modessubagenttask-reviewer-promptmd` |
@@ -630,9 +631,11 @@ Every file and skill folder of `plugins/plugin-skill-studio` and where its conte
 | `tests/review-consolidation.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testsreview-consolidationtestmjs` |
 | `tests/services.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testsservicestestmjs` |
 | `tests/test_capture_inventory_versions.py` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-teststest_capture_inventory_versionspy` |
-| `tests/test_native_component_inventory.py` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-teststest_native_component_inventorypy` |
+| `tests/test_git_safety.py` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-teststest_git_safetypy` |
+| `tests/test_native_component_inventory.py` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part02.md#file-teststest_native_component_inventorypy` |
 | `tests/test_native_vendor_evidence.py` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part02.md#file-teststest_native_vendor_evidencepy` |
 | `tests/test_package.py` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part02.md#file-teststest_packagepy` |
+| `tests/test_sdd_artifacts.py` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part02.md#file-teststest_sdd_artifactspy` |
 | `tests/workspace-skill-installer.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part02.md#file-testsworkspace-skill-installertestmjs` |
 | `THIRD_PARTY_NOTICES.md` | `references/_plugin.md#file-third_party_noticesmd` |
 | `tools/capture-inventory-versions.py` | companion `plugin-skill-studio-source`: `references/_plugin-tools.md#file-toolscapture-inventory-versionspy` |
