@@ -214,22 +214,14 @@
 
 ## PowerShell Workbench (`powershell-workbench`)
 
-- Version: `0.9.0-beta.7`
+- Version: `0.9.0-beta.8`
 - Installs from: `plugins/powershell-workbench` (this repository)
 - Exported from: `plugins/powershell-workbench`
 - Gemini skill folder: `gemini/skills/powershell-workbench/` (code files in `gemini/skills/powershell-workbench-source/`)
 - Purpose: Portable PowerShell and mixed-language scaffolding, refactoring, discovery, agent harnesses, game tooling, and opt-in quality workflows.
 
-- **bash-docs** — Use when researching bash syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench.
-- **batch-docs** — Use when researching batch syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench.
-- **cmd-docs** — Use when researching cmd syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench.
-- **csharp-docs** — Use when researching csharp syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench.
-- **css-docs** — Use when researching css syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench.
 - **game-tooling-development** — Use when asked to develop PowerShell-centered game tooling that combines Lua addons, VS Code extensions, Node, .NET, native tools, CASC/game data, or web documentation.
-- **html-docs** — Use when researching html syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench.
-- **javascript-docs** — Use when researching javascript syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench.
-- **json-docs** — Use when researching json syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench.
-- **lua-docs** — Use when researching lua syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench.
+- **language-docs** — Use when researching Bash, Batch, cmd.exe, C#, CSS, HTML, JavaScript, JSON, Lua, Python, TypeScript, XML or YAML syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench.
 - **microsoft-dism-docs** — Use when asked to research DISM.exe, DISM PowerShell cmdlets, Windows image servicing, WIM, VHD, FFU, WinPE, and ADK behavior from official Microsoft documentation.
 - **microsoft-update-docs** — Use when asked to research Windows Update, Microsoft Update, UUP, update policy, deployment, troubleshooting, releases, and build history from official Microsoft sources.
 - **ollama-docs** — Use when asked to research Ollama API, CLI, model, runtime, tool-calling, structured-output, context, and integration behavior from official Ollama documentation.
@@ -245,14 +237,10 @@
 - **powershell-safe-editing** — Use when asked to make precise, low-churn edits to compact, generated, or one-line PowerShell and mixed-language files, and diagnose patch payload, encoding, or invocation failures without executing the patch.
 - **powershell-scaffold** — Use when asked to generate, extract and compose registered PowerShell components and mixed-language artifacts through archive-first lookup, dependency contracts, parser IDs and a mandatory pre-execution checkpoint.
 - **powershell-workbench-portability** — Package PowerShell Workbench for another project, workstation, laptop, local marketplace, or Git-backed Codex marketplace without embedding machine-specific project paths.
-- **python-docs** — Use when researching python syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench.
 - **recovery-toolkit-development** — Use when asked to develop or review the local RecoveryToolkit using its split-function architecture, contract tests, safe local path rules, and non-executable recovery-media and servicing boundaries.
 - **sql-docs** — Use when researching sql syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench.
 - **toc-docs** — Use when researching WoW TOC metadata, addon load ordering and branch/build-specific manifest behavior for Workbench components.
-- **typescript-docs** — Use when researching typescript syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench.
 - **winget-downloader-development** — Use when asked to modernize WingetDownloader with explicit exports, help, tests, structured status, cache integrity, safe paths, and recovery handoff compatibility.
-- **xml-docs** — Use when researching xml syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench.
-- **yaml-docs** — Use when researching yaml syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench.
 
 ## Vercel (`vercel`)
 

@@ -12,6 +12,7 @@ Every file and skill folder of `plugins/powershell-workbench` and where its cont
 | `assets/favicon.ico` | companion `powershell-workbench-source`: `references/_plugin-assets-part01.md#file-assetsfaviconico` |
 | `assets/file-type-routes.json` | companion `powershell-workbench-source`: `references/_plugin-assets-part01.md#file-assetsfile-type-routesjson` |
 | `assets/icon-small-64.png` | companion `powershell-workbench-source`: `references/_plugin-assets-part01.md#file-assetsicon-small-64png` |
+| `assets/language-docs-consolidation.json` | companion `powershell-workbench-source`: `references/_plugin-assets-part01.md#file-assetslanguage-docs-consolidationjson` |
 | `assets/language-documentation-catalog.json` | companion `powershell-workbench-source`: `references/_plugin-assets-part01.md#file-assetslanguage-documentation-catalogjson` |
 | `assets/logo-512.png` | companion `powershell-workbench-source`: `references/_plugin-assets-part01.md#file-assetslogo-512png` |
 | `assets/logo.png` | companion `powershell-workbench-source`: `references/_plugin-assets-part01.md#file-assetslogopng` |
@@ -235,56 +236,40 @@ Every file and skill folder of `plugins/powershell-workbench` and where its cont
 | `scripts/Test-PowerShellWorkbenchPatch.ps1` | companion `powershell-workbench-source`: `references/_plugin-scripts-part02.md#file-scriptstest-powershellworkbenchpatchps1` |
 | `scripts/Test-PowerShellWorkbenchPlugin.ps1` | companion `powershell-workbench-source`: `references/_plugin-scripts-part02.md#file-scriptstest-powershellworkbenchpluginps1` |
 | `scripts/workbench_components.py` | companion `powershell-workbench-source`: `references/_plugin-scripts-part02.md#file-scriptsworkbench_componentspy` |
-| `skills/bash-docs` | `references/bash-docs.md` |
-| `skills/bash-docs/agents/openai.yaml` | `references/bash-docs.md#file-agentsopenaiyaml` |
-| `skills/bash-docs/assets/bash-original.svg` | `references/bash-docs.md#file-assetsbash-originalsvg` |
-| `skills/bash-docs/references/notes.md` | `references/bash-docs.md#file-referencesnotesmd` |
-| `skills/bash-docs/SKILL.md` | `references/bash-docs.md` |
-| `skills/batch-docs` | `references/batch-docs.md` |
-| `skills/batch-docs/agents/openai.yaml` | `references/batch-docs.md#file-agentsopenaiyaml` |
-| `skills/batch-docs/assets/powershell.png` | `references/batch-docs.md#file-assetspowershellpng` |
-| `skills/batch-docs/references/notes.md` | `references/batch-docs.md#file-referencesnotesmd` |
-| `skills/batch-docs/SKILL.md` | `references/batch-docs.md` |
-| `skills/cmd-docs` | `references/cmd-docs.md` |
-| `skills/cmd-docs/agents/openai.yaml` | `references/cmd-docs.md#file-agentsopenaiyaml` |
-| `skills/cmd-docs/assets/powershell.png` | `references/cmd-docs.md#file-assetspowershellpng` |
-| `skills/cmd-docs/references/notes.md` | `references/cmd-docs.md#file-referencesnotesmd` |
-| `skills/cmd-docs/SKILL.md` | `references/cmd-docs.md` |
-| `skills/csharp-docs` | `references/csharp-docs.md` |
-| `skills/csharp-docs/agents/openai.yaml` | `references/csharp-docs.md#file-agentsopenaiyaml` |
-| `skills/csharp-docs/assets/csharp-original.svg` | `references/csharp-docs.md#file-assetscsharp-originalsvg` |
-| `skills/csharp-docs/references/notes.md` | `references/csharp-docs.md#file-referencesnotesmd` |
-| `skills/csharp-docs/SKILL.md` | `references/csharp-docs.md` |
-| `skills/css-docs` | `references/css-docs.md` |
-| `skills/css-docs/agents/openai.yaml` | `references/css-docs.md#file-agentsopenaiyaml` |
-| `skills/css-docs/assets/css3-original-wordmark.svg` | `references/css-docs.md#file-assetscss3-original-wordmarksvg` |
-| `skills/css-docs/references/notes.md` | `references/css-docs.md#file-referencesnotesmd` |
-| `skills/css-docs/SKILL.md` | `references/css-docs.md` |
 | `skills/game-tooling-development` | `references/game-tooling-development.md` |
 | `skills/game-tooling-development/agents/openai.yaml` | `references/game-tooling-development.md#file-agentsopenaiyaml` |
 | `skills/game-tooling-development/assets/skill-icon.png` | `references/game-tooling-development.md#file-assetsskill-iconpng` |
 | `skills/game-tooling-development/references/wow-ecosystem.md` | `references/game-tooling-development.md#file-referenceswow-ecosystemmd` |
 | `skills/game-tooling-development/SKILL.md` | `references/game-tooling-development.md` |
-| `skills/html-docs` | `references/html-docs.md` |
-| `skills/html-docs/agents/openai.yaml` | `references/html-docs.md#file-agentsopenaiyaml` |
-| `skills/html-docs/assets/html5-original-wordmark.svg` | `references/html-docs.md#file-assetshtml5-original-wordmarksvg` |
-| `skills/html-docs/references/notes.md` | `references/html-docs.md#file-referencesnotesmd` |
-| `skills/html-docs/SKILL.md` | `references/html-docs.md` |
-| `skills/javascript-docs` | `references/javascript-docs.md` |
-| `skills/javascript-docs/agents/openai.yaml` | `references/javascript-docs.md#file-agentsopenaiyaml` |
-| `skills/javascript-docs/assets/javascript-original.svg` | `references/javascript-docs.md#file-assetsjavascript-originalsvg` |
-| `skills/javascript-docs/references/notes.md` | `references/javascript-docs.md#file-referencesnotesmd` |
-| `skills/javascript-docs/SKILL.md` | `references/javascript-docs.md` |
-| `skills/json-docs` | `references/json-docs.md` |
-| `skills/json-docs/agents/openai.yaml` | `references/json-docs.md#file-agentsopenaiyaml` |
-| `skills/json-docs/assets/json-original.svg` | `references/json-docs.md#file-assetsjson-originalsvg` |
-| `skills/json-docs/references/notes.md` | `references/json-docs.md#file-referencesnotesmd` |
-| `skills/json-docs/SKILL.md` | `references/json-docs.md` |
-| `skills/lua-docs` | `references/lua-docs.md` |
-| `skills/lua-docs/agents/openai.yaml` | `references/lua-docs.md#file-agentsopenaiyaml` |
-| `skills/lua-docs/assets/lua-original.svg` | `references/lua-docs.md#file-assetslua-originalsvg` |
-| `skills/lua-docs/references/notes.md` | `references/lua-docs.md#file-referencesnotesmd` |
-| `skills/lua-docs/SKILL.md` | `references/lua-docs.md` |
+| `skills/language-docs` | `references/language-docs.md` |
+| `skills/language-docs/agents/openai.yaml` | `references/language-docs.md#file-agentsopenaiyaml` |
+| `skills/language-docs/assets/bash.svg` | `references/language-docs.md#file-assetsbashsvg` |
+| `skills/language-docs/assets/batch.png` | `references/language-docs.md#file-assetsbatchpng` |
+| `skills/language-docs/assets/cmd.png` | `references/language-docs.md#file-assetscmdpng` |
+| `skills/language-docs/assets/csharp.svg` | `references/language-docs.md#file-assetscsharpsvg` |
+| `skills/language-docs/assets/css.svg` | `references/language-docs.md#file-assetscsssvg` |
+| `skills/language-docs/assets/html.svg` | `references/language-docs.md#file-assetshtmlsvg` |
+| `skills/language-docs/assets/javascript.svg` | `references/language-docs.md#file-assetsjavascriptsvg` |
+| `skills/language-docs/assets/json.svg` | `references/language-docs.md#file-assetsjsonsvg` |
+| `skills/language-docs/assets/lua.svg` | `references/language-docs.md#file-assetsluasvg` |
+| `skills/language-docs/assets/python.svg` | `references/language-docs.md#file-assetspythonsvg` |
+| `skills/language-docs/assets/typescript.svg` | `references/language-docs.md#file-assetstypescriptsvg` |
+| `skills/language-docs/assets/xml.svg` | `references/language-docs.md#file-assetsxmlsvg` |
+| `skills/language-docs/assets/yaml.svg` | `references/language-docs.md#file-assetsyamlsvg` |
+| `skills/language-docs/references/bash.md` | `references/language-docs.md#file-referencesbashmd` |
+| `skills/language-docs/references/batch.md` | `references/language-docs.md#file-referencesbatchmd` |
+| `skills/language-docs/references/cmd.md` | `references/language-docs.md#file-referencescmdmd` |
+| `skills/language-docs/references/csharp.md` | `references/language-docs.md#file-referencescsharpmd` |
+| `skills/language-docs/references/css.md` | `references/language-docs.md#file-referencescssmd` |
+| `skills/language-docs/references/html.md` | `references/language-docs.md#file-referenceshtmlmd` |
+| `skills/language-docs/references/javascript.md` | `references/language-docs.md#file-referencesjavascriptmd` |
+| `skills/language-docs/references/json.md` | `references/language-docs.md#file-referencesjsonmd` |
+| `skills/language-docs/references/lua.md` | `references/language-docs.md#file-referencesluamd` |
+| `skills/language-docs/references/python.md` | `references/language-docs.md#file-referencespythonmd` |
+| `skills/language-docs/references/typescript.md` | `references/language-docs.md#file-referencestypescriptmd` |
+| `skills/language-docs/references/xml.md` | `references/language-docs.md#file-referencesxmlmd` |
+| `skills/language-docs/references/yaml.md` | `references/language-docs.md#file-referencesyamlmd` |
+| `skills/language-docs/SKILL.md` | `references/language-docs.md` |
 | `skills/microsoft-dism-docs` | `references/microsoft-dism-docs.md` |
 | `skills/microsoft-dism-docs/agents/openai.yaml` | `references/microsoft-dism-docs.md#file-agentsopenaiyaml` |
 | `skills/microsoft-dism-docs/assets/skill-icon.webp` | `references/microsoft-dism-docs.md#file-assetsskill-iconwebp` |
@@ -374,11 +359,6 @@ Every file and skill folder of `plugins/powershell-workbench` and where its cont
 | `skills/powershell-workbench-portability/assets/skill-icon.png` | `references/powershell-workbench-portability.md#file-assetsskill-iconpng` |
 | `skills/powershell-workbench-portability/references/release-channels.md` | `references/powershell-workbench-portability.md#file-referencesrelease-channelsmd` |
 | `skills/powershell-workbench-portability/SKILL.md` | `references/powershell-workbench-portability.md` |
-| `skills/python-docs` | `references/python-docs.md` |
-| `skills/python-docs/agents/openai.yaml` | `references/python-docs.md#file-agentsopenaiyaml` |
-| `skills/python-docs/assets/python-original-wordmark.svg` | `references/python-docs.md#file-assetspython-original-wordmarksvg` |
-| `skills/python-docs/references/notes.md` | `references/python-docs.md#file-referencesnotesmd` |
-| `skills/python-docs/SKILL.md` | `references/python-docs.md` |
 | `skills/recovery-toolkit-development` | `references/recovery-toolkit-development.md` |
 | `skills/recovery-toolkit-development/agents/openai.yaml` | `references/recovery-toolkit-development.md#file-agentsopenaiyaml` |
 | `skills/recovery-toolkit-development/assets/skill-icon.webp` | `references/recovery-toolkit-development.md#file-assetsskill-iconwebp` |
@@ -393,25 +373,10 @@ Every file and skill folder of `plugins/powershell-workbench` and where its cont
 | `skills/toc-docs/assets/skill-icon.svg` | `references/toc-docs.md#file-assetsskill-iconsvg` |
 | `skills/toc-docs/references/notes.md` | `references/toc-docs.md#file-referencesnotesmd` |
 | `skills/toc-docs/SKILL.md` | `references/toc-docs.md` |
-| `skills/typescript-docs` | `references/typescript-docs.md` |
-| `skills/typescript-docs/agents/openai.yaml` | `references/typescript-docs.md#file-agentsopenaiyaml` |
-| `skills/typescript-docs/assets/typescript-original.svg` | `references/typescript-docs.md#file-assetstypescript-originalsvg` |
-| `skills/typescript-docs/references/notes.md` | `references/typescript-docs.md#file-referencesnotesmd` |
-| `skills/typescript-docs/SKILL.md` | `references/typescript-docs.md` |
 | `skills/winget-downloader-development` | `references/winget-downloader-development.md` |
 | `skills/winget-downloader-development/agents/openai.yaml` | `references/winget-downloader-development.md#file-agentsopenaiyaml` |
 | `skills/winget-downloader-development/assets/skill-icon.svg` | `references/winget-downloader-development.md#file-assetsskill-iconsvg` |
 | `skills/winget-downloader-development/SKILL.md` | `references/winget-downloader-development.md` |
-| `skills/xml-docs` | `references/xml-docs.md` |
-| `skills/xml-docs/agents/openai.yaml` | `references/xml-docs.md#file-agentsopenaiyaml` |
-| `skills/xml-docs/assets/xml-original.svg` | `references/xml-docs.md#file-assetsxml-originalsvg` |
-| `skills/xml-docs/references/notes.md` | `references/xml-docs.md#file-referencesnotesmd` |
-| `skills/xml-docs/SKILL.md` | `references/xml-docs.md` |
-| `skills/yaml-docs` | `references/yaml-docs.md` |
-| `skills/yaml-docs/agents/openai.yaml` | `references/yaml-docs.md#file-agentsopenaiyaml` |
-| `skills/yaml-docs/assets/yaml-original.svg` | `references/yaml-docs.md#file-assetsyaml-originalsvg` |
-| `skills/yaml-docs/references/notes.md` | `references/yaml-docs.md#file-referencesnotesmd` |
-| `skills/yaml-docs/SKILL.md` | `references/yaml-docs.md` |
 | `TERMS.md` | `references/_plugin.md#file-termsmd` |
 | `Tests/Fixtures/empty.jsonl` | companion `powershell-workbench-source`: `references/_plugin-tests.md#file-testsfixturesemptyjsonl` |
 | `Tests/Fixtures/item-error.jsonl` | companion `powershell-workbench-source`: `references/_plugin-tests.md#file-testsfixturesitem-errorjsonl` |
@@ -435,6 +400,7 @@ Every file and skill folder of `plugins/powershell-workbench` and where its cont
 | `Tests/Test-GovernanceContracts.ps1` | companion `powershell-workbench-source`: `references/_plugin-tests.md#file-teststest-governancecontractsps1` |
 | `Tests/Test-HandoffContracts.ps1` | companion `powershell-workbench-source`: `references/_plugin-tests.md#file-teststest-handoffcontractsps1` |
 | `Tests/Test-HealthContracts.ps1` | companion `powershell-workbench-source`: `references/_plugin-tests.md#file-teststest-healthcontractsps1` |
+| `Tests/Test-LanguageDocsContracts.ps1` | companion `powershell-workbench-source`: `references/_plugin-tests.md#file-teststest-languagedocscontractsps1` |
 | `Tests/Test-ModelComparisonContracts.ps1` | companion `powershell-workbench-source`: `references/_plugin-tests.md#file-teststest-modelcomparisoncontractsps1` |
 | `Tests/Test-NativeCommandContracts.ps1` | companion `powershell-workbench-source`: `references/_plugin-tests.md#file-teststest-nativecommandcontractsps1` |
 | `Tests/Test-OllamaAdapterContracts.ps1` | companion `powershell-workbench-source`: `references/_plugin-tests.md#file-teststest-ollamaadaptercontractsps1` |

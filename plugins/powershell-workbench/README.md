@@ -16,6 +16,13 @@ PowerShell Workbench provides reusable PowerShell scaffolding, discovery, refact
 
 MIT. See `LICENSE`.
 
+Version 0.9.0-beta.8 merges the 13 template language documentation skills (bash, batch, cmd,
+csharp, css, html, javascript, json, lua, python, typescript, xml and yaml) into one
+`language-docs` skill with the language as its parameter. Each language keeps its scope, its own
+notes and its icon; `assets/language-docs-consolidation.json` records the former skills and a
+contract test proves nothing was lost. The PowerShell, SQL, TOC, Microsoft and Ollama docs skills
+keep their own content and stay separate.
+
 Version 0.9.0-beta.3 makes skill activation conditions explicit and adds
 research-only boundaries to language documentation skills. Runtime tooling and
 provider connections are unchanged.

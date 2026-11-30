@@ -1,11 +1,11 @@
 ---
 name: powershell-workbench
-description: "PowerShell Workbench: Portable PowerShell and mixed-language scaffolding, refactoring, discovery, agent harnesses, game tooling, and opt-in quality workflows. Use when the user asks for bash-docs, batch-docs, cmd-docs, csharp-docs, css-docs, game-tooling-development, html-docs, javascript-docs, json-docs, lua-docs, microsoft-dism-docs, microsoft-update-docs work, or names the powershell-workbench plugin."
+description: "PowerShell Workbench: Portable PowerShell and mixed-language scaffolding, refactoring, discovery, agent harnesses, game tooling, and opt-in quality workflows. Use when the user asks for game-tooling-development, language-docs, microsoft-dism-docs, microsoft-update-docs, ollama-docs, powershell-agent-harness-development, powershell-centered-project-development, powershell-checkpoint-resume-contract, powershell-docs, powershell-environment-bootstrap, powershell-portfolio-discovery, powershell-project-profile-portal work, or names the powershell-workbench plugin."
 ---
 
 # PowerShell Workbench
 
-Gemini export of the `powershell-workbench` plugin from WinRecoveryProject/PluginMarketplace, version `0.9.0-beta.7`. Source: `plugins/powershell-workbench`.
+Gemini export of the `powershell-workbench` plugin from WinRecoveryProject/PluginMarketplace, version `0.9.0-beta.8`. Source: `plugins/powershell-workbench`.
 
 Generate reusable PowerShell artifacts, discover and refactor single or multi-project workspaces, diagnose toolchains and patch transport, build safe PowerShell agent harnesses, package the plugin for another machine, and run quality or security gates only when requested.
 
@@ -23,16 +23,8 @@ Generate reusable PowerShell artifacts, discover and refactor single or multi-pr
 
 | Skill | When to use | Reference |
 | --- | --- | --- |
-| `bash-docs` | Use when researching bash syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench. | `references/bash-docs.md` |
-| `batch-docs` | Use when researching batch syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench. | `references/batch-docs.md` |
-| `cmd-docs` | Use when researching cmd syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench. | `references/cmd-docs.md` |
-| `csharp-docs` | Use when researching csharp syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench. | `references/csharp-docs.md` |
-| `css-docs` | Use when researching css syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench. | `references/css-docs.md` |
 | `game-tooling-development` | Use when asked to develop PowerShell-centered game tooling that combines Lua addons, VS Code extensions, Node, .NET, native tools, CASC/game data, or web documentation. | `references/game-tooling-development.md` |
-| `html-docs` | Use when researching html syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench. | `references/html-docs.md` |
-| `javascript-docs` | Use when researching javascript syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench. | `references/javascript-docs.md` |
-| `json-docs` | Use when researching json syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench. | `references/json-docs.md` |
-| `lua-docs` | Use when researching lua syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench. | `references/lua-docs.md` |
+| `language-docs` | Use when researching Bash, Batch, cmd.exe, C#, CSS, HTML, JavaScript, JSON, Lua, Python, TypeScript, XML or YAML syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench. | `references/language-docs.md` |
 | `microsoft-dism-docs` | Use when asked to research DISM.exe, DISM PowerShell cmdlets, Windows image servicing, WIM, VHD, FFU, WinPE, and ADK behavior from official Microsoft documentation. | `references/microsoft-dism-docs.md` |
 | `microsoft-update-docs` | Use when asked to research Windows Update, Microsoft Update, UUP, update policy, deployment, troubleshooting, releases, and build history from official Microsoft sources. | `references/microsoft-update-docs.md` |
 | `ollama-docs` | Use when asked to research Ollama API, CLI, model, runtime, tool-calling, structured-output, context, and integration behavior from official Ollama documentation. | `references/ollama-docs.md` |
@@ -48,14 +40,10 @@ Generate reusable PowerShell artifacts, discover and refactor single or multi-pr
 | `powershell-safe-editing` | Use when asked to make precise, low-churn edits to compact, generated, or one-line PowerShell and mixed-language files, and diagnose patch payload, encoding, or invocation failures without executing the patch. | `references/powershell-safe-editing.md` |
 | `powershell-scaffold` | Use when asked to generate, extract and compose registered PowerShell components and mixed-language artifacts through archive-first lookup, dependency contracts, parser IDs and a mandatory pre-execution checkpoint. | `references/powershell-scaffold.md` |
 | `powershell-workbench-portability` | Package PowerShell Workbench for another project, workstation, laptop, local marketplace, or Git-backed Codex marketplace without embedding machine-specific project paths. | `references/powershell-workbench-portability.md` |
-| `python-docs` | Use when researching python syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench. | `references/python-docs.md` |
 | `recovery-toolkit-development` | Use when asked to develop or review the local RecoveryToolkit using its split-function architecture, contract tests, safe local path rules, and non-executable recovery-media and servicing boundaries. | `references/recovery-toolkit-development.md` |
 | `sql-docs` | Use when researching sql syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench. | `references/sql-docs.md` |
 | `toc-docs` | Use when researching WoW TOC metadata, addon load ordering and branch/build-specific manifest behavior for Workbench components. | `references/toc-docs.md` |
-| `typescript-docs` | Use when researching typescript syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench. | `references/typescript-docs.md` |
 | `winget-downloader-development` | Use when asked to modernize WingetDownloader with explicit exports, help, tests, structured status, cache integrity, safe paths, and recovery handoff compatibility. | `references/winget-downloader-development.md` |
-| `xml-docs` | Use when researching xml syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench. | `references/xml-docs.md` |
-| `yaml-docs` | Use when researching yaml syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench. | `references/yaml-docs.md` |
 
 ## Example prompts
 
