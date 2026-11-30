@@ -1,6 +1,6 @@
 # Skill: onedrive-setup
 
-- Plugin: `onedrive` (1.2.2)
+- Plugin: `onedrive` (1.2.4)
 - Source: `plugins/onedrive/skills/onedrive-setup/SKILL.md`
 
 > Use when configuring, verifying or diagnosing the existing OneDrive App's Microsoft login, hosted MCP tools, account identity or drive access without creating another connection.

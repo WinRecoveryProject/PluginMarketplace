@@ -20,6 +20,13 @@ test('OneDrive and CloudStorage Portal use the same exact-child resolver and App
   assert.ok(ids('cloudstorage-portal').includes(oneDrive[0]));
 });
 
+test('the Claude OneDrive package ships the same resolver and version as the Codex package', () => {
+  const claude = file => readFileSync(new URL('../claude-plugins/onedrive/' + file, import.meta.url));
+  assert.deepEqual(claude('skills/onedrive/scripts/resolve-onedrive-child.mjs'), read('onedrive', 'skills/onedrive/scripts/resolve-onedrive-child.mjs'));
+  assert.equal(JSON.parse(claude('.claude-plugin/plugin.json')).version, JSON.parse(read('onedrive', '.codex-plugin/plugin.json')).version);
+  for (const skill of ['onedrive', 'onedrive-setup']) assert.ok(claude(`skills/${skill}/SKILL.md`).length > 0, skill);
+});
+
 test('direct lookup selects the exact unique item across all pages', () => {
   const initialPage = page([{ ...match, name: 'Exact.txt', id: 'other' }], true);
   assert.deepEqual(lookup([initialPage, page([match])]), {

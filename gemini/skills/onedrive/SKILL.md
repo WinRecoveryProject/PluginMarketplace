@@ -5,7 +5,7 @@ description: "OneDrive: OneDrive files through the existing registered App and i
 
 # OneDrive
 
-Gemini export of the `onedrive` plugin from WinRecoveryProject/PluginMarketplace, version `1.2.2`. Source: `plugins/onedrive`.
+Gemini export of the `onedrive` plugin from WinRecoveryProject/PluginMarketplace, version `1.2.4`. Source: `plugins/onedrive`.
 
 Læs og administrér OneDrive-filer: mapper, søgning, download, upload, flytning, kopiering, versioner og deling gennem den eksisterende CloudStorage Portal-server.
 
