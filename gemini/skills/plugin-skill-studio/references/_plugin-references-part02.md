@@ -815,7 +815,7 @@ That means:
 
 - token counts are estimated locally from file contents
 - the estimate is deterministic and repeatable
-- budget bands are calibrated against a baseline corpus of shipped Codex skills and plugins when available locally
+- budget bands use built-in default bands; with `--local-baseline` (or `PLUGIN_EVAL_LOCAL_BASELINE=1`) they are calibrated against the shipped Codex skills and plugins in the local `~/.codex` caches, which is opt-in because the scan is slow on large caches and reads outside the target
 - `estimated-static-policy-aware` honors `agents/openai.yaml` invocation policy, so explicit-only skills do not inflate implicit active-context findings
 
 ##### Why Static Estimation First

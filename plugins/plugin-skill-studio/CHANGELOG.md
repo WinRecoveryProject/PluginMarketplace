@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.1 — 2026-11-30
+
+The ported plugin-eval engine no longer scans the local `~/.codex` skill and plugin caches by default. Budget bands use the built-in defaults, and reports say so. Pass `--local-baseline` to `plugin-eval analyze`, `explain-budget` or `measurement-plan`, or set `PLUGIN_EVAL_LOCAL_BASELINE=1`, to calibrate against the local caches as before. The scan was slow on large caches and read outside the evaluated target.
+
 ## 0.12.0 — 2026-11-29
 
 Breaking: `research` and `research-systematically` are consolidated into `studio-research`. Every capability is mapped in `references/consolidation/research-matrix.json` (97 capabilities, none dropped).

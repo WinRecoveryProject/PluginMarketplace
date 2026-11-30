@@ -631,6 +631,7 @@ Every file and skill folder of `plugins/plugin-skill-studio` and where its conte
 | `tests/inventory-versions.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testsinventory-versionstestmjs` |
 | `tests/package-security.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testspackage-securitytestmjs` |
 | `tests/plan-consolidation.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testsplan-consolidationtestmjs` |
+| `tests/plugin-eval-baseline.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testsplugin-eval-baselinetestmjs` |
 | `tests/plugin-eval.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testsplugin-evaltestmjs` |
 | `tests/plugin-studio.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testsplugin-studiotestmjs` |
 | `tests/powershell-download-review.test.mjs` | companion `plugin-skill-studio-source`: `references/_plugin-tests-part01.md#file-testspowershell-download-reviewtestmjs` |

@@ -5,7 +5,7 @@ description: "Plugin-Skill-Studio: Self-contained local plugin and skill creatio
 
 # Plugin-Skill-Studio
 
-Gemini export of the `plugin-skill-studio` plugin from WinRecoveryProject/PluginMarketplace, version `0.12.0`. Source: `plugins/plugin-skill-studio`.
+Gemini export of the `plugin-skill-studio` plugin from WinRecoveryProject/PluginMarketplace, version `0.12.1`. Source: `plugins/plugin-skill-studio`.
 
 Self-contained local plugin and skill creation, discovery, evidence, evaluation, risk review, conversion and deterministic packaging. Host execution capabilities and explicit public lookups remain separate.
 

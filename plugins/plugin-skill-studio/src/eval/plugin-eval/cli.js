@@ -14,9 +14,12 @@ Start here:
   plugin-eval start <path> [--request "<chat request>"] [--goal evaluate|budget|measure|benchmark|next] [--format json|markdown|html] [--output <file>]
 
 Core workflows:
-  plugin-eval analyze <path> [--format json|markdown|html] [--output <file>] [--metric-pack <manifest.json>] [--observed-usage <file>] [--brief-out <file>]
-  plugin-eval explain-budget <path> [--format json|markdown] [--output <file>]
-  plugin-eval measurement-plan <path> [--format json|markdown] [--observed-usage <file>] [--output <file>]
+  plugin-eval analyze <path> [--format json|markdown|html] [--output <file>] [--metric-pack <manifest.json>] [--observed-usage <file>] [--brief-out <file>] [--local-baseline]
+  plugin-eval explain-budget <path> [--format json|markdown] [--output <file>] [--local-baseline]
+  plugin-eval measurement-plan <path> [--format json|markdown] [--observed-usage <file>] [--output <file>] [--local-baseline]
+
+  Budget bands use built-in defaults. --local-baseline (or PLUGIN_EVAL_LOCAL_BASELINE=1) also scans
+  the local Codex skill and plugin caches under ~/.codex, which can be slow on large caches.
   plugin-eval init-benchmark <path> [--output <benchmark.json>] [--model <model>] [--format json|markdown]
   plugin-eval benchmark <path> --config <benchmark.json> --config-sha256 <reviewed-digest> [--usage-out <usage.jsonl>] [--result-out <result.json>] [--model <model>] [--format json|markdown|html] [--output <file>]
 
@@ -51,6 +54,7 @@ function parseOptions(argv) {
     goal: null,
     request: null,
     dryRun: false,
+    localBaseline: false,
     briefOut: null,
   };
 
@@ -89,6 +93,8 @@ function parseOptions(argv) {
     } else if (arg === "--request") {
       options.request = argv[index + 1];
       index += 1;
+    } else if (arg === "--local-baseline") {
+      options.localBaseline = true;
     } else if (arg === "--dry-run") {
       options.dryRun = true;
     } else if (arg === "--brief-out") {
@@ -133,6 +139,7 @@ export async function runCli(argv) {
     const result = await analyzePath(positional[0], {
       metricPackManifests: options.metricPackManifests,
       observedUsagePaths: options.observedUsagePaths,
+      localBaseline: options.localBaseline,
     });
     if (options.briefOut) {
       await writeText(path.resolve(options.briefOut), `${JSON.stringify(result.improvementBrief, null, 2)}\n`);
@@ -176,7 +183,7 @@ export async function runCli(argv) {
     if (positional.length < 1) {
       throw new Error("Missing target path.\n\n" + usage());
     }
-    const payload = await explainBudget(positional[0]);
+    const payload = await explainBudget(positional[0], { localBaseline: options.localBaseline });
     await emit(payload, options.format, options.output);
     return;
   }
@@ -187,6 +194,7 @@ export async function runCli(argv) {
     }
     const payload = await recommendMeasures(positional[0], {
       observedUsagePaths: options.observedUsagePaths,
+      localBaseline: options.localBaseline,
     });
     await emit(payload, options.format, options.output);
     return;

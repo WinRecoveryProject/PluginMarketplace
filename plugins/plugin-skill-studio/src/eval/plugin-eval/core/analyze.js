@@ -45,10 +45,12 @@ function addBudgetFindings(result, budgets, baselineEvidence) {
           category: "budget",
           severity: bucket.band === "excessive" ? "error" : "warning",
           status: bucket.band === "excessive" ? "fail" : "warn",
-          message: `${bucketName} is ${bucket.band} relative to the current Codex baseline.`,
+          message: `${bucketName} is ${bucket.band} relative to the ${baselineEvidence.source === "local-codex-caches" ? "local Codex" : "built-in"} baseline.`,
           evidence: [
             `Value: ${bucket.value} tokens`,
-            `Baseline samples: skills=${baselineEvidence.skillSamples}, plugins=${baselineEvidence.pluginSamples}`,
+            baselineEvidence.source === "local-codex-caches"
+              ? `Baseline samples: skills=${baselineEvidence.skillSamples}, plugins=${baselineEvidence.pluginSamples}`
+              : "Baseline: built-in defaults (local Codex caches not scanned; use --local-baseline to compare against them)",
           ],
           remediation: ["Reduce repeated instruction text and move detail into deferred supporting files."],
         }),
@@ -113,7 +115,7 @@ export async function analyzePath(targetPath, options = {}) {
     );
   }
 
-  const baseline = await loadBudgetBaseline();
+  const baseline = await loadBudgetBaseline(baselineOptions(options));
   const rawBudget = await computeBudgetProfile(target);
   addBudgetFindings(result, applyBudgetBands(rawBudget, baseline), baseline.evidence);
 
@@ -141,9 +143,14 @@ export async function analyzePath(targetPath, options = {}) {
   return result;
 }
 
-export async function explainBudget(targetPath) {
+// localBaseline opts in to scanning the user's Codex caches; baselineHome is a test seam for that home.
+function baselineOptions(options = {}) {
+  return { localCaches: options.localBaseline === true, home: options.baselineHome };
+}
+
+export async function explainBudget(targetPath, options = {}) {
   const target = await resolveTarget(targetPath);
-  const baseline = await loadBudgetBaseline();
+  const baseline = await loadBudgetBaseline(baselineOptions(options));
   const rawBudget = await computeBudgetProfile(target);
   const payload = {
     kind: "budget-explanation",

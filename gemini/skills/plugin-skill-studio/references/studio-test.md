@@ -1,6 +1,6 @@
 # Skill: studio-test
 
-- Plugin: `plugin-skill-studio` (0.12.0)
+- Plugin: `plugin-skill-studio` (0.12.1)
 - Source: `plugins/plugin-skill-studio/skills/studio-test/SKILL.md`
 
 > Use when implementing features and bug fixes test-first with red-green-refactor cycles: writing new functionality, adding regression tests, fixing bugs with test coverage, or designing behavior through test assertions (even if the user says "write tests for this"); when a feature, bug fix or behavior change should run as a recorded red-green-refactor cycle; or for feature testing, broad QA, user journeys, regression checks and evidence-based verification. Do NOT use for throwaway exploratory prototypes.

@@ -36,7 +36,7 @@ codex plugin add <plugin>@winrecoveryproject-digital
 | `codex-security` | `0.1.33` from upstream; this export: snapshot `0.1.33` | 20 | Codex Security workflows for security scans, analysis, and investigation. |
 | `component-forge` | `0.1.3` | 2 | Archive-first PowerShell component extraction, dependency contracts, composition and evidence-based documentation workflows. |
 | `onedrive` | `1.2.2` | 2 | OneDrive files through the existing registered App and its hosted CloudStorage Portal MCP connection. |
-| `plugin-skill-studio` | `0.12.0` | 50 | Self-contained local plugin and skill creation, discovery, evidence, evaluation, risk review, conversion and deterministic packaging. Host execution capabilities and explicit public lookups remain separate. |
+| `plugin-skill-studio` | `0.12.1` | 50 | Self-contained local plugin and skill creation, discovery, evidence, evaluation, risk review, conversion and deterministic packaging. Host execution capabilities and explicit public lookups remain separate. |
 | `powershell-workbench` | `0.9.0-beta.7` | 33 | Portable PowerShell and mixed-language scaffolding, refactoring, discovery, agent harnesses, game tooling, and opt-in quality workflows. |
 | `vercel` | `0.56.0-wrp.3` | 66 | Build and deploy web apps and agents |
 | `windows-dism-update-docs` | `0.1.4` | 1 | Local Windows servicing knowledge assistant for DISM, .NET, Defender, ESU and Home/Pro integration evidence. |

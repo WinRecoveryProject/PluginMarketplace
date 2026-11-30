@@ -370,9 +370,11 @@ function renderBudgetExplanation(payload) {
           `- Explicit-only skills are excluded from trigger and invoke budgets, but their standalone load ceiling is shown separately.`,
         ]
       : []),
-    ...(budgetPayload.baselineEvidence
-      ? [`- Baseline corpus: skills=${md(budgetPayload.baselineEvidence.skillSamples)}, plugins=${md(budgetPayload.baselineEvidence.pluginSamples)}.`]
-      : []),
+    ...(budgetPayload.baselineEvidence?.source === "local-codex-caches"
+      ? [`- Baseline corpus: local Codex caches, skills=${md(budgetPayload.baselineEvidence.skillSamples)}, plugins=${md(budgetPayload.baselineEvidence.pluginSamples)}.`]
+      : budgetPayload.baselineEvidence
+        ? ["- Baseline corpus: built-in defaults; local Codex caches were not scanned (use `--local-baseline` to compare against them)."]
+        : []),
   ];
   const fixFirst = ["- Nothing to fix from this view alone; use the next step to validate or contextualize the estimate."];
 
