@@ -1,0 +1,163 @@
+{
+  "schemaVersion": "1.0",
+  "consolidatedSkill": "language-docs",
+  "sharedTemplate": "\nRead ../powershell-scaffold/references/language-docs.md and the `LANG` entry in\n../../assets/language-documentation-catalog.json. Scope: SCOPE\nThen read references/notes.md: version cues, primary sources, pitfalls and safe checks for this language.\n\nOpen relevant primary sources before technical claims. Read ../../assets/component-parser-catalog.json\nfor parser IDs/capability states and apply ../powershell-scaffold/references/component-pipeline.md\nbefore executing generated code. Documentation coverage does not imply parser support.\n\nUse this skill only for documentation research within the stated language and\nversion scope. Do not execute examples, install tools, change systems or request\ncredentials as part of this research. Separate documented behavior from observed\nparser support and tests.\n",
+  "languages": [
+    {
+      "language": "bash",
+      "display": "Bash",
+      "formerSkill": "bash-docs",
+      "description": "Use when researching bash syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench.",
+      "scope": "Bash version versus POSIX sh and shell expansion rules.",
+      "defaultPrompt": "Find version-specific primary documentation for bash components.",
+      "notes": "references/bash.md",
+      "notesSha256": "f88ad69a4fa3c0b5b335a1e4ed37d5c65b8a7b049034aec468c3f00148e55648",
+      "icon": "assets/bash.svg",
+      "iconSha256": "8e9b1f859331c8d11571e77b1371c5d7ac7e380abfcd2f31160ed81dc37de403"
+    },
+    {
+      "language": "batch",
+      "display": "Batch",
+      "formerSkill": "batch-docs",
+      "description": "Use when researching batch syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench.",
+      "scope": "Batch file expansion, %% variables, delayed expansion, errorlevel and control flow.",
+      "defaultPrompt": "Find version-specific primary documentation for batch components.",
+      "notes": "references/batch.md",
+      "notesSha256": "8c5077709ec3d1be57657af77a9e7b916cab858563e6534b81d97b497f39f5f4",
+      "icon": "assets/batch.png",
+      "iconSha256": "74eb359d9a73f6d49ffc863f69992339bd42798e8f5917e3bf5856020824638f"
+    },
+    {
+      "language": "cmd",
+      "display": "cmd.exe",
+      "formerSkill": "cmd-docs",
+      "description": "Use when researching cmd syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench.",
+      "scope": "cmd.exe switches, interactive versus batch parsing, quoting and command extensions.",
+      "defaultPrompt": "Find version-specific primary documentation for cmd components.",
+      "notes": "references/cmd.md",
+      "notesSha256": "7120e3f895f259c0dfa72780185c3cfc9826e41083979fb7bc9fffbd61fae071",
+      "icon": "assets/cmd.png",
+      "iconSha256": "74eb359d9a73f6d49ffc863f69992339bd42798e8f5917e3bf5856020824638f"
+    },
+    {
+      "language": "csharp",
+      "display": "C#",
+      "formerSkill": "csharp-docs",
+      "description": "Use when researching csharp syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench.",
+      "scope": "C# language version, SDK, framework and project type.",
+      "defaultPrompt": "Find version-specific primary documentation for csharp components.",
+      "notes": "references/csharp.md",
+      "notesSha256": "20d8b7840fddadbe756740ea0f55fb19a38b74f3a2efd49b3c9c4db603b9509b",
+      "icon": "assets/csharp.svg",
+      "iconSha256": "7093478d0888e22a224b6fa832da6c9ffd14c433de8bd14aab0c1cb50925f3ee"
+    },
+    {
+      "language": "css",
+      "display": "CSS",
+      "formerSkill": "css-docs",
+      "description": "Use when researching css syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench.",
+      "scope": "Module level, browser support and cascade context.",
+      "defaultPrompt": "Find version-specific primary documentation for css components.",
+      "notes": "references/css.md",
+      "notesSha256": "c2bbd365bd860c3cf0d8f8950fae28517c9f2e4d1fe39fc31f6e1b7178d5db5b",
+      "icon": "assets/css.svg",
+      "iconSha256": "c224372643d9f28a5077aa3a84d86ff18a0b6713126b66da69be56c03eacf41f"
+    },
+    {
+      "language": "html",
+      "display": "HTML",
+      "formerSkill": "html-docs",
+      "description": "Use when researching html syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench.",
+      "scope": "HTML parsing versus browser DOM, scripts and application behavior.",
+      "defaultPrompt": "Find version-specific primary documentation for html components.",
+      "notes": "references/html.md",
+      "notesSha256": "d324a2069c967d47dd7dedd7e1f99715a43cebc5d1c5a52aa4b4f7b576faf8c1",
+      "icon": "assets/html.svg",
+      "iconSha256": "f6f044431d3fd25061924f91e1bbb132ef8faca5e2fe6defbf6a3c89b5385023"
+    },
+    {
+      "language": "javascript",
+      "display": "JavaScript",
+      "formerSkill": "javascript-docs",
+      "description": "Use when researching javascript syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench.",
+      "scope": "ECMAScript versus Node/browser runtime and CommonJS versus ESM.",
+      "defaultPrompt": "Find version-specific primary documentation for javascript components.",
+      "notes": "references/javascript.md",
+      "notesSha256": "69f5cf201fe3c33d61895a7d4332e1aefb70810bf8cc8359958e8eed40b2b81e",
+      "icon": "assets/javascript.svg",
+      "iconSha256": "0656ff65fc8eeacda5c78d7f9ffe91ec1eb919db64f56e0b7dcd460af4bbd36c"
+    },
+    {
+      "language": "json",
+      "display": "JSON",
+      "formerSkill": "json-docs",
+      "description": "Use when researching json syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench.",
+      "scope": "Strict JSON syntax versus JSON Schema and application contract.",
+      "defaultPrompt": "Find version-specific primary documentation for json components.",
+      "notes": "references/json.md",
+      "notesSha256": "5fe66418f95e26b233e9f7807a206831ec151721d0b762c51decea4dcfa4ae76",
+      "icon": "assets/json.svg",
+      "iconSha256": "f36df74e684c6142c837c192f99f3d1c399d3dd523ec74ef579b831f5b970867"
+    },
+    {
+      "language": "lua",
+      "display": "Lua",
+      "formerSkill": "lua-docs",
+      "description": "Use when researching lua syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench.",
+      "scope": "Exact Lua runtime, host embedding and game API version.",
+      "defaultPrompt": "Find version-specific primary documentation for lua components.",
+      "notes": "references/lua.md",
+      "notesSha256": "d562884a56e27b6577f61d326f1d71018465aa660637278fd501ad5498b203c2",
+      "icon": "assets/lua.svg",
+      "iconSha256": "7bd82efe74ca5dc3741b8cdcf6c373c96123c638e79c42d0806b15c47e2fccb8"
+    },
+    {
+      "language": "python",
+      "display": "Python",
+      "formerSkill": "python-docs",
+      "description": "Use when researching python syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench.",
+      "scope": "Exact Python minor version, grammar and runtime APIs.",
+      "defaultPrompt": "Find version-specific primary documentation for python components.",
+      "notes": "references/python.md",
+      "notesSha256": "0ba1064db229130b879fce629cfe8a266775e7002b7ae086c027cff6fe6109e0",
+      "icon": "assets/python.svg",
+      "iconSha256": "b27b9351e78afea6d61ac624389e3747ddef92805bc1df1e1eea33c3235e0d7e"
+    },
+    {
+      "language": "typescript",
+      "display": "TypeScript",
+      "formerSkill": "typescript-docs",
+      "description": "Use when researching typescript syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench.",
+      "scope": "Compiler version, tsconfig, declaration and emit behavior.",
+      "defaultPrompt": "Find version-specific primary documentation for typescript components.",
+      "notes": "references/typescript.md",
+      "notesSha256": "a252e9a2a3819a3195db50486b12ea75e4daae7580a8a3b209609fe2d67f5bab",
+      "icon": "assets/typescript.svg",
+      "iconSha256": "c9191199f4049920c2fc19035b8a6664f37f4689fcd9e8434e786097e78863f0"
+    },
+    {
+      "language": "xml",
+      "display": "XML",
+      "formerSkill": "xml-docs",
+      "description": "Use when researching xml syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench.",
+      "scope": "XML version, namespaces, schema or application dialect.",
+      "defaultPrompt": "Find version-specific primary documentation for xml components.",
+      "notes": "references/xml.md",
+      "notesSha256": "e06dec36e13568142e1b274c4ff333a1bdb88c37995baf5940349a6b333d61ba",
+      "icon": "assets/xml.svg",
+      "iconSha256": "0edaba97b87a3eff6153b480c71081db68ad170f54e21de2da0b4b89ff4d1bdf"
+    },
+    {
+      "language": "yaml",
+      "display": "YAML",
+      "formerSkill": "yaml-docs",
+      "description": "Use when researching yaml syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench.",
+      "scope": "YAML version, loader behavior, custom tags and schema.",
+      "defaultPrompt": "Find version-specific primary documentation for yaml components.",
+      "notes": "references/yaml.md",
+      "notesSha256": "5ba6f4b05ab97ef02d13d0883998a68e8b837c6a55d37e788805e3093f630c9b",
+      "icon": "assets/yaml.svg",
+      "iconSha256": "7fecdaa89f0c22424ea16b655c739ab147dc31d4b72a128ea4de2f28ed1d75d3"
+    }
+  ]
+}

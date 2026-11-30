@@ -1,0 +1,6 @@
+interface:
+  display_name: "Language Docs"
+  short_description: "Research language documentation by version"
+  icon_small: "./assets/javascript.svg"
+  icon_large: "./assets/javascript.svg"
+  default_prompt: "Find version-specific primary documentation for this language's components."
