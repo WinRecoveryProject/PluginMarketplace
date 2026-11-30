@@ -101,7 +101,7 @@ Klyngerne er fundet med nøgleord, så én skill kan tælle i flere klynger. Tal
 1. **Studio 0.3.33 → 0.4.0 installeret.** Først når PR'erne er merget: WinRecoveryProject/Zilvereyes-Plugin-Studio#1 og WinRecoveryProject/PluginMarketplace#3.
 2. **Codex-kanalen halter efter Claude-kanalen:** Linter 0.1.6 mod 0.1.7, og OneDrive 1.2.2 mod 1.2.3. Hæv Codex-pakkerne til samme version.
 3. **CodeRabbit er installeret i to versioner:** upstream 1.2.0 og katalogets patchede 1.1.7-wrp.1. Ret katalogets patch ind på 1.2.0, og behold kun én installation.
-4. **codex-security mangler låsepost i `plugin-sources.lock.json`.** Den har 37 kodefiler, men ingen fastlåst kilde og ingen tests. Proveniensen bør låses som for de øvrige pakker.
+4. **codex-security mangler låsepost i `plugin-sources.lock.json`.** Den har 37 kodefiler, men ingen fastlåst kilde og ingen tests. Proveniensen bør låses som for de øvrige pakker. *Løst 2026-11-30:* låst som reviewed upstream-træ fra `openai/plugins` (commit `981b02c`, version 0.1.33, 194 filer). Den lokale kopi er byte-identisk. Det er OpenAIs proprietære kode, så kataloget skriver ikke egne tests til den.
 5. **Fire dubletter er installeret ved siden af Studio:** skillquiver, skill-craft, modern-web-guidance og auto-research. Afinstaller dem, når Studio 0.4.0 er installeret. Det gør du selv. Studio dækker dem.
 6. **Den portede plugin-eval-motor læser `~/.codex`-caches** til sin budget-baseline. Det gør den langsom på maskiner med store caches. Gør scanningen opt-in.
 

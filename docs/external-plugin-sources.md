@@ -155,6 +155,8 @@ Verified against the current `openai/plugins` `main` branch on 2026-10-25:
 
 The directory `plugins/codex-security/` in this repository is retained as a historical comparison source. It is not the package resolved by the marketplace entry.
 
+Locked on 2026-11-30 as a `reviewed-upstream-tree` in `plugin-sources.lock.json`, like `openai-developers`: `openai/plugins` commit `981b02c0c44058b595f3b4180002c3ae3c806d40`, tree `b8b9fdc4be40910966cfa3431ae016607d558be3`, version `0.1.33`, with SHA-256 hashes of all 194 files and their Windows-checkout variants. The historical copy in `plugins/codex-security/` is byte-identical with that tree. `validate-marketplace.mjs` checks that the catalog locator matches the locked repository and path, and that the commit, tree, version and hashes are well-formed. The catalog entry still has no `sha`, so installation follows upstream `main`; the lock records the reviewed tree. The package is OpenAI's proprietary code, so this catalog adds no tests of its own for it.
+
 `plugin-eval` is deliberately not linked as a separate marketplace entry. Its selected behavior is being integrated into the independently named Zilvereyes Plugin Studio, while the archived source remains available for comparison and attribution.
 
 ## Earlier comparisons · 2026-10-25
