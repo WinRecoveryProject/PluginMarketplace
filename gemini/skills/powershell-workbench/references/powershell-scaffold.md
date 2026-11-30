@@ -1,6 +1,6 @@
 # Skill: powershell-scaffold
 
-- Plugin: `powershell-workbench` (0.9.0-beta.8)
+- Plugin: `powershell-workbench` (0.9.0-beta.9)
 - Source: `plugins/powershell-workbench/skills/powershell-scaffold/SKILL.md`
 
 > Use when asked to generate, extract and compose registered PowerShell components and mixed-language artifacts through archive-first lookup, dependency contracts, parser IDs and a mandatory pre-execution checkpoint.

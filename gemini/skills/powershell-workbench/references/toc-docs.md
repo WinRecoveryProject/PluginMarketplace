@@ -1,6 +1,6 @@
 # Skill: toc-docs
 
-- Plugin: `powershell-workbench` (0.9.0-beta.8)
+- Plugin: `powershell-workbench` (0.9.0-beta.9)
 - Source: `plugins/powershell-workbench/skills/toc-docs/SKILL.md`
 
 > Use when researching WoW TOC metadata, addon load ordering and branch/build-specific manifest behavior for Workbench components.

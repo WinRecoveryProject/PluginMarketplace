@@ -214,7 +214,7 @@
 
 ## PowerShell Workbench (`powershell-workbench`)
 
-- Version: `0.9.0-beta.8`
+- Version: `0.9.0-beta.9`
 - Installs from: `plugins/powershell-workbench` (this repository)
 - Exported from: `plugins/powershell-workbench`
 - Gemini skill folder: `gemini/skills/powershell-workbench/` (code files in `gemini/skills/powershell-workbench-source/`)

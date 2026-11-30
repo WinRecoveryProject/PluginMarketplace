@@ -1,6 +1,6 @@
 # Skill: sql-docs
 
-- Plugin: `powershell-workbench` (0.9.0-beta.8)
+- Plugin: `powershell-workbench` (0.9.0-beta.9)
 - Source: `plugins/powershell-workbench/skills/sql-docs/SKILL.md`
 
 > Use when researching sql syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench.

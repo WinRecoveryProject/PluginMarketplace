@@ -1,6 +1,6 @@
 # Skill: language-docs
 
-- Plugin: `powershell-workbench` (0.9.0-beta.8)
+- Plugin: `powershell-workbench` (0.9.0-beta.9)
 - Source: `plugins/powershell-workbench/skills/language-docs/SKILL.md`
 
 > Use when researching Bash, Batch, cmd.exe, C#, CSS, HTML, JavaScript, JSON, Lua, Python, TypeScript, XML or YAML syntax, runtime, parser and component-contract documentation with explicit version scope inside PowerShell Workbench.
