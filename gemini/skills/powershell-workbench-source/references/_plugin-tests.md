@@ -1069,6 +1069,110 @@ if($portability -match 'A future portal' -or $portability -notmatch 'Show-PowerS
 'PowerShell Workbench documentation contracts passed.'
 ```
 
+## File: `Tests/Test-EnvironmentContracts.ps1`
+
+```powershell
+[CmdletBinding()]
+param()
+Set-StrictMode -Version 2.0
+$ErrorActionPreference = 'Stop'
+$pluginRoot = Split-Path -Parent $PSScriptRoot
+$environment = Join-Path $pluginRoot 'scripts\Get-PowerShellWorkbenchEnvironment.ps1'
+$utf8Helper = Join-Path $pluginRoot 'scripts\Private\Write-PowerShellWorkbenchUtf8NoBom.ps1'
+function Assert-True { param([bool]$Condition, [string]$Message) if (-not $Condition) { throw $Message } }
+
+# The environment report is read-only: it never changes PATH, files or processes.
+$tokens = $null; $errors = $null; $null = [Management.Automation.Language.Parser]::ParseFile($environment, [ref]$tokens, [ref]$errors)
+Assert-True -Condition ($errors.Count -eq 0) -Message 'Environment report has parser errors.'
+$sourceText = Get-Content -LiteralPath $environment -Raw
+foreach ($forbidden in @('SetEnvironmentVariable', 'setx', 'Set-Content', 'Add-Content', 'Out-File', 'Remove-Item', 'New-Item', 'Start-Process', 'Invoke-WebRequest')) {
+    Assert-True -Condition ($sourceText -notmatch [regex]::Escape($forbidden)) -Message "Environment report contains forbidden operation $forbidden."
+}
+$pathBefore = $env:Path
+$report = & $environment
+Assert-True -Condition ($env:Path -ceq $pathBefore) -Message 'Environment report changed PATH.'
+Assert-True -Condition ($report.SchemaVersion -eq '1.0') -Message 'Environment report schema changed.'
+Assert-True -Condition ($report.PowerShellEdition -eq $PSVersionTable.PSEdition -and $report.PowerShellVersion -eq $PSVersionTable.PSVersion.ToString()) -Message 'Environment report misstated the PowerShell edition or version.'
+Assert-True -Condition ($report.ProcessArchitecture -in @('x64', 'x86')) -Message 'Environment report has an unknown architecture.'
+$expectedTools = @('powershell', 'pwsh', 'git', 'gh', 'node', 'npm', 'codex', 'docker', 'winget')
+Assert-True -Condition ((@($report.Tools | ForEach-Object Name) -join ',') -eq ($expectedTools -join ',')) -Message 'Environment report tool list changed.'
+foreach ($tool in $report.Tools) {
+    if ($tool.Available) { Assert-True -Condition ([bool]$tool.Path -and $tool.Kind -ne 'Missing') -Message "$($tool.Name) is available without a path." }
+    else { Assert-True -Condition ($null -eq $tool.Path -and $tool.Kind -eq 'Missing') -Message "$($tool.Name) is missing but has a path." }
+}
+Assert-True -Condition (@($report.Guidance).Count -eq 3) -Message 'Environment report guidance changed.'
+$json = (& $environment -AsJson) | Out-String | ConvertFrom-Json
+Assert-True -Condition ($json.SchemaVersion -eq '1.0' -and @($json.Tools).Count -eq $expectedTools.Count) -Message 'Environment report -AsJson is not equivalent.'
+
+# Generated files are written as UTF-8 without a byte-order mark and round-trip exactly.
+. $utf8Helper
+$target = Join-Path ([IO.Path]::GetTempPath()) ('pswb-utf8-' + [guid]::NewGuid().ToString('N').Substring(0, 8) + '.txt')
+try {
+    $text = "Æble, øl og å`nline two"
+    Write-PowerShellWorkbenchUtf8NoBom -Path $target -Content $text
+    $bytes = [IO.File]::ReadAllBytes($target)
+    Assert-True -Condition (-not ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF)) -Message 'UTF-8 helper wrote a byte-order mark.'
+    Assert-True -Condition ((New-Object Text.UTF8Encoding($false, $true)).GetString($bytes) -ceq $text) -Message 'UTF-8 helper did not round-trip the content.'
+} finally { if (Test-Path -LiteralPath $target) { [IO.File]::Delete($target) } }
+'PowerShell Workbench environment contracts passed.'
+```
+
+## File: `Tests/Test-GeneratedComponentContracts.ps1`
+
+```powershell
+[CmdletBinding()]
+param()
+Set-StrictMode -Version 2.0
+$ErrorActionPreference = 'Stop'
+$pluginRoot = Split-Path -Parent $PSScriptRoot
+$register = Join-Path $pluginRoot 'scripts\Register-PowerShellWorkbenchGeneratedComponent.ps1'
+$invoke = Join-Path $pluginRoot 'scripts\Invoke-PowerShellWorkbenchComponent.ps1'
+$tempRoot = Join-Path ([IO.Path]::GetTempPath()) ('pswb-comp-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+function Assert-True { param([bool]$Condition, [string]$Message) if (-not $Condition) { throw $Message } }
+function Assert-Throws { param([scriptblock]$Script, [string]$Pattern, [string]$Message) try { $null = & $Script; $thrown = $null } catch { $thrown = $_.Exception.Message }; if (-not $thrown -or ($Pattern -and $thrown -notmatch $Pattern)) { throw "$Message ($thrown)" } }
+
+foreach ($script in @($register, $invoke)) {
+    $tokens = $null; $errors = $null; $null = [Management.Automation.Language.Parser]::ParseFile($script, [ref]$tokens, [ref]$errors)
+    Assert-True -Condition ($errors.Count -eq 0) -Message "$script has parser errors."
+    # The wrappers pass argument arrays to the worker and never run generated code or shell strings.
+    $text = Get-Content -LiteralPath $script -Raw
+    foreach ($forbidden in @('Invoke-Expression', 'iex ', 'Start-Process', 'cmd /c', 'powershell -Command')) {
+        Assert-True -Condition ($text -notmatch [regex]::Escape($forbidden)) -Message "$script contains forbidden invocation $forbidden."
+    }
+}
+
+$python = @('python', 'python3', 'py') | Where-Object { Get-Command -Name $_ -CommandType Application -ErrorAction SilentlyContinue } | Select-Object -First 1
+if (-not $python) { 'PowerShell Workbench generated component contracts skipped: Python is not available.'; return }
+
+try {
+    $null = New-Item -ItemType Directory -Path $tempRoot
+    $archive = Join-Path $tempRoot 'archive'
+    $source = Join-Path $tempRoot 'Get-Number.ps1'
+    [IO.File]::WriteAllText($source, "function Get-Number { 42 }`n")
+
+    $record = & $register -SourcePath $source -ArchivePath $archive -Purpose 'Return a number' -Kind function -PythonExecutable $python
+    Assert-True -Condition ($record.componentId -match '^[0-9a-f-]{36}$' -and $record.version -eq '1.0.0') -Message 'Registration did not return a component id and version.'
+    Assert-True -Condition ($record.language -eq 'powershell' -and $record.kind -eq 'function') -Message 'Registration lost the language or kind.'
+    Assert-True -Condition ($record.contract.reviewed -eq $false -and @($record.contract.unresolved).Count -ge 1) -Message 'A generated component must register as unreviewed with an unresolved contract.'
+    Assert-True -Condition (Test-Path -LiteralPath $archive -PathType Container) -Message 'Registration did not create the archive.'
+
+    Assert-Throws -Script { & $register -SourcePath $source -ArchivePath $archive -Purpose ' ' -PythonExecutable $python } -Pattern 'not cleared for execution' -Message 'A blank purpose did not fail closed.'
+    Assert-Throws -Script { & $register -SourcePath (Join-Path $tempRoot 'missing.ps1') -ArchivePath $archive -Purpose 'Missing' -PythonExecutable $python } -Pattern 'not cleared for execution' -Message 'A missing source did not fail closed.'
+    Assert-Throws -Script { & $register -SourcePath $source -ArchivePath $archive -Purpose 'x' -PythonExecutable 'pswb-no-such-python' } -Message 'An unknown Python executable did not fail.'
+
+    $pySource = Join-Path $tempRoot 'ok.py'
+    [IO.File]::WriteAllText($pySource, "value = 1`n")
+    $parsed = (& $invoke -Action parse -ArgumentList @('--source', $pySource, '--language', 'python') -PythonExecutable $python) -join "`n" | ConvertFrom-Json
+    Assert-True -Condition ($parsed.state -eq 'PASSED' -and $parsed.sourceExecutionPerformed -eq $false -and $parsed.scope -eq 'syntax-only') -Message 'Parse did not report a syntax-only, non-executing pass.'
+
+    Assert-Throws -Script { & $invoke -Action execute -ArgumentList @('x') -PythonExecutable $python } -Message 'An action outside parse/search/register/gate was accepted.'
+    Assert-Throws -Script { & $invoke -Action gate -ArgumentList @('--archive', $archive, '--component-id', ([guid]::NewGuid().ToString()), '--version', '1.0.0', '--source', $source) -PythonExecutable $python } -Pattern 'failed with exit code' -Message 'A gate on an unknown component did not fail closed.'
+} finally {
+    if (Test-Path -LiteralPath $tempRoot) { Remove-Item -LiteralPath $tempRoot -Recurse -Force }
+}
+'PowerShell Workbench generated component contracts passed.'
+```
+
 ## File: `Tests/Test-GovernanceContracts.ps1`
 
 ```powershell
@@ -1769,6 +1873,83 @@ try{
     $profileDrift=& $assessmentScript -ProfilePath $profilePath -AssessmentPath $assessmentPath
     if($profileDrift.IsValid -or $profileDrift.FailedGates -notcontains 'ProfileHash'){throw 'Assessment 1.1 did not fail closed on profile hash drift.'}
 }finally{Remove-Item -LiteralPath $tempRoot -Recurse -Force -ErrorAction SilentlyContinue}
+```
+
+## File: `Tests/Test-ProjectInventoryContracts.ps1`
+
+```powershell
+[CmdletBinding()]
+param()
+Set-StrictMode -Version 2.0
+$ErrorActionPreference = 'Stop'
+$pluginRoot = Split-Path -Parent $PSScriptRoot
+$inventory = Join-Path $pluginRoot 'scripts\Get-PowerShellWorkbenchProjectInventory.ps1'
+$tempRoot = Join-Path ([IO.Path]::GetTempPath()) ('pswb-inv-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+function Assert-True { param([bool]$Condition, [string]$Message) if (-not $Condition) { throw $Message } }
+function New-File { param([string]$Relative, [string]$Text = 'x') $path = Join-Path $tempRoot $Relative; $null = New-Item -ItemType Directory -Force -Path (Split-Path -Parent $path); [IO.File]::WriteAllText($path, $Text) }
+# Files are compared by size and write time; directories only by name, because NTFS updates a directory's
+# timestamp lazily after its children were just created, which is not a write by the inventory.
+function Get-TreeState {
+    @(Get-ChildItem -LiteralPath $tempRoot -Recurse -Force | Sort-Object FullName | ForEach-Object {
+        if ($_.PSIsContainer) { '{0}|dir' -f $_.FullName } else { '{0}|{1}|{2}' -f $_.FullName, $_.Length, $_.LastWriteTimeUtc.Ticks }
+    }) -join "`n"
+}
+
+$tokens = $null; $errors = $null; $null = [Management.Automation.Language.Parser]::ParseFile($inventory, [ref]$tokens, [ref]$errors)
+Assert-True -Condition ($errors.Count -eq 0) -Message 'Project inventory has parser errors.'
+$sourceText = Get-Content -LiteralPath $inventory -Raw
+foreach ($forbidden in @('Set-Content', 'Add-Content', 'Out-File', 'Remove-Item', 'New-Item', 'Start-Process', 'Invoke-WebRequest', 'Invoke-RestMethod')) {
+    Assert-True -Condition ($sourceText -notmatch [regex]::Escape($forbidden)) -Message "Project inventory contains forbidden operation $forbidden."
+}
+try {
+    New-File 'tool.ps1'
+    New-File 'module.psm1'
+    New-File 'svc\app.py'
+    New-File 'web\package.json' '{}'
+    New-File 'README.md' '# Fixture'
+    New-File 'a\b\c\deep.csproj' '<Project />'
+    # Technologies that exist only inside excluded folders must not be reported.
+    New-File 'node_modules\only.lua'
+    New-File '.git\only.blp'
+    New-File 'bin\only.cpp'
+
+    $before = Get-TreeState
+    $shallow = @(& $inventory -Root $tempRoot -Depth 1)
+    Assert-True -Condition ($shallow.Count -eq 1 -and $shallow[0].Exists) -Message 'Inventory did not report the fixture root.'
+    $tech = @($shallow[0].Technologies)
+    foreach ($expected in @('PowerShell', 'Python', 'Node', 'DataFormats', 'Documentation')) {
+        Assert-True -Condition ($tech -contains $expected) -Message "Inventory missed $expected."
+    }
+    foreach ($absent in @('Lua/WoWAddon', 'GameData', 'Native', '.NET')) {
+        Assert-True -Condition ($tech -notcontains $absent) -Message "Inventory reported $absent from an excluded folder or beyond the depth limit."
+    }
+    $signals = @($shallow[0].Signals)
+    Assert-True -Condition ($signals -contains 'README.md' -and $signals -contains 'module.psm1') -Message 'Inventory signals are missing or not root-relative.'
+    Assert-True -Condition (-not @($signals | Where-Object { $_ -match '^(?:[A-Za-z]:|\\)' }).Count) -Message 'Inventory signals leaked absolute paths.'
+
+    $deep = @(& $inventory -Root $tempRoot -Depth 3)
+    Assert-True -Condition (@($deep[0].Technologies) -contains '.NET') -Message 'Inventory did not honor a deeper -Depth.'
+
+    $missing = @(& $inventory -Root (Join-Path $tempRoot 'does-not-exist'))
+    Assert-True -Condition ($missing.Count -eq 1 -and -not $missing[0].Exists -and $missing[0].Error -eq 'Directory not found') -Message 'A missing root did not report Exists=false.'
+
+    $json = (& $inventory -Root $tempRoot -Depth 1 -AsJson) | Out-String | ConvertFrom-Json
+    Assert-True -Condition (@($json)[0].Exists -eq $true) -Message 'Inventory -AsJson did not produce parseable JSON.'
+
+    # Registry mode keeps only absolute project paths and profile scopes.
+    $registryPath = Join-Path ([IO.Path]::GetTempPath()) ('pswb-inv-reg-' + [guid]::NewGuid().ToString('N').Substring(0, 8) + '.json')
+    try {
+        $registry = [ordered]@{ projects = @(@{ path = $tempRoot }, @{ path = 'relative\project' }); profiles = @(@{ scope = $tempRoot }) }
+        [IO.File]::WriteAllText($registryPath, ($registry | ConvertTo-Json -Depth 5))
+        $fromRegistry = @(& $inventory -RegistryPath $registryPath -Depth 1)
+        Assert-True -Condition ($fromRegistry.Count -eq 1 -and $fromRegistry[0].Exists) -Message 'Registry mode did not keep exactly the one unique absolute root.'
+    } finally { if (Test-Path -LiteralPath $registryPath) { [IO.File]::Delete($registryPath) } }
+
+    Assert-True -Condition ((Get-TreeState) -ceq $before) -Message 'Inventory changed the scanned tree.'
+} finally {
+    if (Test-Path -LiteralPath $tempRoot) { Remove-Item -LiteralPath $tempRoot -Recurse -Force }
+}
+'PowerShell Workbench project inventory contracts passed.'
 ```
 
 ## File: `Tests/Test-ProjectPortalContracts.ps1`

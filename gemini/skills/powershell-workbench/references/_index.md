@@ -397,6 +397,8 @@ Every file and skill folder of `plugins/powershell-workbench` and where its cont
 | `Tests/Test-DoctorContracts.ps1` | companion `powershell-workbench-source`: `references/_plugin-tests.md#file-teststest-doctorcontractsps1` |
 | `Tests/Test-DocumentationCatalogContracts.ps1` | companion `powershell-workbench-source`: `references/_plugin-tests.md#file-teststest-documentationcatalogcontractsps1` |
 | `Tests/Test-DocumentationContracts.ps1` | companion `powershell-workbench-source`: `references/_plugin-tests.md#file-teststest-documentationcontractsps1` |
+| `Tests/Test-EnvironmentContracts.ps1` | companion `powershell-workbench-source`: `references/_plugin-tests.md#file-teststest-environmentcontractsps1` |
+| `Tests/Test-GeneratedComponentContracts.ps1` | companion `powershell-workbench-source`: `references/_plugin-tests.md#file-teststest-generatedcomponentcontractsps1` |
 | `Tests/Test-GovernanceContracts.ps1` | companion `powershell-workbench-source`: `references/_plugin-tests.md#file-teststest-governancecontractsps1` |
 | `Tests/Test-HandoffContracts.ps1` | companion `powershell-workbench-source`: `references/_plugin-tests.md#file-teststest-handoffcontractsps1` |
 | `Tests/Test-HealthContracts.ps1` | companion `powershell-workbench-source`: `references/_plugin-tests.md#file-teststest-healthcontractsps1` |
@@ -407,6 +409,7 @@ Every file and skill folder of `plugins/powershell-workbench` and where its cont
 | `Tests/Test-PatchContracts.ps1` | companion `powershell-workbench-source`: `references/_plugin-tests.md#file-teststest-patchcontractsps1` |
 | `Tests/Test-PortableMarketplaceContracts.ps1` | companion `powershell-workbench-source`: `references/_plugin-tests.md#file-teststest-portablemarketplacecontractsps1` |
 | `Tests/Test-ProjectAssessmentContracts.ps1` | companion `powershell-workbench-source`: `references/_plugin-tests.md#file-teststest-projectassessmentcontractsps1` |
+| `Tests/Test-ProjectInventoryContracts.ps1` | companion `powershell-workbench-source`: `references/_plugin-tests.md#file-teststest-projectinventorycontractsps1` |
 | `Tests/Test-ProjectPortalContracts.ps1` | companion `powershell-workbench-source`: `references/_plugin-tests.md#file-teststest-projectportalcontractsps1` |
 | `Tests/Test-ProjectProfileContracts.ps1` | companion `powershell-workbench-source`: `references/_plugin-tests.md#file-teststest-projectprofilecontractsps1` |
 | `Tests/Test-ReadOnlyToolContracts.ps1` | companion `powershell-workbench-source`: `references/_plugin-tests.md#file-teststest-readonlytoolcontractsps1` |
