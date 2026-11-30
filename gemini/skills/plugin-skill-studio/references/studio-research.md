@@ -1,6 +1,6 @@
 # Skill: studio-research
 
-- Plugin: `plugin-skill-studio` (0.12.0)
+- Plugin: `plugin-skill-studio` (0.12.1)
 - Source: `plugins/plugin-skill-studio/skills/studio-research/SKILL.md`
 
 > Use when a technical question must be investigated against high-trust primary sources and captured as a cited markdown note: gathering API facts, reading documentation, verifying library capabilities or delegating reading legwork (even if the user says "look into this library"); or when comparisons, experiments, benchmarks, investigations, or external library, SDK, CLI and API facts need source-bound research with version-matched documentation and independent verification. Do NOT use for writing production feature code.

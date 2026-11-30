@@ -1,6 +1,6 @@
 # Skill: studio-handoff
 
-- Plugin: `plugin-skill-studio` (0.12.0)
+- Plugin: `plugin-skill-studio` (0.12.1)
 - Source: `plugins/plugin-skill-studio/skills/studio-handoff/SKILL.md`
 
 > Use when ending a session, transferring work to another agent, switching workspaces or preparing a resume point, so current context, decisions, evidence and next actions must be compacted into a portable markdown handoff for a fresh session (even if the user just says "save progress"); or when development was interrupted and must resume from repository evidence, or the user requests an evidence-based session handoff with a precise next step. Do NOT use for committing code to git or creating branch PRs, or for automatic compaction-lifecycle transfers to a new thread (the Zilvereyes Context Handoff plugin owns those).

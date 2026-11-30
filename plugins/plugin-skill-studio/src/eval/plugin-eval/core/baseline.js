@@ -97,12 +97,27 @@ async function collectPluginSamples(pluginRoot) {
   return samples;
 }
 
-export async function loadBudgetBaseline() {
-  if (cachedBaseline) {
-    return cachedBaseline;
+// Scanning the user's Codex caches is opt-in: it is slow on large caches and reads outside the target.
+// Opt in with { localCaches: true } (CLI --local-baseline) or PLUGIN_EVAL_LOCAL_BASELINE=1.
+export function localBaselineRequested(options = {}) {
+  return options.localCaches === true || process.env.PLUGIN_EVAL_LOCAL_BASELINE === "1";
+}
+
+export async function loadBudgetBaseline(options = {}) {
+  if (!localBaselineRequested(options)) {
+    return {
+      skill: DEFAULT_BASELINE.skill,
+      plugin: DEFAULT_BASELINE.plugin,
+      directory: DEFAULT_BASELINE.directory,
+      evidence: { source: "built-in", skillSamples: 0, pluginSamples: 0, sourceRoots: [] },
+    };
   }
 
-  const home = os.homedir();
+  const home = options.home || os.homedir();
+  if (cachedBaseline?.home === home) {
+    return cachedBaseline.value;
+  }
+
   const skillRoot = path.join(home, ".codex", "skills");
   const curatedPluginRoot = path.join(home, ".codex", "plugins", "cache", "openai-curated");
   const tempPluginRoot = path.join(home, ".codex", ".tmp", "plugins", "plugins");
@@ -113,11 +128,12 @@ export async function loadBudgetBaseline() {
     ...(await collectPluginSamples(tempPluginRoot)),
   ];
 
-  cachedBaseline = {
+  const value = {
     skill: summarizeSamples(skillSamples) || DEFAULT_BASELINE.skill,
     plugin: summarizeSamples(pluginSamples) || DEFAULT_BASELINE.plugin,
     directory: DEFAULT_BASELINE.directory,
     evidence: {
+      source: "local-codex-caches",
       skillSamples: skillSamples.length,
       pluginSamples: pluginSamples.length,
       sourceRoots: [
@@ -128,5 +144,6 @@ export async function loadBudgetBaseline() {
     },
   };
 
-  return cachedBaseline;
+  cachedBaseline = { home, value };
+  return value;
 }

@@ -1,6 +1,6 @@
 # Skill: design-ui
 
-- Plugin: `plugin-skill-studio` (0.12.0)
+- Plugin: `plugin-skill-studio` (0.12.1)
 - Source: `plugins/plugin-skill-studio/skills/design-ui/SKILL.md`
 
 > Builds accessible interfaces and verifies renders. Use when creating or redesigning a page, dashboard, or static HTML file.

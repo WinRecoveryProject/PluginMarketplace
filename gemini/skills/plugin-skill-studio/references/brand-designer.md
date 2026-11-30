@@ -1,6 +1,6 @@
 # Skill: brand-designer
 
-- Plugin: `plugin-skill-studio` (0.12.0)
+- Plugin: `plugin-skill-studio` (0.12.1)
 - Source: `plugins/plugin-skill-studio/skills/brand-designer/SKILL.md`
 
 > Use when a ChatGPT/Codex Plugin needs a production-ready visual identity and SVG logo system that clearly expresses the Plugin's job across light and dark surfaces.

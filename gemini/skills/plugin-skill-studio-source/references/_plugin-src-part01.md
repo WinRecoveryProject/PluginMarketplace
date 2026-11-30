@@ -1113,9 +1113,12 @@ Start here:
   plugin-eval start <path> [--request "<chat request>"] [--goal evaluate|budget|measure|benchmark|next] [--format json|markdown|html] [--output <file>]
 
 Core workflows:
-  plugin-eval analyze <path> [--format json|markdown|html] [--output <file>] [--metric-pack <manifest.json>] [--observed-usage <file>] [--brief-out <file>]
-  plugin-eval explain-budget <path> [--format json|markdown] [--output <file>]
-  plugin-eval measurement-plan <path> [--format json|markdown] [--observed-usage <file>] [--output <file>]
+  plugin-eval analyze <path> [--format json|markdown|html] [--output <file>] [--metric-pack <manifest.json>] [--observed-usage <file>] [--brief-out <file>] [--local-baseline]
+  plugin-eval explain-budget <path> [--format json|markdown] [--output <file>] [--local-baseline]
+  plugin-eval measurement-plan <path> [--format json|markdown] [--observed-usage <file>] [--output <file>] [--local-baseline]
+
+  Budget bands use built-in defaults. --local-baseline (or PLUGIN_EVAL_LOCAL_BASELINE=1) also scans
+  the local Codex skill and plugin caches under ~/.codex, which can be slow on large caches.
   plugin-eval init-benchmark <path> [--output <benchmark.json>] [--model <model>] [--format json|markdown]
   plugin-eval benchmark <path> --config <benchmark.json> --config-sha256 <reviewed-digest> [--usage-out <usage.jsonl>] [--result-out <result.json>] [--model <model>] [--format json|markdown|html] [--output <file>]
 
@@ -1150,6 +1153,7 @@ function parseOptions(argv) {
     goal: null,
     request: null,
     dryRun: false,
+    localBaseline: false,
     briefOut: null,
   };
 
@@ -1188,6 +1192,8 @@ function parseOptions(argv) {
     } else if (arg === "--request") {
       options.request = argv[index + 1];
       index += 1;
+    } else if (arg === "--local-baseline") {
+      options.localBaseline = true;
     } else if (arg === "--dry-run") {
       options.dryRun = true;
     } else if (arg === "--brief-out") {
@@ -1232,6 +1238,7 @@ export async function runCli(argv) {
     const result = await analyzePath(positional[0], {
       metricPackManifests: options.metricPackManifests,
       observedUsagePaths: options.observedUsagePaths,
+      localBaseline: options.localBaseline,
     });
     if (options.briefOut) {
       await writeText(path.resolve(options.briefOut), `${JSON.stringify(result.improvementBrief, null, 2)}\n`);
@@ -1275,7 +1282,7 @@ export async function runCli(argv) {
     if (positional.length < 1) {
       throw new Error("Missing target path.\n\n" + usage());
     }
-    const payload = await explainBudget(positional[0]);
+    const payload = await explainBudget(positional[0], { localBaseline: options.localBaseline });
     await emit(payload, options.format, options.output);
     return;
   }
@@ -1286,6 +1293,7 @@ export async function runCli(argv) {
     }
     const payload = await recommendMeasures(positional[0], {
       observedUsagePaths: options.observedUsagePaths,
+      localBaseline: options.localBaseline,
     });
     await emit(payload, options.format, options.output);
     return;
@@ -1373,10 +1381,12 @@ function addBudgetFindings(result, budgets, baselineEvidence) {
           category: "budget",
           severity: bucket.band === "excessive" ? "error" : "warning",
           status: bucket.band === "excessive" ? "fail" : "warn",
-          message: `${bucketName} is ${bucket.band} relative to the current Codex baseline.`,
+          message: `${bucketName} is ${bucket.band} relative to the ${baselineEvidence.source === "local-codex-caches" ? "local Codex" : "built-in"} baseline.`,
           evidence: [
             `Value: ${bucket.value} tokens`,
-            `Baseline samples: skills=${baselineEvidence.skillSamples}, plugins=${baselineEvidence.pluginSamples}`,
+            baselineEvidence.source === "local-codex-caches"
+              ? `Baseline samples: skills=${baselineEvidence.skillSamples}, plugins=${baselineEvidence.pluginSamples}`
+              : "Baseline: built-in defaults (local Codex caches not scanned; use --local-baseline to compare against them)",
           ],
           remediation: ["Reduce repeated instruction text and move detail into deferred supporting files."],
         }),
@@ -1441,7 +1451,7 @@ export async function analyzePath(targetPath, options = {}) {
     );
   }
 
-  const baseline = await loadBudgetBaseline();
+  const baseline = await loadBudgetBaseline(baselineOptions(options));
   const rawBudget = await computeBudgetProfile(target);
   addBudgetFindings(result, applyBudgetBands(rawBudget, baseline), baseline.evidence);
 
@@ -1469,9 +1479,14 @@ export async function analyzePath(targetPath, options = {}) {
   return result;
 }
 
-export async function explainBudget(targetPath) {
+// localBaseline opts in to scanning the user's Codex caches; baselineHome is a test seam for that home.
+function baselineOptions(options = {}) {
+  return { localCaches: options.localBaseline === true, home: options.baselineHome };
+}
+
+export async function explainBudget(targetPath, options = {}) {
   const target = await resolveTarget(targetPath);
-  const baseline = await loadBudgetBaseline();
+  const baseline = await loadBudgetBaseline(baselineOptions(options));
   const rawBudget = await computeBudgetProfile(target);
   const payload = {
     kind: "budget-explanation",
@@ -1602,12 +1617,27 @@ async function collectPluginSamples(pluginRoot) {
   return samples;
 }
 
-export async function loadBudgetBaseline() {
-  if (cachedBaseline) {
-    return cachedBaseline;
+// Scanning the user's Codex caches is opt-in: it is slow on large caches and reads outside the target.
+// Opt in with { localCaches: true } (CLI --local-baseline) or PLUGIN_EVAL_LOCAL_BASELINE=1.
+export function localBaselineRequested(options = {}) {
+  return options.localCaches === true || process.env.PLUGIN_EVAL_LOCAL_BASELINE === "1";
+}
+
+export async function loadBudgetBaseline(options = {}) {
+  if (!localBaselineRequested(options)) {
+    return {
+      skill: DEFAULT_BASELINE.skill,
+      plugin: DEFAULT_BASELINE.plugin,
+      directory: DEFAULT_BASELINE.directory,
+      evidence: { source: "built-in", skillSamples: 0, pluginSamples: 0, sourceRoots: [] },
+    };
   }
 
-  const home = os.homedir();
+  const home = options.home || os.homedir();
+  if (cachedBaseline?.home === home) {
+    return cachedBaseline.value;
+  }
+
   const skillRoot = path.join(home, ".codex", "skills");
   const curatedPluginRoot = path.join(home, ".codex", "plugins", "cache", "openai-curated");
   const tempPluginRoot = path.join(home, ".codex", ".tmp", "plugins", "plugins");
@@ -1618,11 +1648,12 @@ export async function loadBudgetBaseline() {
     ...(await collectPluginSamples(tempPluginRoot)),
   ];
 
-  cachedBaseline = {
+  const value = {
     skill: summarizeSamples(skillSamples) || DEFAULT_BASELINE.skill,
     plugin: summarizeSamples(pluginSamples) || DEFAULT_BASELINE.plugin,
     directory: DEFAULT_BASELINE.directory,
     evidence: {
+      source: "local-codex-caches",
       skillSamples: skillSamples.length,
       pluginSamples: pluginSamples.length,
       sourceRoots: [
@@ -1633,7 +1664,8 @@ export async function loadBudgetBaseline() {
     },
   };
 
-  return cachedBaseline;
+  cachedBaseline = { home, value };
+  return value;
 }
 ```
 

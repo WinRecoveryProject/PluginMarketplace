@@ -1,6 +1,6 @@
 # Skill: modern-web
 
-- Plugin: `plugin-skill-studio` (0.12.0)
+- Plugin: `plugin-skill-studio` (0.12.1)
 - Source: `plugins/plugin-skill-studio/skills/modern-web/SKILL.md`
 
 > Use when building or reviewing Studio HTML reports, responsive tables, accessibility, CSS or client-side browser behavior.

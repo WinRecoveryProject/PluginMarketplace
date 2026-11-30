@@ -155,7 +155,7 @@
 
 ## Plugin-Skill-Studio (`plugin-skill-studio`)
 
-- Version: `0.12.0`
+- Version: `0.12.1`
 - Installs from: `plugins/plugin-skill-studio` (this repository)
 - Exported from: `plugins/plugin-skill-studio`
 - Gemini skill folder: `gemini/skills/plugin-skill-studio/` (code files in `gemini/skills/plugin-skill-studio-source/`)
