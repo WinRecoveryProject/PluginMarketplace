@@ -29,7 +29,7 @@ Source: `plugins/onedrive`. Files outside the `skills/*` folders, embedded as te
     "brandColorDark": "#4CC2FF"
   },
   "name": "onedrive",
-  "version": "1.2.2",
+  "version": "1.2.4",
   "skills": "./skills",
   "onboardingSkill": "./skills/onedrive-setup/SKILL.md",
   "license": "MIT"

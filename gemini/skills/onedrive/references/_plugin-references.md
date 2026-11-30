@@ -84,7 +84,7 @@ that would recreate a second OAuth client and a second sign-in route.
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "onedrive",
-  "version": "1.2.2",
+  "version": "1.2.4",
   "description": "OneDrive files through the existing registered App and its hosted CloudStorage Portal MCP connection.",
   "author": {
     "name": "Zilvereyes",

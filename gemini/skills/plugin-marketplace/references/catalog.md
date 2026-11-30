@@ -144,7 +144,7 @@
 
 ## OneDrive (`onedrive`)
 
-- Version: `1.2.2`
+- Version: `1.2.4`
 - Installs from: `plugins/onedrive` (this repository)
 - Exported from: `plugins/onedrive`
 - Gemini skill folder: `gemini/skills/onedrive/`

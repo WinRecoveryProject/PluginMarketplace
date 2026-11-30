@@ -3313,17 +3313,19 @@
     },
     "onedrive": {
       "repository": "https://github.com/WinRecoveryProject/PluginMarketplace",
-      "commit": "5203d18759845baac3ded54bb63ccad0c3d106fd",
+      "commit": "8bb0842dddff846e22762924314114c59829f372",
       "sourceSubdir": "plugins/onedrive",
-      "version": "1.2.3",
+      "version": "1.2.4",
       "files": {
-        ".claude-plugin/plugin.json": "b6304d5eb75eb40a5e9528d117f50c3b1fa68cec350ab0ba42ac3f6e510e9ad2",
+        ".claude-plugin/plugin.json": "d0bf02ecfa17783974b183794c4c245bbe1878b56cbcd305cdcb2eb0cfcceb76",
         ".mcp.json": "071db649e939c9198d938d6c929f012c4bcdc26bc5871de5c15ae72591034348",
+        "README.md": "0e7d0c2237c169d45fd185a7ba9d2be740976df421c219f3d6b4166ceaf79c29",
         "assets/icon.png": "315b1b8bfa887d98b2d3da5d5c54a262348ea7f3118d2e93357fc1b52dbd4394",
-        "README.md": "6ab4841db2fe75a45c10b92738f9db3d0cd70227f41c3ba416af6374b7240036",
-        "skills/onedrive/SKILL.md": "31e37f7a9667a319f2ee0db530206c59e1ed7b1e9b800a9719a57264cc550412"
+        "skills/onedrive-setup/SKILL.md": "9d3ef81ac3ea41a0d582152ea2c7bb649781963ac31987d71127776f0b000ca0",
+        "skills/onedrive/SKILL.md": "dfb3a9b5380d0f5580a935da1ba1236e0456738a4461c962bc89d2dfac2e598b",
+        "skills/onedrive/scripts/resolve-onedrive-child.mjs": "dda57aed33557d1246da1dc05a31c8769de4b6c74af0521dfe4e863e5543bd0c"
       },
-      "upstreamVersion": "1.2.2"
+      "upstreamVersion": "1.2.4"
     },
     "winrecoveryproject-linter": {
       "commit": "e8cb573f27ff2f99c9b99c78a6a4e51f77339602",

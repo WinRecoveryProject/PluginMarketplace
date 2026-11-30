@@ -20,7 +20,7 @@ Source: `plugins/onedrive`. Files outside the `skills/*` folders, embedded as te
 {
   "sourceArchive": "OneDrive_unified_v1.1.5.zip",
   "sha256": "1e72b800989c636eb1c0ead9eb9f049a5b77962249490a5cd73e3570a3c9e163",
-  "version": "1.2.2",
+  "version": "1.2.4",
   "canonicalMcp": "https://cloudstorage-onedrive-mcp.vercel.app/mcp",
   "appBinding": "asdk_app_6ae8b541a3d08191ae893ea0925a2fe5",
   "personalAccountAppAccess": "CONNECTED_PRIMARY_ACCOUNT_UI_VERIFIED",
@@ -34,7 +34,8 @@ Source: `plugins/onedrive`. Files outside the `skills/*` folders, embedded as te
     "Version 1.2.0: preserve the existing OneDrive App, icon and two skills; remove the duplicate standalone native MCP login route.",
     "Archive historical top-level MCP declarations under references/legacy so the native loader does not auto-discover them.",
     "Native candidate verification: one existing App, zero extra MCP declarations, two provider/setup skills. Account and Graph acceptance remain separate live tests.",
-    "Version 1.2.2 verifies linked-account selection and reuses CloudStorage Portal 0.9.13 exact-parent resolution after a successful empty search."
+    "Version 1.2.2 verifies linked-account selection and reuses CloudStorage Portal 0.9.13 exact-parent resolution after a successful empty search.",
+    "Version 1.2.4 aligns the Codex and Claude channels: the hosted MCP broker now also accepts Claude Code (client metadata document, loopback callback on any port) and the hosted Claude connector callback, and the Claude package carries the same host-neutral identity, link_id, safety and exact-child guidance plus a Claude setup skill. The Codex package content is unchanged apart from this version."
   ],
   "loaderEvidence": "app-only-package-test.json",
   "historicalLoaderEvidence": "ONEDRIVE-MANIFEST-LOADER-TEST-20261102.json",
@@ -59,7 +60,7 @@ Source: `plugins/onedrive`. Files outside the `skills/*` folders, embedded as te
 
 ### OneDrive — one App connection
 
-**Desktop package version:** 1.2.2
+**Desktop package version:** 1.2.4
 **Registered OneDrive App:** https://chatgpt.com/plugins/plugin_asdk_app_6ae8b541a3d08191ae893ea0925a2fe5
 
 OneDrive combines the existing registered App, its hosted CloudStorage Portal
@@ -86,7 +87,7 @@ registered App merely to test sign-in. Microsoft sign-in, broker token exchange
 and access to a OneDrive drive are separate verification stages. A successful
 Microsoft login does not prove that Graph accepted the selected drive.
 
-Version 1.2.2 verifies the linked account before file operations. If search returns no matches and the direct parent is known, the skill checks the complete parent listing for one exact item and verifies its metadata before a read or write.
+Version 1.2.4 aligns the Codex and Claude Code packages on one version; the same hosted MCP broker now also accepts Claude Code and the hosted Claude connector. Version 1.2.2 verifies the linked account before file operations. If search returns no matches and the direct parent is known, the skill checks the complete parent listing for one exact item and verifies its metadata before a read or write.
 
 #### Host presentation
 

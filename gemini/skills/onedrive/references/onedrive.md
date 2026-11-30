@@ -1,6 +1,6 @@
 # Skill: onedrive
 
-- Plugin: `onedrive` (1.2.2)
+- Plugin: `onedrive` (1.2.4)
 - Source: `plugins/onedrive/skills/onedrive/SKILL.md`
 
 > Use when reading or managing the authenticated OneDrive account through its existing App: files, folders, search, transfers, sharing, versions and quota.

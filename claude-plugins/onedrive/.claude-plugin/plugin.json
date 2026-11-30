@@ -1,6 +1,6 @@
 {
   "name": "onedrive",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "description": "Connect Claude Code on a local desktop to the existing WinRecoveryProject OneDrive MCP server.",
   "author": {
     "name": "Zilvereyes",

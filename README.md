@@ -35,7 +35,7 @@ codex plugin marketplace add WinRecoveryProject/PluginMarketplace
 
 | Plugin | Git-pakkens version ved kontrol | Installation |
 | --- | --- | --- |
-| OneDrive | `1.2.2` | `codex plugin add onedrive@winrecoveryproject-digital` |
+| OneDrive | `1.2.4` | `codex plugin add onedrive@winrecoveryproject-digital` |
 | CloudStorage Portal | `0.9.15` | `codex plugin add cloudstorage-portal@winrecoveryproject-digital` |
 | Component Forge | `0.1.3` | `codex plugin add component-forge@winrecoveryproject-digital` |
 | Plugin-Skill-Studio | `0.12.1` | `codex plugin add plugin-skill-studio@winrecoveryproject-digital` |
@@ -97,7 +97,7 @@ WinRecoveryProject DevSuite 0.10.0 tilbyder otte lokale arbejdsgange og en start
 
 Zilvereyes Context Handoff bruger samme Python 3-hjælper i begge kataloger. Claude-skillen opretter og kontrollerer en lokal Markdown-pakke til overdragelse af en opgave. Installér via `claude plugin install zilvereyes-context-handoff@winrecoveryproject-digital`. Codex-versionen håndterer sine eksisterende hooks og chats. [Claude-pakken](./claude-plugins/zilvereyes-context-handoff)
 
-OneDrive 1.2.2 til lokal Claude Code bruger den eksisterende OneDrive-server og har en skill til at verificere Microsoft-kontoen og drevet før filhandlinger. Installér via `claude plugin install onedrive@winrecoveryproject-digital`. Brug `/mcp` til at forbinde den lokale klient med dens eget Microsoft-samtykke. Pakkens versionsnoter om VS Code beskriver broker 0.3.4. Broker 0.3.5 og den aktuelle kompatibilitet er dokumenteret i kontokontrollen. [Claude-pakken](./claude-plugins/onedrive) · [Aktuel broker- og kontokontrol](docs/onedrive-unification-20261116.md)
+OneDrive 1.2.4 til lokal Claude Code bruger den eksisterende OneDrive-server og har to skills: én til at verificere Microsoft-kontoen og drevet før filhandlinger med samme vejledning som Codex-pakken, og én til at forbinde og fejlsøge serveren via /mcp. Installér via `claude plugin install onedrive@winrecoveryproject-digital`. Brug `/mcp` til at forbinde den lokale klient med dens eget Microsoft-samtykke. Pakkens versionsnoter om VS Code beskriver broker 0.3.4. Broker 0.3.5 og den aktuelle kompatibilitet er dokumenteret i kontokontrollen. [Claude-pakken](./claude-plugins/onedrive) · [Aktuel broker- og kontokontrol](docs/onedrive-unification-20261116.md)
 
 Claude henter Skillquiver 2.2.0 fra udgiverens native Claude-pakke på den fastlåste kildecommit med 24 skills. Claude henter Skill Craft 1.3.0 direkte fra udgiverens pakkemappe og Vercels egen `vercel-plugin` 0.56.0 direkte fra udgivelsens commit. Vercel-pakken indeholder udgiverens kommandoer, skills, sessionshooks med skill-telemetri og officielle MCP-server. Pakken kræver Node.js og Bun til udgiverens værktøjer. Kontofunktionerne bruger Vercels OAuth i Claude. [Skill Craft](https://github.com/MuhammadBahaa/majarrah-marketplace/tree/4b22ec0e2645ce30059cfa7f35d37b03b60498f9/plugins/skill-craft) · [Vercel](https://github.com/vercel/vercel-plugin/tree/v0.56.0)
 
