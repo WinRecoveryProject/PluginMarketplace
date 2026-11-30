@@ -2,6 +2,54 @@
 
 Source: `plugins/winrecoveryproject-linter`. Files outside the `skills/*` folders, embedded as text.
 
+## File: `test/claude-package.test.mjs`
+
+```javascript
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const packager = path.join(root, 'editors', 'claude', 'package.py');
+const python = ['python', 'python3', 'py'].find(cmd => spawnSync(cmd, ['--version'], { encoding: 'utf8' }).status === 0);
+
+function build(dir, name) {
+  const out = path.join(dir, name);
+  const run = spawnSync(python, ['-I', '-B', packager, '--out', out], { encoding: 'utf8' });
+  assert.equal(run.status, 0, run.stderr);
+  return { report: JSON.parse(run.stdout), bytes: fs.readFileSync(out) };
+}
+
+test('Claude package is deterministic, versioned from package.json and runs the CLI from scripts/', { skip: !python && 'Python is not available' }, () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wrp-lint-claude-'));
+  try {
+    const first = build(dir, 'a.zip');
+    const second = build(dir, 'b.zip');
+    assert.deepEqual(first.bytes, second.bytes);
+    const version = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version;
+    assert.equal(first.report.version, version);
+    const listing = spawnSync(python, ['-I', '-c',
+      'import json,sys,zipfile;z=zipfile.ZipFile(sys.argv[1]);n=z.namelist();print(json.dumps({"names":n,"plugin":json.loads(z.read(".claude-plugin/plugin.json")),"package":json.loads(z.read("package.json")),"skill":z.read("skills/lint-project/SKILL.md").decode()}))',
+      path.join(dir, 'a.zip')], { encoding: 'utf8' });
+    assert.equal(listing.status, 0, listing.stderr);
+    const zip = JSON.parse(listing.stdout);
+    assert.equal(zip.plugin.version, version);
+    assert.equal(zip.package.bin['wrp-lint'], 'scripts/wrp-lint.mjs');
+    assert.ok(zip.names.includes('scripts/wrp-lint.mjs'));
+    assert.ok(zip.names.includes('commands/wrp-lint.md'));
+    assert.ok(!zip.names.some(name => name.startsWith('bin/') || name.startsWith('test/') || name.startsWith('.codex-plugin/')));
+    assert.ok(!zip.names.includes('config/native-package.json'));
+    assert.doesNotMatch(zip.skill, /bin\/wrp-lint\.mjs/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+```
+
 ## File: `test/executable-discovery.test.mjs`
 
 ```javascript
@@ -237,6 +285,21 @@ test('CLI init never overwrites config; malformed config fails closed', async ()
   await assert.rejects(scan(root), /Unknown config key/);
 });
 
+test('CLI text escapes display controls while JSON preserves report values', async () => {
+  const hostile = 'forged\n\r\t\u001b\u007f\u0085\u2028\u2029';
+  const root = await fixture({ '.wrp-lint.json': JSON.stringify({ version: 1, [hostile]: true }) });
+  const bin = path.join(packageRoot, 'bin/wrp-lint.mjs');
+  const text = await run(process.execPath, [bin, 'scan', root]);
+  assert.equal(text.code, 2);
+  const records = text.stderr.split('\n');
+  assert.deepEqual(records.slice(1), ['']);
+  assert.doesNotMatch(records[0], /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/u);
+  assert.ok(records[0].includes('forged\\u000a\\u000d\\u0009\\u001b\\u007f\\u0085\\u2028\\u2029'));
+  const json = await run(process.execPath, [bin, 'scan', root, '--format', 'json']);
+  assert.equal(json.code, 2);
+  assert.equal(JSON.parse(json.stdout).error, `Unknown config key: ${hostile}`);
+});
+
 test('Fresh extraction works without original dependencies and reports missing libraries', async () => {
   const root = await fixture({ 'main.lua': 'return 1' });
   const copy = await fixture({});
@@ -271,6 +334,29 @@ test('Oversized sources fail explicitly while large extensionless files are only
   const report = await scan(root);
   assert.equal(report.exitCode, 2);
   assert.ok(report.incomplete.some(item => item.includes('big.lua') && item.includes('exceeds')));
+});
+
+test('Aggregate selected source and finding retention budgets fail closed', async () => {
+  const maximumFile = ' '.repeat(2 * 1024 * 1024);
+  const aggregateRoot = await fixture({ ...Object.fromEntries(Array.from({ length: 17 }, (_, index) => [`${index}.ts`, maximumFile])), 'main.lua': 'return 1\n' });
+  const aggregate = await scan(aggregateRoot, { types: ['typescript'], toolProbe: async () => ({ available: true }) });
+  assert.equal(aggregate.status, 'INCOMPLETE');
+  assert.equal(aggregate.coverage[0].files, 0);
+  assert.ok(aggregate.incomplete.some(item => item.includes('aggregate scan budget')));
+  assert.equal(aggregate.limits.maxAggregateBytes, 32 * 1024 * 1024);
+  const selected = await scan(aggregateRoot, { types: ['lua'] });
+  assert.equal(selected.status, 'CLEAN', JSON.stringify(selected));
+  assert.ok(!selected.incomplete.some(item => item.includes('aggregate scan budget')));
+
+  const highFileCount = Object.fromEntries(Array.from({ length: 2049 }, (_, index) => [`${index}.ts`, '']));
+  const estimated = await scan(await fixture(highFileCount), { types: ['typescript'], toolProbe: async () => ({ available: true }) });
+  assert.equal(estimated.status, 'INCOMPLETE');
+  assert.ok(estimated.incomplete.some(item => item.includes('estimated work bytes')));
+
+  const findings = await scan(await fixture({ 'main.js': 'debugger;\n'.repeat(10001) }), { types: ['javascript'] });
+  assert.equal(findings.status, 'INCOMPLETE');
+  assert.equal(findings.findings.length, findings.limits.maxFindings);
+  assert.ok(findings.incomplete.some(item => item.includes('Finding retention exceeds')));
 });
 
 test('Process environment cannot load Bash or Node startup configuration', async () => {
@@ -663,7 +749,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { prepareRuntime, verifiedRuntime, resolveLibrary, runtimeContract, runtimeLocation, defaultCacheRoot } from '../src/runtime-cache.mjs';
+import { prepareRuntime, verifiedRuntime, resolveLibrary, runtimeContract, runtimeLocation, defaultCacheRoot, assertRuntimeCacheDisjoint } from '../src/runtime-cache.mjs';
 import { setup } from '../src/setup.mjs';
 import { probe, pythonRuntime } from '../src/engine.mjs';
 
@@ -792,7 +878,19 @@ test('Invalid cache paths, missing ABI identity and unknown libraries cannot cha
   assert.throws(() => runtimeLocation('blinter', ctx), /Python runtime identity/);
   assert.throws(() => resolveLibrary('../project/custom-loader.cjs', ctx), /fixed linter capability/);
   assert.throws(() => defaultCacheRoot({ env: { WRP_LINT_RUNTIME_CACHE: 'relative-path' } }), /local absolute/);
+  assert.equal(defaultCacheRoot({ env: { wrp_lint_runtime_cache: ctx.cacheRoot }, platform: 'win32' }), ctx.cacheRoot);
+  assert.equal(defaultCacheRoot({ env: { localappdata: ctx.root }, platform: 'win32' }), path.join(ctx.root, 'WinRecoveryProjectLinter', 'runtimes'));
   assert.equal(runtimeContract(ctx.packageDirectory).fingerprint.length, 64);
+});
+
+test('Runtime caches must be physically disjoint from every workspace root', async t => {
+  const ctx = await fixture(t);
+  const nestedWorkspace = path.join(ctx.cacheRoot, 'contributor workspace');
+  await fs.mkdir(nestedWorkspace, { recursive: true });
+  assert.throws(() => assertRuntimeCacheDisjoint([ctx.root], { cacheRoot: ctx.cacheRoot }), /physically disjoint/);
+  assert.throws(() => assertRuntimeCacheDisjoint([ctx.cacheRoot], { cacheRoot: ctx.cacheRoot }), /physically disjoint/);
+  assert.throws(() => assertRuntimeCacheDisjoint([nestedWorkspace], { cacheRoot: ctx.cacheRoot }), /physically disjoint/);
+  assert.equal(assertRuntimeCacheDisjoint([ctx.packageDirectory], { cacheRoot: ctx.cacheRoot }), ctx.cacheRoot);
 });
 
 test('Explicit setup uses its own locked staging root and ignores target npm config; a ready runtime needs no second installer', async t => {

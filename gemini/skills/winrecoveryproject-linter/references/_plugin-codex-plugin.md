@@ -7,7 +7,7 @@ Source: `plugins/winrecoveryproject-linter`. Files outside the `skills/*` folder
 ```json
 {
   "name": "winrecoveryproject-linter",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Local read-only linting for selected source types with visible coverage, pinned tools and no paid services.",
   "author": {
     "name": "Zilvereyes"

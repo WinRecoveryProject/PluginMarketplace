@@ -41,5 +41,5 @@ codex plugin add <plugin>@winrecoveryproject-digital
 | `vercel` | `0.56.0-wrp.3` | 66 | Build and deploy web apps and agents |
 | `windows-dism-update-docs` | `0.1.4` | 1 | Local Windows servicing knowledge assistant for DISM, .NET, Defender, ESU and Home/Pro integration evidence. |
 | `winrecoveryproject-devsuite` | `0.10.0` | 15 | One development toolkit for planning, coding, security, testing, local processes and registered Codex tasks. |
-| `winrecoveryproject-linter` | `0.1.6` | 2 | Local read-only linting for selected source types with visible coverage, pinned tools and no paid services. |
+| `winrecoveryproject-linter` | `0.1.7` | 2 | Local read-only linting for selected source types with visible coverage, pinned tools and no paid services. |
 | `zilvereyes-context-handoff` | `0.3.5+zilvereyes.1` | 1 | Zilvereyes Context Handoff: MIT-derived personal candidate with preserved provenance and evidence-led workflows. |

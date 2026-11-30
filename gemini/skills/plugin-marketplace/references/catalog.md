@@ -365,7 +365,7 @@
 
 ## WinRecoveryProjectLinter (`winrecoveryproject-linter`)
 
-- Version: `0.1.6`
+- Version: `0.1.7`
 - Installs from: `plugins/winrecoveryproject-linter` (this repository)
 - Exported from: `plugins/winrecoveryproject-linter`
 - Gemini skill folder: `gemini/skills/winrecoveryproject-linter/`

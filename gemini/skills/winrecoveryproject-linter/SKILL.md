@@ -5,7 +5,7 @@ description: "WinRecoveryProjectLinter: Local read-only linting for selected sou
 
 # WinRecoveryProjectLinter
 
-Gemini export of the `winrecoveryproject-linter` plugin from WinRecoveryProject/PluginMarketplace, version `0.1.6`. Source: `plugins/winrecoveryproject-linter`.
+Gemini export of the `winrecoveryproject-linter` plugin from WinRecoveryProject/PluginMarketplace, version `0.1.7`. Source: `plugins/winrecoveryproject-linter`.
 
 Read-only local source checks with actual language parsers, explicit missing-tool reports and a zero-paid-services default. Explicit setup prepares only detected or selected tools in a verified per-user runtime cache that survives plugin replacement.
 
@@ -41,6 +41,7 @@ Manifests, hooks, top-level scripts, tests and docs (outside `skills/`):
 - `references/_plugin-bin.md`
 - `references/_plugin-codex-plugin.md`
 - `references/_plugin-config.md`
+- `references/_plugin-editors.md`
 - `references/_plugin-licenses.md`
 - `references/_plugin-scripts.md`
 - `references/_plugin-src.md`

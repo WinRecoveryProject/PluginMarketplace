@@ -181,6 +181,21 @@ test('CLI init never overwrites config; malformed config fails closed', async ()
   await assert.rejects(scan(root), /Unknown config key/);
 });
 
+test('CLI text escapes display controls while JSON preserves report values', async () => {
+  const hostile = 'forged\n\r\t\u001b\u007f\u0085\u2028\u2029';
+  const root = await fixture({ '.wrp-lint.json': JSON.stringify({ version: 1, [hostile]: true }) });
+  const bin = path.join(packageRoot, 'bin/wrp-lint.mjs');
+  const text = await run(process.execPath, [bin, 'scan', root]);
+  assert.equal(text.code, 2);
+  const records = text.stderr.split('\n');
+  assert.deepEqual(records.slice(1), ['']);
+  assert.doesNotMatch(records[0], /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/u);
+  assert.ok(records[0].includes('forged\\u000a\\u000d\\u0009\\u001b\\u007f\\u0085\\u2028\\u2029'));
+  const json = await run(process.execPath, [bin, 'scan', root, '--format', 'json']);
+  assert.equal(json.code, 2);
+  assert.equal(JSON.parse(json.stdout).error, `Unknown config key: ${hostile}`);
+});
+
 test('Fresh extraction works without original dependencies and reports missing libraries', async () => {
   const root = await fixture({ 'main.lua': 'return 1' });
   const copy = await fixture({});
@@ -215,6 +230,29 @@ test('Oversized sources fail explicitly while large extensionless files are only
   const report = await scan(root);
   assert.equal(report.exitCode, 2);
   assert.ok(report.incomplete.some(item => item.includes('big.lua') && item.includes('exceeds')));
+});
+
+test('Aggregate selected source and finding retention budgets fail closed', async () => {
+  const maximumFile = ' '.repeat(2 * 1024 * 1024);
+  const aggregateRoot = await fixture({ ...Object.fromEntries(Array.from({ length: 17 }, (_, index) => [`${index}.ts`, maximumFile])), 'main.lua': 'return 1\n' });
+  const aggregate = await scan(aggregateRoot, { types: ['typescript'], toolProbe: async () => ({ available: true }) });
+  assert.equal(aggregate.status, 'INCOMPLETE');
+  assert.equal(aggregate.coverage[0].files, 0);
+  assert.ok(aggregate.incomplete.some(item => item.includes('aggregate scan budget')));
+  assert.equal(aggregate.limits.maxAggregateBytes, 32 * 1024 * 1024);
+  const selected = await scan(aggregateRoot, { types: ['lua'] });
+  assert.equal(selected.status, 'CLEAN', JSON.stringify(selected));
+  assert.ok(!selected.incomplete.some(item => item.includes('aggregate scan budget')));
+
+  const highFileCount = Object.fromEntries(Array.from({ length: 2049 }, (_, index) => [`${index}.ts`, '']));
+  const estimated = await scan(await fixture(highFileCount), { types: ['typescript'], toolProbe: async () => ({ available: true }) });
+  assert.equal(estimated.status, 'INCOMPLETE');
+  assert.ok(estimated.incomplete.some(item => item.includes('estimated work bytes')));
+
+  const findings = await scan(await fixture({ 'main.js': 'debugger;\n'.repeat(10001) }), { types: ['javascript'] });
+  assert.equal(findings.status, 'INCOMPLETE');
+  assert.equal(findings.findings.length, findings.limits.maxFindings);
+  assert.ok(findings.incomplete.some(item => item.includes('Finding retention exceeds')));
 });
 
 test('Process environment cannot load Bash or Node startup configuration', async () => {
