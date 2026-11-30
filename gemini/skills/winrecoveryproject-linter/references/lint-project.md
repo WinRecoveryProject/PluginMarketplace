@@ -1,6 +1,6 @@
 # Skill: lint-project
 
-- Plugin: `winrecoveryproject-linter` (0.1.6)
+- Plugin: `winrecoveryproject-linter` (0.1.7)
 - Source: `plugins/winrecoveryproject-linter/skills/lint-project/SKILL.md`
 
 > Use when linting a local project's selected source types without executing scripts or changing source, with real parser findings and explicit coverage gaps.

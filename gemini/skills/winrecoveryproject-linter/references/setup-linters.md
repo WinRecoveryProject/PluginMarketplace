@@ -1,6 +1,6 @@
 # Skill: setup-linters
 
-- Plugin: `winrecoveryproject-linter` (0.1.6)
+- Plugin: `winrecoveryproject-linter` (0.1.7)
 - Source: `plugins/winrecoveryproject-linter/skills/setup-linters/SKILL.md`
 
 > Use when explicitly setting up the locally detected or selected pinned linter tools, with no paid service and no global configuration changes.

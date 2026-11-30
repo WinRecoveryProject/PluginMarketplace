@@ -29,6 +29,17 @@ Every file and skill folder of `plugins/winrecoveryproject-linter` and where its
 | `config/markdown.json` | `references/_plugin-config.md#file-configmarkdownjson` |
 | `config/native-package.json` | `references/_plugin-config.md#file-confignative-packagejson` |
 | `config/npmrc` | `references/_plugin-config.md#file-confignpmrc` |
+| `editors/claude/overlay/.claude-plugin/plugin.json` | `references/_plugin-editors.md#file-editorsclaudeoverlayclaude-pluginpluginjson` |
+| `editors/claude/overlay/commands/wrp-lint.md` | `references/_plugin-editors.md#file-editorsclaudeoverlaycommandswrp-lintmd` |
+| `editors/claude/overlay/README.md` | `references/_plugin-editors.md#file-editorsclaudeoverlayreadmemd` |
+| `editors/claude/package.py` | `references/_plugin-editors.md#file-editorsclaudepackagepy` |
+| `editors/vscode/extension.cjs` | `references/_plugin-editors.md#file-editorsvscodeextensioncjs` |
+| `editors/vscode/extension.test.cjs` | `references/_plugin-editors.md#file-editorsvscodeextensiontestcjs` |
+| `editors/vscode/package-vsix.py` | `references/_plugin-editors.md#file-editorsvscodepackage-vsixpy` |
+| `editors/vscode/package.json` | `references/_plugin-editors.md#file-editorsvscodepackagejson` |
+| `editors/vscode/README.md` | `references/_plugin-editors.md#file-editorsvscodereadmemd` |
+| `editors/vscode/runner.cjs` | `references/_plugin-editors.md#file-editorsvscoderunnercjs` |
+| `editors/vscode/runner.test.cjs` | `references/_plugin-editors.md#file-editorsvscoderunnertestcjs` |
 | `LICENSE` | `references/_plugin.md#file-license` |
 | `licenses/libpg-query-upstream-BSD.txt` | `references/_plugin-licenses.md#file-licenseslibpg-query-upstream-bsdtxt` |
 | `licenses/libpg-query-wrapper-MIT.txt` | `references/_plugin-licenses.md#file-licenseslibpg-query-wrapper-mittxt` |
@@ -59,6 +70,7 @@ Every file and skill folder of `plugins/winrecoveryproject-linter` and where its
 | `src/sql-process.mjs` | `references/_plugin-src.md#file-srcsql-processmjs` |
 | `src/sql-worker.mjs` | `references/_plugin-src.md#file-srcsql-workermjs` |
 | `TERMS.md` | `references/_plugin.md#file-termsmd` |
+| `test/claude-package.test.mjs` | `references/_plugin-test.md#file-testclaude-packagetestmjs` |
 | `test/executable-discovery.test.mjs` | `references/_plugin-test.md#file-testexecutable-discoverytestmjs` |
 | `test/linter.test.mjs` | `references/_plugin-test.md#file-testlintertestmjs` |
 | `test/package.test.mjs` | `references/_plugin-test.md#file-testpackagetestmjs` |
