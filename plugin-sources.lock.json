@@ -1381,7 +1381,7 @@
       "sourceKind": "maintained-personal-snapshot",
       "repository": null,
       "sourceNamespace": "created-by-me-remote",
-      "version": "0.3.5+zilvereyes.1",
+      "version": "0.3.5+zilvereyes.2",
       "sourceHash": "7368d4fe9ed333fc8950c3598782d3b0789964260a2fd260a65c4b3ae2227672",
       "files": {
         "COPY-COMPLETE.json": "30e5ff5b3c622ad83d77136f9f72d1335b0894cd2c2fb790287b504ada62db0f",

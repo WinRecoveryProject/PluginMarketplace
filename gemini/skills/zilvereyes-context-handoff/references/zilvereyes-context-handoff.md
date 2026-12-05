@@ -1,6 +1,6 @@
 # Skill: zilvereyes-context-handoff
 
-- Plugin: `zilvereyes-context-handoff` (0.3.5+zilvereyes.1)
+- Plugin: `zilvereyes-context-handoff` (0.3.5+zilvereyes.2)
 - Source: `plugins/zilvereyes-context-handoff/skills/zilvereyes-context-handoff/SKILL.md`
 
 > Detect context-window pressure and transfer an in-progress Codex task into a fresh thread without weakening acceptance criteria or evidence. Use automatically when a Context Handoff lifecycle message reports compaction, and whenever the user asks to hand off, continue in a new session or thread, avoid context overflow, or an active task shows high context usage, compaction, summary reliance, lost decisions, repeated rereads, or context-caused rework. Supports cross-repository use, safe checkpointing, validated handoff packets, Codex thread creation and navigation when authorized, and destination regression sentinels.

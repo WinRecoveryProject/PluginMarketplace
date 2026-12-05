@@ -5,7 +5,7 @@ description: "Zilvereyes Context Handoff: Zilvereyes Context Handoff: MIT-derive
 
 # Zilvereyes Context Handoff
 
-Gemini export of the `zilvereyes-context-handoff` plugin from WinRecoveryProject/PluginMarketplace, version `0.3.5+zilvereyes.1`. Source: `plugins/zilvereyes-context-handoff`.
+Gemini export of the `zilvereyes-context-handoff` plugin from WinRecoveryProject/PluginMarketplace, version `0.3.5+zilvereyes.2`. Source: `plugins/zilvereyes-context-handoff`.
 
 Zilvereyes Context Handoff: MIT-derived personal candidate with preserved provenance and evidence-led workflows. Local validation, installation and publication are separate states.
 
