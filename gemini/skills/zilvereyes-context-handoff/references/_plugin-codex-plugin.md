@@ -40,6 +40,6 @@ Source: `plugins/zilvereyes-context-handoff`. Files outside the `skills/*` folde
   "license": "MIT",
   "name": "zilvereyes-context-handoff",
   "skills": "./skills/",
-  "version": "0.3.5+zilvereyes.1"
+  "version": "0.3.5+zilvereyes.2"
 }
 ```

@@ -364,7 +364,7 @@
 
 ## Zilvereyes Context Handoff (`zilvereyes-context-handoff`)
 
-- Version: `0.3.5+zilvereyes.1`
+- Version: `0.3.5+zilvereyes.2`
 - Installs from: `plugins/zilvereyes-context-handoff` (this repository)
 - Exported from: `plugins/zilvereyes-context-handoff`
 - Gemini skill folder: `gemini/skills/zilvereyes-context-handoff/`

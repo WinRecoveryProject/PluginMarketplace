@@ -160,8 +160,8 @@ if __name__ == "__main__":
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$PLUGIN_ROOT/hooks/context_health.py\"",
-            "commandWindows": "py -3 \"%PLUGIN_ROOT%\\hooks\\context_health.py\"",
+            "command": "python3 \"${PLUGIN_ROOT}/hooks/context_health.py\"",
+            "commandWindows": "py -3 \"${PLUGIN_ROOT}/hooks/context_health.py\"",
             "timeout": 5,
             "statusMessage": "Checking context continuity",
             "additionalContextLimit": 900
@@ -174,8 +174,8 @@ if __name__ == "__main__":
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$PLUGIN_ROOT/hooks/context_health.py\"",
-            "commandWindows": "py -3 \"%PLUGIN_ROOT%\\hooks\\context_health.py\"",
+            "command": "python3 \"${PLUGIN_ROOT}/hooks/context_health.py\"",
+            "commandWindows": "py -3 \"${PLUGIN_ROOT}/hooks/context_health.py\"",
             "timeout": 5,
             "additionalContextLimit": 900
           }
@@ -187,8 +187,8 @@ if __name__ == "__main__":
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$PLUGIN_ROOT/hooks/context_health.py\"",
-            "commandWindows": "py -3 \"%PLUGIN_ROOT%\\hooks\\context_health.py\"",
+            "command": "python3 \"${PLUGIN_ROOT}/hooks/context_health.py\"",
+            "commandWindows": "py -3 \"${PLUGIN_ROOT}/hooks/context_health.py\"",
             "timeout": 3
           }
         ]

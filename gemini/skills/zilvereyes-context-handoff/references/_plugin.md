@@ -172,7 +172,7 @@ Local candidate: no telemetry or network service is added. Host tools may read w
 ```json
 {
   "derivative": "zilvereyes-context-handoff",
-  "version": "0.3.5+zilvereyes.1",
+  "version": "0.3.5+zilvereyes.2",
   "sourceWorkspaceRelativePath": "context-handoff/0.3.4",
   "sourceLicense": "MIT",
   "sourceAuthor": {
@@ -233,7 +233,7 @@ Local candidate: no telemetry or network service is added. Host tools may read w
 
 ### Zilvereyes Context Handoff
 
-Personal MIT-derived candidate, version `0.3.5+zilvereyes.1`, built with Zilvereyes Plugin Studio.
+Personal MIT-derived candidate, version `0.3.5+zilvereyes.2`, built with Zilvereyes Plugin Studio.
 
 #### Features
 
@@ -420,6 +420,6 @@ This personal candidate extends the MIT upstream workflow. User and host instruc
   "license": "MIT",
   "name": "zilvereyes-context-handoff",
   "skills": "./skills/",
-  "version": "0.3.5+zilvereyes.1"
+  "version": "0.3.5+zilvereyes.2"
 }
 ```
